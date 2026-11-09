@@ -1,5 +1,4 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
-import { AppShell } from '@/app/layout/app-shell';
 import { NotFoundPage } from '@/app/errors/not-found-page';
 import { RouteError } from '@/app/errors/route-error';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
@@ -58,7 +57,7 @@ export const routes: RouteObject[] = [
             ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingImportPage'),
           },
           {
-            element: <AppShell />,
+            ...page(() => import('@/app/layout/app-shell'), 'AppShell'),
             children: [
               { path: '/', element: <Navigate to="/today" replace /> },
               { path: '/today', ...page(() => import('@/features/today/today-page'), 'TodayPage') },
