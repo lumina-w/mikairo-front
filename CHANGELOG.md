@@ -9,6 +9,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 09-11-2026: MVP module 4, categories (list, edit sheet, delete with
+  reassignment) and habits (full create and edit form with live preview,
+  reminders, calendar series link, stale update handling; habit detail with
+  KPIs, 26-week heatmap, planned versus logged, history, archive and delete).
 - 09-11-2026: MVP module 3, authentication (sign in, register with the
   policy and sensitive data consents, email verification with resend
   cooldown, recovery, reset, Google sign-in) on allauth headless, and the
