@@ -1,0 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { Page } from '@/shared/ui/templates/page';
+
+export function SessionsPage() {
+  const { t } = useTranslation('common');
+  return <Page title={t('nav.sessions')}>{null}</Page>;
+}
