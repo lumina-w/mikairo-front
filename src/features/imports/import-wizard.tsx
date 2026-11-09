@@ -74,6 +74,8 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
           id={inputId}
           type="file"
           accept=".csv,text/csv"
+          aria-label={t('import.choose')}
+          tabIndex={-1}
           className="sr-only"
           onChange={(event) => void onFile(event.target.files?.[0])}
         />

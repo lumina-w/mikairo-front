@@ -3,6 +3,10 @@ import { test as base, expect, type Page } from '@playwright/test';
 
 /** Fails on any WCAG 2.2 AA violation axe can detect on the current page. */
 export async function expectAccessible(page: Page): Promise<void> {
+  // Colors are measured after entrance animations end (fades lower the computed contrast).
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

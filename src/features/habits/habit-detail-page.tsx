@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useCategories } from '@/features/categories/use-categories';
+import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
 import { useOnline } from '@/shared/hooks/use-online';
 import {
   addDaysLocal,
@@ -18,7 +19,6 @@ import {
 import { formatNumber, formatPercent, splitMinutes, unitSymbolKey } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/atoms/button';
 import { KpiCard } from '@/shared/ui/molecules/kpi-card';
-import { Banner } from '@/shared/ui/molecules/banner';
 import { CategoryTag } from '@/shared/ui/molecules/category-tag';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { heatLevel } from '@/shared/ui/organisms/heat-level';
@@ -166,7 +166,9 @@ export function HabitDetailPage() {
         </Button>
       }
     >
-      {data.calendar_link_broken ? <Banner variant="warning">{t('link.broken')}</Banner> : null}
+      {data.calendar_link_broken ? (
+        <BrokenLinkNotice habitId={data.id} habitTitle={data.title} />
+      ) : null}
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <div className="flex min-w-0 flex-col gap-6">
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">

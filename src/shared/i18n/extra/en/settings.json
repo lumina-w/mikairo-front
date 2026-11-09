@@ -9,5 +9,81 @@
     "done_one": "We imported {{count}} habit.",
     "done_other": "We imported {{count}} habits.",
     "online": "Importing needs an internet connection."
+  },
+  "calendar": {
+    "notConnected": "Not connected",
+    "connectHelp": "Connect Google Calendar (read only) to link habits to blocks and use Sessions.",
+    "status": {
+      "active": "Connected",
+      "revoked": "Access revoked",
+      "error": "Error"
+    },
+    "reauthorize": "Authorize again",
+    "disconnectConfirm": "Disconnect",
+    "linkedHabits_one": "{{count}} linked habit",
+    "linkedHabits_other": "{{count}} linked habits",
+    "synced": "Sync requested.",
+    "never": "Never",
+    "connectedToast": "Calendar connected."
+  },
+  "broken": {
+    "title": "The block of {{habit}} no longer exists in your calendar",
+    "body": "Meanwhile the habit cannot be used in Sessions. Choose what to do:",
+    "relink": "Link to another series",
+    "toFree": "Make it free",
+    "archive": "Archive",
+    "done": "Done. The habit is now free."
+  },
+  "nav": {
+    "general": "General",
+    "sessions": "Active sessions",
+    "sync": "Sync"
+  },
+  "app": {
+    "iosHelp": "On iPhone or iPad: open Safari's Share menu and choose \"Add to Home Screen\". Notifications only work in the installed app."
+  },
+  "notifications": {
+    "deviceOnly": "These alerts are saved on this device.",
+    "noReminders": "You have no reminders yet. Add them when you create or edit a habit.",
+    "iosNote": "On iPhone and iPad alerts need the installed app and are not guaranteed in the background."
+  },
+  "focus": {
+    "save": "Save setup",
+    "deleted": "Setup deleted.",
+    "minutes": "min"
+  },
+  "privacy": {
+    "exportPending": "We are preparing your file. It can take a few minutes.",
+    "exportReady": "Your file is ready.",
+    "download": "Download",
+    "exportFailed": "We could not prepare the file. Try again.",
+    "delete2BodyEmail": "Your account, habits, logs and coins will be deleted. This cannot be undone. Type your email ({{email}}) and your password to confirm.",
+    "emailLabel": "Your email",
+    "passwordLabel": "Your password",
+    "emailMismatch": "The email does not match your account.",
+    "scheduled": "Your account will be deleted on {{date}}. We signed you out.",
+    "googleOnly": "Your account uses Google. To delete it, sign in again with Google and repeat this step."
+  },
+  "sessions": {
+    "title": "Active sessions",
+    "help": "Devices where your account has an open session.",
+    "current": "This device",
+    "lastSeen": "Last activity: {{time}}",
+    "endOthers": "Sign out on the other devices",
+    "ended": "We ended the other sessions.",
+    "unknown": "Unknown browser",
+    "empty": "There are no other sessions."
+  },
+  "sync": {
+    "title": "Changes that were not applied",
+    "help": "When the same log changed on two devices, the newest one is kept. Here you can bring yours back.",
+    "empty": "All your changes were applied.",
+    "conflict": "Changed on another device",
+    "rejected": "Could not be applied",
+    "keepMine": "Keep mine",
+    "dismiss": "Dismiss",
+    "kept": "Your version will be sent in the next sync.",
+    "yours": "Your version: {{value}}",
+    "theirs": "Saved version: {{value}}"
   }
 }

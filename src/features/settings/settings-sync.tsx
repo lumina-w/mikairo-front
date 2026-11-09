@@ -1,0 +1,113 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '@/shared/lib/format';
+import { db, type SyncRejection } from '@/shared/offline/db';
+import { writeLocal } from '@/shared/offline/outbox';
+import { Button } from '@/shared/ui/atoms/button';
+import { toast } from '@/shared/ui/organisms/toast-store';
+
+function describe(data: Record<string, unknown> | null, locale: string): string {
+  if (!data) return '—';
+  if (typeof data.value === 'number') return formatNumber(data.value, locale);
+  if (typeof data.negative_status === 'string') return data.negative_status;
+  if (typeof data.focused_seconds === 'number')
+    return `${Math.round(data.focused_seconds / 60)} min`;
+  return '—';
+}
+
+/**
+ * Sync report (changes that were not applied), composed from the kit:
+ * conflicts show both versions and "keep mine", which re-queues the local
+ * version with a fresh `updated_at` (offline doc: sync report).
+ */
+export function SettingsSync() {
+  const { t, i18n } = useTranslation('settings');
+  const rejections = useLiveQuery(
+    () => db.sync_rejections.orderBy('created_at').reverse().toArray(),
+    [],
+    [],
+  );
+  const habits = useLiveQuery(() => db.habits.toArray(), [], []);
+  const titleOf = (rejection: SyncRejection) =>
+    habits.find((h) => h.id === rejection.local.habit)?.title ?? '';
+
+  async function keepMine(rejection: SyncRejection) {
+    const updated = { ...rejection.local, updated_at: new Date().toISOString() } as never;
+    if (rejection.entity === 'habit_log') await writeLocal('habit_log', 'upsert', updated);
+    else await writeLocal('focus_session', 'upsert', updated);
+    await db.sync_rejections.delete(rejection.seq ?? -1);
+    toast.success(t('sync.kept'));
+  }
+
+  return (
+    <section aria-labelledby="sync-report" className="flex flex-col gap-4">
+      <div>
+        <h2 id="sync-report" className="text-md font-semibold text-ink">
+          {t('sync.title')}
+        </h2>
+        <p className="text-sm text-ink-2">{t('sync.help')}</p>
+      </div>
+      {rejections.length === 0 ? <p className="text-sm text-ink-2">{t('sync.empty')}</p> : null}
+      <ul className="flex flex-col gap-3">
+        {rejections.map((rejection) => (
+          <li
+            key={rejection.seq}
+            className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
+          >
+            <div className="flex items-start gap-3">
+              {rejection.status === 'conflict' ? (
+                <RefreshCw
+                  size={18}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="mt-0.5 text-info-text"
+                />
+              ) : (
+                <AlertTriangle
+                  size={18}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="mt-0.5 text-warning-text"
+                />
+              )}
+              <div className="min-w-0 text-sm">
+                <p className="font-semibold text-ink">
+                  {titleOf(rejection) ||
+                    (typeof rejection.local.local_date === 'string'
+                      ? rejection.local.local_date
+                      : '')}
+                </p>
+                <p className="text-ink-2">
+                  {rejection.status === 'conflict' ? t('sync.conflict') : t('sync.rejected')}
+                </p>
+                <p className="text-ink">
+                  {t('sync.yours', { value: describe(rejection.local, i18n.language) })}
+                </p>
+                {rejection.server ? (
+                  <p className="text-ink-2">
+                    {t('sync.theirs', { value: describe(rejection.server, i18n.language) })}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {rejection.status === 'conflict' ? (
+                <Button size={40} onClick={() => void keepMine(rejection)}>
+                  {t('sync.keepMine')}
+                </Button>
+              ) : null}
+              <Button
+                size={40}
+                variant="ghost"
+                onClick={() => void db.sync_rejections.delete(rejection.seq ?? -1)}
+              >
+                {t('sync.dismiss')}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

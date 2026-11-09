@@ -9,6 +9,12 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 09-11-2026: MVP modules 7 and 12 (most of it), Google Calendar settings
+  (connect, reauthorize, included calendars, sync, disconnect), broken
+  calendar link notice (R14), Settings with preferences, notifications
+  (permission, reminder toggles, device alerts), focus setups, CSV import,
+  data export, two-step account deletion, active sessions, sync report with
+  "keep mine", PWA install and sign out with the pending changes warning.
 - 09-11-2026: MVP module 5, Today (summary, calendar blocks, habits to
   build and to quit, report banner, desktop aside with the week strip) with
   optimistic logging of every habit variant, the outbox and the sync engine

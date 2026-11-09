@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useCategories } from '@/features/categories/use-categories';
+import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -292,6 +293,15 @@ export function TodayPage() {
           onClick={() => void navigate(`/report/${data.week.start}`)}
         />
       ) : null}
+      {data.habits
+        .filter((item) => item.habit.calendar_link_broken && item.habit.status === 'active')
+        .map((item) => (
+          <BrokenLinkNotice
+            key={item.habit.id}
+            habitId={item.habit.id}
+            habitTitle={item.habit.title}
+          />
+        ))}
       {data.habits.length === 0 ? (
         <EmptyState
           illustration={<EmptyTodayIllustration />}
