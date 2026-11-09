@@ -1,20 +1,31 @@
 import type { RequestHandler } from 'msw';
 import { env, type MockModule } from '@/app/env/env';
+import { authHandlers } from './auth';
+import { exampleHandlers } from './generic';
+import { categoryHabitHandlers } from './habits';
 import { meHandlers } from './me';
 import { walletHandlers } from './wallet';
 
-/** Handlers grouped by module: VITE_MOCKS turns each group on (or "all"). */
-const groups: Partial<Record<MockModule, RequestHandler[]>> = {
-  me: meHandlers,
-  wallet: walletHandlers,
-};
+/** Stateful handlers by module; the contract example handlers answer everything else. */
+const stateful: { module: MockModule; handlers: RequestHandler[] }[] = [
+  { module: 'auth', handlers: authHandlers },
+  { module: 'me', handlers: meHandlers },
+  { module: 'wallet', handlers: walletHandlers },
+  { module: 'habits', handlers: categoryHabitHandlers },
+];
 
 export function activeHandlers(): RequestHandler[] {
-  return Object.entries(groups).flatMap(([module, handlers]) =>
-    env.isMocked(module as MockModule) ? handlers : [],
-  );
+  return [
+    ...stateful.filter((group) => env.isMocked(group.module)).flatMap((group) => group.handlers),
+    ...exampleHandlers()
+      .filter((entry) => env.isMocked(entry.module))
+      .map((entry) => entry.handler),
+  ];
 }
 
 export function allHandlers(): RequestHandler[] {
-  return Object.values(groups).flat();
+  return [
+    ...stateful.flatMap((group) => group.handlers),
+    ...exampleHandlers().map((entry) => entry.handler),
+  ];
 }

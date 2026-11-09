@@ -9,6 +9,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 09-11-2026: MVP module 3, authentication (sign in, register with the
+  policy and sensitive data consents, email verification with resend
+  cooldown, recovery, reset, Google sign-in) on allauth headless, and the
+  three-step onboarding with CSV import and the optional calendar
+  connection.
 - 09-11-2026: MVP module 2, component kit in atomic design (atoms,
   molecules, organisms, templates) from the design handoff, with Storybook
   stories per level and component tests with axe.

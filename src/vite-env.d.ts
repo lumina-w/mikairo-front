@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_DEFAULT_LANGUAGE?: string;
   readonly VITE_SUPPORT_EMAIL?: string;
   readonly VITE_PRIVACY_POLICY_URL?: string;
+  readonly VITE_PRIVACY_POLICY_VERSION?: string;
   readonly VITE_MOCKS?: string;
 }
 
