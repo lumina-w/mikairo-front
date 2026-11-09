@@ -89,6 +89,9 @@
   --color-primary-soft: var(--k-primary-soft);
   --color-primary-text: var(--k-primary-text);
   --color-primary-on: var(--k-on-primary);
+  /* Text on primary-soft fills. primary-text on primary-soft is 4.36:1 in the light theme (below AA for
+     small text); primary-hover keeps the same hue at 5.57:1 and equals primary-text in the dark theme. */
+  --color-primary-soft-text: var(--k-primary-hover);
   --color-ember: var(--k-ember);
   --color-ember-text: var(--k-ember-text);
   --color-ember-soft: var(--k-ember-soft);

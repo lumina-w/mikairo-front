@@ -9,6 +9,14 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 09-11-2026: MVP module 1, project base: Vite, React 19, TypeScript
+  strict, Tailwind v4 theme from the design tokens (light, dark, system),
+  self-hosted fonts, strict CSP, i18n (17 handoff namespaces), lazy routes
+  with guards, app shell (header, bottom nav, rail, sidebar), typed API
+  client from the contract, TanStack Query persisted to IndexedDB, MSW mocks
+  from the contract examples, PWA manifest, icons and update prompt,
+  Storybook, Vitest, Playwright with axe, CI and the bundle budget.
+
 - 09-11-2026: branches `dev` and `stg`; shared flow callers of `lumina-w/agents`
   (byte-identical), `ci.yml` with gitleaks, Dependabot for GitHub Actions;
   shared git flow text recopied from `@lumina-w/dev-standards` 0.6.2.

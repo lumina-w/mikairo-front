@@ -1,0 +1,26 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect, type Page } from '@playwright/test';
+
+/** Fails on any WCAG 2.2 AA violation axe can detect on the current page. */
+export async function expectAccessible(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) => `${v.id}: ${v.help} -> ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+    ),
+  ).toEqual([]);
+}
+
+export const test = base.extend<{ signedOut: undefined }>({
+  signedOut: [
+    async ({ page }, use) => {
+      await page.addInitScript(() => localStorage.setItem('kairo.mock.signedIn', 'false'));
+      await use(undefined);
+    },
+    { auto: false },
+  ],
+});
+
+export { expect };

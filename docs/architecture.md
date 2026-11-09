@@ -5,27 +5,33 @@ Last updated: 09-11-2026
 Repository view of the PWA architecture. The canonical document is
 `kairo-docs/docs/architecture/frontend-architecture.md` (routes, state
 layers, offline layer, service worker, caching); when the two disagree,
-`kairo-docs` wins and this file is fixed. Nothing here exists yet.
+`kairo-docs` wins and this file is fixed.
 
-## Planned folder layout
+## Folder layout
 
 ```
+contract/            # openapi.yaml copied from kairo-docs (pnpm api:sync) and its source commit
 src/
-  app/            # providers, router, guards, error boundary
-  routes/         # one folder per view: today/, week/, calendar/, sessions/, dashboard/, archive/, settings/, habits/, categories/, auth/
-  components/     # shared, view-agnostic components (see docs/COMPONENTS.md)
-  db/             # Dexie schema, versions and migrations, table helpers
-  sync/           # outbox, push and pull client, backoff, rejections
-  rules/          # pure rule mirror: period value, outcome, streak, at risk, week header (named after R ids)
-  sessions/       # timer computation from timestamps, notifications scheduling
-  api/            # typed fetch client for /api/v1/ (CSRF header, problem details parsing)
-  i18n/           # i18next setup; locales in public/locales/<lang>/<namespace>.json
-  lib/            # small utilities (dates with timezone, ids, formatting)
-  test/           # test setup, fake IndexedDB, fixtures loader
-public/
-  locales/es/, locales/en/
-  icons/
+  app/               # bootstrap, providers, router and guards, layout containers, error pages, theme
+  shared/
+    api/             # typed client (openapi-fetch), generated types, CSRF, RFC 9457 errors, query keys
+    offline/         # Dexie database, outbox, sync engine and state, persisted query cache
+    lib/             # dates and periods (account timezone), formats, units, rule mirror helpers
+    i18n/            # i18next setup; handoff strings in locales/, app-only strings in extra/
+    hooks/           # cross-cutting hooks (online, reduced motion)
+    ui/
+      atoms/         # smallest pieces with their variants: buttons, inputs, pills, icons, logo
+      molecules/     # small groups of atoms: fields, counters, chips groups, sync indicator
+      organisms/     # complex sections: header, navigation, dialogs, habit card, charts, timer
+      templates/     # page frames and layouts without data: shell, page, auth, onboarding, errors
+  features/<module>/ # pages (the atomic "pages" level), module components, data hooks, schemas, tests
+  mocks/             # MSW handlers per module, built from the contract examples
+  test/              # test setup, i18n, axe and render helpers
+e2e/                 # Playwright specs with axe checks
 ```
+
+A level of `src/shared/ui/` only imports from the levels below it; features
+compose organisms and templates and own the data access.
 
 ## Routes
 
@@ -79,8 +85,8 @@ connection start with a server call that returns the authorization URL.
   `src/lib/` with the account timezone (R1).
 - Numbers: decimal quantities as strings or fixed-point helpers, two
   decimals, never accumulated floats.
-- Styling with Tailwind utilities; design tokens come from a design source
-  that does not exist yet (open item); no visual decisions in this phase.
+- Styling with Tailwind utilities generated from the handoff tokens
+  (`src/app/styles/app.css`); no color, size or spacing written by hand.
 - Accessibility: keyboard reachable controls, labels, color never the only
   signal (heatmap and calendar include text or patterns).
 

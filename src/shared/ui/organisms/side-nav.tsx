@@ -18,7 +18,7 @@ function SideItem({ item }: { item: NavItem }) {
           cn(
             'flex min-h-tap items-center justify-center gap-3 rounded-control text-sm focus-visible:outline-2 focus-visible:outline-primary lg:justify-start lg:px-3',
             isActive
-              ? 'bg-primary-soft font-semibold text-primary-text'
+              ? 'bg-primary-soft font-semibold text-primary-soft-text'
               : 'font-medium text-ink-2 hover:bg-sunken',
           )
         }

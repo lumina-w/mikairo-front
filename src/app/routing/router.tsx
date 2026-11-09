@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { AppShell } from '@/app/layout/app-shell';
 import { NotFoundPage } from '@/app/errors/not-found-page';
 import { RouteError } from '@/app/errors/route-error';
+import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { RequireAuth, RequireGuest } from './guards';
 
 type PageModule = Record<string, React.ComponentType>;
@@ -21,6 +22,7 @@ function page(load: () => Promise<PageModule>, name: string): Pick<RouteObject, 
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteError />,
+    hydrateFallbackElement: <PageSkeleton />,
     children: [
       {
         element: <RequireGuest />,

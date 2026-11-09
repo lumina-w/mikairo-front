@@ -12,3 +12,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** package.json version, used as the cache buster and shown in Settings. */
+declare const __APP_VERSION__: string;

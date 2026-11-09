@@ -7,7 +7,9 @@ file is fixed in the same change.
 ## Scope
 
 The offline-first React PWA of Kairo. Status:
-documentation phase, no application code yet.
+build phase; the design handoff (`kairo-docs/docs/design/`) and the API
+contract (`contract/openapi.yaml`) are the sources of truth. UI components
+follow atomic design (`src/shared/ui/{atoms,molecules,organisms,templates}`).
 
 ## Before any change
 

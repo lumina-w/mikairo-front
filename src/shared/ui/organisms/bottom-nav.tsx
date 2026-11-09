@@ -9,7 +9,7 @@ import { bottomNav, moreNav, type NavItem } from '@/shared/ui/organisms/nav-item
 function itemClass(active: boolean) {
   return cn(
     'flex min-h-tap flex-1 flex-col items-center justify-center gap-1 rounded-control text-2xs focus-visible:outline-2 focus-visible:outline-primary',
-    active ? 'font-semibold text-primary-text' : 'font-medium text-ink-2',
+    active ? 'font-semibold text-primary-soft-text' : 'font-medium text-ink-2',
   );
 }
 
@@ -79,7 +79,7 @@ export function BottomNav() {
                       cn(
                         'flex min-h-tap items-center gap-3 rounded-control px-3 text-md focus-visible:outline-2 focus-visible:outline-primary',
                         isActive
-                          ? 'bg-primary-soft font-semibold text-primary-text'
+                          ? 'bg-primary-soft font-semibold text-primary-soft-text'
                           : 'font-medium text-ink hover:bg-sunken',
                       )
                     }
