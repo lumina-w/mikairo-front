@@ -30,6 +30,10 @@ describe('number formatting', () => {
     expect(unitSymbolKey.check).toBeNull();
   });
 
+  it('capitalizes only the first letter', () => {
+    expect(capitalizeFirst('noviembre de 2026', 'es')).toBe('Noviembre de 2026');
+  });
+
   it('clamps and splits minutes', () => {
     expect(clamp(5, 0, 3)).toBe(3);
     expect(clamp(-1, 0, 3)).toBe(0);

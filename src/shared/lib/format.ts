@@ -47,3 +47,8 @@ export function splitMinutes(totalMinutes: number): { hours: number; minutes: nu
   const rounded = Math.max(0, Math.round(totalMinutes));
   return { hours: Math.floor(rounded / 60), minutes: rounded % 60 };
 }
+
+/** Uppercases only the first character (month and weekday names in Spanish are lowercase). */
+export function capitalizeFirst(text: string, locale: string): string {
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+}

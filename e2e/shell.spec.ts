@@ -14,7 +14,10 @@ test.describe('app shell', () => {
       await page.getByRole('link', { name: 'Semana' }).click();
       await expect(page).toHaveURL(/\/week$/);
     } else {
-      await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Semana' }).click();
+      await page
+        .getByRole('navigation', { name: 'Principal' })
+        .getByRole('link', { name: 'Semana' })
+        .click();
       await expect(page.getByRole('heading', { level: 1, name: 'Semana' })).toBeFocused();
     }
     await expectAccessible(page);
