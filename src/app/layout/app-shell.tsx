@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { markNavigated } from '@/app/routing/route-focus';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
@@ -7,6 +7,9 @@ import { SideNav } from '@/shared/ui/organisms/side-nav';
 import { ToastRegion } from '@/shared/ui/organisms/toast-region';
 import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
 import { Header } from './header';
+import { SessionExpired } from './session-expired';
+import { SyncSheet } from './sync-sheet';
+import { useSyncEngine } from './use-sync-engine';
 import { UpdatePrompt } from './update-prompt';
 import { useAccountPreferences } from './use-account-preferences';
 
@@ -15,6 +18,8 @@ export function AppShell() {
   const location = useLocation();
   const first = useRef(true);
   useAccountPreferences();
+  useSyncEngine();
+  const [syncOpen, setSyncOpen] = useState(false);
 
   useEffect(() => {
     if (first.current) {
@@ -27,12 +32,14 @@ export function AppShell() {
   return (
     <AppShellTemplate
       sideNav={<SideNav />}
-      header={<Header />}
+      header={<Header onSyncClick={() => setSyncOpen(true)} />}
       bottomNav={<BottomNav />}
       overlays={
         <>
           <ToastRegion />
           <UpdatePrompt />
+          <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
+          <SessionExpired />
         </>
       }
     >

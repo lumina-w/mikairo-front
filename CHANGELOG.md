@@ -9,6 +9,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 09-11-2026: MVP module 5, Today (summary, calendar blocks, habits to
+  build and to quit, report banner, desktop aside with the week strip) with
+  optimistic logging of every habit variant, the outbox and the sync engine
+  (push, pull, conflicts, rejections, backoff, cursor reset), the sync sheet
+  and the session expired modal.
 - 09-11-2026: MVP module 4, categories (list, edit sheet, delete with
   reassignment) and habits (full create and edit form with live preview,
   reminders, calendar series link, stale update handling; habit detail with

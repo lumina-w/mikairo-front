@@ -19,6 +19,8 @@ export interface OutboxEntry {
   attempts: number;
   status: 'pending' | 'error';
   created_at: string;
+  /** The row was created on this device and the server has not acknowledged it yet. */
+  created: boolean;
 }
 
 export interface SyncRejection {
