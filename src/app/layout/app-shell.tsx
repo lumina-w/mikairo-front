@@ -16,16 +16,15 @@ import { useAccountPreferences } from './use-account-preferences';
 /** Signed-in shell container: route focus management plus the AppShell template. */
 export function AppShell() {
   const location = useLocation();
-  const first = useRef(true);
+  const lastPath = useRef(location.pathname);
   useAccountPreferences();
   useSyncEngine();
   const [syncOpen, setSyncOpen] = useState(false);
 
+  // Only a real route change moves focus to the new page heading (safe under StrictMode re-runs).
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (lastPath.current === location.pathname) return;
+    lastPath.current = location.pathname;
     markNavigated();
   }, [location.pathname]);
 

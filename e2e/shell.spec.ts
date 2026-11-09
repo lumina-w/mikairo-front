@@ -3,7 +3,7 @@ import { expect, expectAccessible, test } from './fixtures';
 test.describe('app shell', () => {
   test('opens Today with the week header, coins and navigation', async ({ page }, testInfo) => {
     await page.goto('/today');
-    await expect(page.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Buen/ })).toBeVisible();
     await expect(page.getByText(/Semana \d+/)).toBeVisible();
     await expect(page.getByRole('link', { name: /monedas/ })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
@@ -14,7 +14,7 @@ test.describe('app shell', () => {
       await page.getByRole('link', { name: 'Semana' }).click();
       await expect(page).toHaveURL(/\/week$/);
     } else {
-      await page.getByRole('link', { name: 'Semana' }).click();
+      await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Semana' }).click();
       await expect(page.getByRole('heading', { level: 1, name: 'Semana' })).toBeFocused();
     }
     await expectAccessible(page);
@@ -22,7 +22,7 @@ test.describe('app shell', () => {
 
   test('skip link moves focus to the main content', async ({ page }) => {
     await page.goto('/today');
-    await expect(page.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Buen/ })).toBeVisible();
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Saltar al contenido' });
     await expect(skip).toBeFocused();
