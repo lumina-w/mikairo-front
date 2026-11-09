@@ -9,7 +9,7 @@ and `kairo-docs/docs/architecture/sessions-module.md`.
 ## Manifest
 
 - `name` and `short_name` from `VITE_APP_NAME` at build time (the product name
-  is provisional).
+  lives in one place).
 - `display: standalone`, `start_url: /today`, `scope: /`, theme and
   background colors from the future design source, maskable icons at 192 and
   512 px.

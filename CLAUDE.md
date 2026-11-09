@@ -1,15 +1,15 @@
 # CLAUDE.md
 
 Guidance for Claude Code when working in `kairo-front`, the React PWA of
-Kairo (provisional name) by Lúmina W. `AGENTS.md` carries the same rules in a
+Kairo by Lúmina W. `AGENTS.md` carries the same rules in a
 generic form; the two never contradict each other. This file wins over
 `~/.claude/CLAUDE.md` where they overlap.
 
 ## Status
 
 Documentation phase: there is no application code yet. Until the owner opens
-the build phase, the only valid changes here are documentation and repository
-configuration.
+the build phase and delivers the visual design, the only valid changes here
+are documentation and repository configuration.
 
 ## Read before acting
 
@@ -55,14 +55,16 @@ configuration.
 
 | What | Command |
 |---|---|
-| Dev server | `TBD` (Vite) |
-| Build | `TBD` (`tsc -b && vite build`) |
-| Lint | `TBD` (ESLint) |
-| Format check | `TBD` (Prettier) |
-| Typecheck | `TBD` |
-| Unit and component tests | `TBD` (Vitest) |
-| E2E | `TBD` (Playwright) |
-| Audit | `TBD` (package manager audit) |
+| Dev server | `TBD` (`pnpm run dev`, Vite) |
+| Build | `TBD` (`pnpm run build`, `tsc -b && vite build`) |
+| Lint | `TBD` (`pnpm run lint`, ESLint) |
+| Format check | `TBD` (`pnpm run format:check`, Prettier) |
+| Typecheck | `TBD` (`pnpm run typecheck`) |
+| Unit and component tests | `TBD` (`pnpm run test`, Vitest) |
+| E2E | `TBD` (`pnpm run test:e2e`, Playwright) |
+| Audit | `TBD` (`pnpm audit --audit-level=high`) |
+
+The package manager is pnpm (decided on 09-11-2026); never npm or yarn.
 
 They follow the shared CI workflow `shared-ci-vite-react.yml` once the
 project exists.
@@ -92,6 +94,8 @@ Documentation phase: `kairo-docs/docs/quality/definition-of-done.md`
 
 <!-- shared-git-flow:end -->
 
-`@lumina-w/dev-standards` and the `lumina-w/agents` callers are adopted as in
-the TerraCore repositories but not installed or wired yet; see
-`CONTRIBUTING.md`.
+`.commitlintrc.json` extends `@lumina-w/dev-standards/commitlint` and the
+shared flow callers of `lumina-w/agents` live in `.github/workflows/`,
+byte-identical to the other Lúmina W repos. Local hooks: run
+`bash <path to dev-standards>/setup.sh` once per clone. GitHub settings that
+are still pending: `CONTRIBUTING.md`.

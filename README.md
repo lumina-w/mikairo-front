@@ -1,13 +1,14 @@
 # kairo-front
 
-Offline-first progressive web app of **Kairo** (provisional name), the habit
+Offline-first progressive web app of **Kairo**, the habit
 tracking product by Lúmina W, for mobile and desktop.
 
 Last updated: 09-11-2026
 
 **Status: Documentation phase, no application code yet.** No Vite project,
 component, route, style or service worker exists in this repository. The
-documentation below describes what will be built, MVP only.
+documentation below describes what will be built, MVP only. The build
+starts when the owner delivers the visual design.
 
 ## Role within Kairo
 
@@ -23,7 +24,7 @@ documentation below describes what will be built, MVP only.
 
 | Layer | Choice | Decision |
 |---|---|---|
-| Build | Vite, TypeScript (strict) | ADR 0002 |
+| Build | Vite, TypeScript (strict), pnpm | ADR 0002 |
 | UI | React, Tailwind | ADR 0002 |
 | PWA | vite-plugin-pwa (Workbox) | ADR 0002, ADR 0003 |
 | Local data | Dexie.js (IndexedDB) with an outbox of pending changes | ADR 0003 |
@@ -49,7 +50,7 @@ Frontend-specific documents only. Everything product-wide is in
 | [`docs/checkpoints/`](docs/checkpoints/) | Frontend part of each dated checkpoint |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this repository |
 
-Undecided values: `kairo-docs/docs/VARIABLES.md`.
+Product-wide values: `kairo-docs/docs/VARIABLES.md`.
 
 ## Working here
 
