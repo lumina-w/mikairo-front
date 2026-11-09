@@ -47,6 +47,10 @@ export default tseslint.config(
       ],
       // Habit data is sensitive: nothing is logged to the console.
       'no-console': 'error',
+      'jsx-a11y/label-has-associated-control': [
+        'error',
+        { controlComponents: ['Checkbox', 'Radio', 'Input'], depth: 3 },
+      ],
       'no-restricted-syntax': [
         'error',
         {

@@ -1,0 +1,16 @@
+{
+  "earn": {
+    "min": "+{{coins}} al cerrar un periodo con el mínimo",
+    "goal": "+{{coins}} más si llega al objetivo"
+  },
+  "shield": {
+    "ownedCount_one": "Tienes {{count}} protector",
+    "ownedCount_other": "Tienes {{count}} protectores",
+    "body": "Cubre un periodo que no se cumplió. Lo aplicas tú, hasta 48 horas después del cierre del periodo.",
+    "apply": "Usar protector",
+    "applyTitle": "¿Usar un protector en {{habit}}?",
+    "applyBody": "Cubre el periodo del {{date}}. Tu racha sigue y ese periodo no suma monedas.",
+    "applied": "Protector usado. Tu racha de {{habit}} sigue en {{count}}.",
+    "available": "Puedes proteger este periodo hasta el {{deadline}}."
+  }
+}

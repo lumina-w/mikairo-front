@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e,t,n=2){return new Intl.NumberFormat(t,{maximumFractionDigits:n}).format(e)}function n(e){return Math.round(e*100)}function r(e){return e/100}function i(e,t,n){return Math.min(Math.max(e,t),n)}function a(){return(a=e((()=>{})))()}export{n as a,a as i,t as n,r,i as t};

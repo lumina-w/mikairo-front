@@ -9,6 +9,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 09-11-2026: MVP module 2, component kit in atomic design (atoms,
+  molecules, organisms, templates) from the design handoff, with Storybook
+  stories per level and component tests with axe.
 - 09-11-2026: MVP module 1, project base: Vite, React 19, TypeScript
   strict, Tailwind v4 theme from the design tokens (light, dark, system),
   self-hosted fonts, strict CSP, i18n (17 handoff namespaces), lazy routes

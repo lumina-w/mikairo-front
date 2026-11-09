@@ -34,5 +34,8 @@
   "rateLimited": "Too many attempts. Wait a moment and try again.",
   "rateLimitedRetry": "Too many attempts. You can retry in {{seconds}} s.",
   "networkError": "Can't reach the server. Check your connection and try again.",
-  "onlineOnly": "Needs an internet connection."
+  "onlineOnly": "Needs an internet connection.",
+  "actions": {
+    "viewAsChart": "View as chart"
+  }
 }

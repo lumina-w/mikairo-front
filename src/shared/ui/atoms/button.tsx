@@ -1,15 +1,20 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerGhost';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'dangerGhost' | 'ember';
 export type ButtonSize = 40 | 44 | 48 | 52;
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-on hover:bg-primary-hover',
   secondary: 'border border-border bg-surface text-ink hover:bg-sunken',
+  /** Outline with primary text: upcoming block, secondary call to action. */
+  outline: 'border border-border bg-surface text-primary-text hover:bg-primary-soft',
   ghost: 'text-primary-text hover:bg-primary-soft',
   danger: 'bg-danger-strong text-white hover:bg-danger',
   dangerGhost: 'border border-danger-text text-danger-text hover:bg-danger-soft',
+  /** Running focus session (Ember is focus). */
+  ember: 'bg-ember-soft text-ember-text hover:brightness-95',
 };
 
 const sizes: Record<ButtonSize, string> = {

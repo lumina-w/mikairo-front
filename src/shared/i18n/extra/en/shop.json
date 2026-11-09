@@ -1,0 +1,16 @@
+{
+  "earn": {
+    "min": "+{{coins}} when a period closes with the minimum",
+    "goal": "+{{coins}} more when it reaches the goal"
+  },
+  "shield": {
+    "ownedCount_one": "You have {{count}} freeze",
+    "ownedCount_other": "You have {{count}} freezes",
+    "body": "Covers a period you missed. You apply it, up to 48 hours after the period closes.",
+    "apply": "Use a freeze",
+    "applyTitle": "Use a freeze on {{habit}}?",
+    "applyBody": "It covers the period of {{date}}. Your streak continues and that period earns no coins.",
+    "applied": "Freeze used. Your {{habit}} streak stays at {{count}}.",
+    "available": "You can protect this period until {{deadline}}."
+  }
+}
