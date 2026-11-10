@@ -56,7 +56,7 @@ export function ChartCard({
       </div>
       {asTable ? null : interactive ? children : <div aria-hidden="true">{children}</div>}
       {interactive && !asTable ? null : (
-        <div id={tableId} className={asTable ? 'overflow-x-auto' : 'sr-only'}>
+        <div id={tableId} className={asTable ? 'relative overflow-x-auto' : 'sr-only'}>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{table.caption}</caption>
             <thead>

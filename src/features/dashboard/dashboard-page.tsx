@@ -218,7 +218,7 @@ export function DashboardPage() {
       <div
         role="group"
         aria-label={t('filters.categoryLabel')}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
+        className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
       >
         <Chip outlined selected={!category} onClick={() => update({ cat: null })}>
           {t('filters.allCategories')}
@@ -514,7 +514,7 @@ export function DashboardPage() {
                     ]),
                 }}
               >
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <Heatmap
                     label={t('charts.year', { year: heatmap.year })}
                     weeks={weeks}

@@ -100,7 +100,7 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
               errors: job.total_rows - job.valid_rows,
             })}
           </h2>
-          <div className="overflow-x-auto rounded-card border border-border">
+          <div className="relative overflow-x-auto rounded-card border border-border">
             <table className="w-full text-left text-sm">
               <thead className="bg-sunken text-xs text-ink-2">
                 <tr>

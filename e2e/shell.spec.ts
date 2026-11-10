@@ -45,3 +45,33 @@ test.describe('app shell', () => {
     await expect(page).toHaveURL(/\/login\?next=%2Ftoday/);
   });
 });
+
+test.describe('360 px', () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  test('no screen scrolls sideways at the narrowest supported width', async ({ page }) => {
+    for (const route of [
+      '/today',
+      '/week',
+      '/calendar',
+      '/sessions',
+      '/dashboard',
+      '/archive',
+      '/shop',
+      '/categories',
+      '/habits/new',
+      '/report/2026-11-02',
+      '/settings',
+      '/settings/import',
+      '/settings/sync',
+    ]) {
+      await page.goto(route);
+      await expect(page.locator('h1').first()).toBeAttached();
+      await page.waitForTimeout(300);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, route).toBeLessThanOrEqual(0);
+    }
+  });
+});

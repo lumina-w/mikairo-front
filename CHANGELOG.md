@@ -88,6 +88,8 @@ the Lúmina W release standard (`docs/release-standard.md` in
   of the backend emails (`/account/...`) open the right screens; the import
   wizard returns to its first step after confirming; dashboard plurals and a
   one-week trend.
+- 10-11-2026: no sideways scroll at 360 px (screen reader text inside the
+  horizontal scroll areas escaped them), with an e2e check.
 
 - 10-11-2026: the Today report banner opens the week of its notice and
   marks the notice read (it used to open the current week).

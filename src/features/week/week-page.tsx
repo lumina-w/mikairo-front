@@ -112,7 +112,7 @@ export function WeekPage() {
           onClick={() => void navigate(`/report/${data.week.start}`)}
         />
       ) : null}
-      <div className="overflow-x-auto rounded-card border border-border bg-surface px-3 py-2 md:px-4">
+      <div className="relative overflow-x-auto rounded-card border border-border bg-surface px-3 py-2 md:px-4">
         <table className="w-full min-w-[22rem] table-fixed border-collapse">
           <caption className="sr-only">{t('tableLabel')}</caption>
           <colgroup>
