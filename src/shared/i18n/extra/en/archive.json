@@ -1,0 +1,7 @@
+{
+  "archivedOn": "{{category}} · archived on {{date}}",
+  "streakDays_one": "{{count}} day",
+  "streakDays_other": "{{count}} days",
+  "reactivated": "{{habit}} is back in Today.",
+  "manualTitle": "Archived by you"
+}

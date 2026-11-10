@@ -7,13 +7,13 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ## [Unreleased]
 
-### Fixed
-
-- 10-11-2026: ghost buttons keep AA contrast on hover (primary-soft text
-  alias).
-
 ### Added
 
+- 10-11-2026: MVP module 11, weekly report (summary ring, coins and focus,
+  one line per habit with its verdict, planned versus focus, start the next
+  week; marked read when opened; 404 state) opened from the Today notice of
+  its week, and the Archive (consolidated and manual habits with their
+  streak, reactivate in Today, empty state).
 - 10-11-2026: MVP module 10, dashboard: week, month and quarter with
   period navigation, kind and category filters in the URL, five KPIs with the
   delta against the previous period, completion by habit, category donut,
@@ -67,3 +67,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
   documentation (`docs/architecture.md`, `docs/offline.md`,
   `docs/COMPONENTS.md`, `docs/i18n.md`, `docs/pwa.md`, `docs/ROADMAP.md`,
   first checkpoint, ADR index). No application code.
+
+### Fixed
+
+- 10-11-2026: the Today report banner opens the week of its notice and
+  marks the notice read (it used to open the current week).
+- 10-11-2026: ghost buttons keep AA contrast on hover (primary-soft text
+  alias).

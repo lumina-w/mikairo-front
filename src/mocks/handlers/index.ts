@@ -6,6 +6,7 @@ import { gamificationHandlers } from './gamification';
 import { exampleHandlers } from './generic';
 import { categoryHabitHandlers } from './habits';
 import { meHandlers } from './me';
+import { reportHandlers } from './reports';
 import { syncHandlers } from './sync';
 
 /** Stateful handlers by module; the contract example handlers answer everything else. */
@@ -16,6 +17,7 @@ const stateful: { module: MockModule; handlers: RequestHandler[] }[] = [
   { module: 'habits', handlers: categoryHabitHandlers },
   { module: 'sync', handlers: syncHandlers },
   { module: 'dashboard', handlers: dashboardHandlers },
+  { module: 'reports', handlers: reportHandlers },
 ];
 
 export function activeHandlers(): RequestHandler[] {

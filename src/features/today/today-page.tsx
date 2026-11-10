@@ -7,11 +7,16 @@ import { useMe } from '@/features/account/use-me';
 import { useCategories } from '@/features/categories/use-categories';
 import { useFreezeOffers } from '@/features/gamification/use-gamification';
 import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
+import {
+  noticePayload,
+  noticeTarget,
+  useReadNotification,
+} from '@/features/notifications/use-notifications';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
 import { dayCompletion } from '@/features/week/week-utils';
-import { formatInstant, hourIn, isoWeekday } from '@/shared/lib/dates';
+import { formatInstant, hourIn, isoWeekday, weekInfo, type WeekStartDay } from '@/shared/lib/dates';
 import { formatPercent, unitSymbolKey } from '@/shared/lib/format';
 import { r3DayStatus, r4DayStatus, r9NextMilestone, stepFor } from '@/shared/lib/rules';
 import { Button } from '@/shared/ui/atoms/button';
@@ -61,6 +66,13 @@ export function TodayPage() {
     select: (page) => page.results.find((notification) => notification.type === 'weekly_report'),
     enabled: online,
   });
+  const readNotice = useReadNotification();
+  const reportTarget = reportNotice.data ? noticeTarget(reportNotice.data) : null;
+  const reportStart = reportNotice.data ? noticePayload(reportNotice.data).week_start : null;
+  const reportWeek =
+    typeof reportStart === 'string'
+      ? weekInfo(reportStart, (me.data?.week_start_day ?? 0) as WeekStartDay).number
+      : null;
   const locale = i18n.language;
   const timezone = me.data?.timezone ?? 'UTC';
 
@@ -288,12 +300,15 @@ export function TodayPage() {
       }
     >
       {!online ? <Banner variant="offline">{t('common:sync.offlineBanner')}</Banner> : null}
-      {reportNotice.data ? (
+      {reportNotice.data && reportTarget ? (
         <ActionBanner
           icon={BarChart3}
-          title={t('reportBanner.title', { number: data.week.number })}
+          title={t('reportBanner.title', { number: reportWeek ?? data.week.number })}
           description={t('reportBanner.body')}
-          onClick={() => void navigate(`/report/${data.week.start}`)}
+          onClick={() => {
+            if (reportNotice.data) readNotice.mutate(reportNotice.data.id);
+            void navigate(reportTarget);
+          }}
         />
       ) : null}
       {freezeOffer ? (

@@ -1,7 +1,129 @@
+import { Archive, Sprout } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { useMe } from '@/features/account/use-me';
+import { useCategories } from '@/features/categories/use-categories';
+import { useArchiveHabit, useHabits, type Habit } from '@/features/habits/use-habits';
+import { useOnline } from '@/shared/hooks/use-online';
+import { formatInstant } from '@/shared/lib/dates';
+import { Button } from '@/shared/ui/atoms/button';
+import { EmptyArchiveIllustration } from '@/shared/ui/atoms/svg.gen';
+import { Banner } from '@/shared/ui/molecules/banner';
+import { EmptyState } from '@/shared/ui/molecules/empty-state';
+import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
+import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
+import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 
+/**
+ * Archive (12a): consolidated habits (R8) and the ones archived by hand,
+ * each with its streak and "Reactivate in Today" (unarchive, online only).
+ * An archived habit keeps accepting logs; it only leaves Today's priority list.
+ */
 export function ArchivePage() {
-  const { t } = useTranslation('common');
-  return <Page title={t('nav.archive')}>{null}</Page>;
+  const { t, i18n } = useTranslation(['archive', 'common']);
+  const navigate = useNavigate();
+  const online = useOnline();
+  const me = useMe();
+  const habits = useHabits({ status: 'archived' });
+  const categories = useCategories();
+  const unarchive = useArchiveHabit();
+  const locale = i18n.language;
+  const zone = me.data?.timezone ?? 'UTC';
+
+  if (habits.isError) throw habits.error;
+  if (!habits.data) return <PageSkeleton />;
+
+  const categoryName = (habit: Habit) =>
+    categories.data?.find((category) => category.id === habit.category)?.name ?? '';
+  const subtitle = (habit: Habit) => {
+    const date = habit.archived_at
+      ? formatInstant(habit.archived_at, zone, locale, {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      : '';
+    const key = habit.archived_reason === 'auto_consolidated' ? 'consolidatedOn' : 'archivedOn';
+    return t(key, { category: categoryName(habit), date }).replace(/^ · /, '');
+  };
+  const reactivate = (habit: Habit) =>
+    unarchive.mutate(
+      { id: habit.id, archive: false },
+      {
+        onSuccess: () => toast.success(t('reactivated', { habit: habit.title })),
+        onError: () => toast.error(t('common:networkError')),
+      },
+    );
+
+  const consolidated = habits.data.filter((h) => h.archived_reason === 'auto_consolidated');
+  const manual = habits.data.filter((h) => h.archived_reason !== 'auto_consolidated');
+  const card = (habit: Habit) => (
+    <ListSection key={habit.id}>
+      <ListRow
+        icon={
+          habit.archived_reason === 'auto_consolidated' ? (
+            <Sprout size={18} strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Archive size={18} strokeWidth={1.75} aria-hidden="true" />
+          )
+        }
+        iconTone={habit.archived_reason === 'auto_consolidated' ? 'success' : 'neutral'}
+        title={habit.title}
+        subtitle={subtitle(habit)}
+        to={`/habits/${habit.id}`}
+        trailing={
+          habit.current_streak > 0 ? (
+            <span className="rounded-full bg-ember-soft px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-ember-text">
+              {t('streakDays', { count: habit.current_streak })}
+            </span>
+          ) : undefined
+        }
+      />
+      <ListRow
+        title={t('reactivate')}
+        trailing={
+          <Button
+            size={40}
+            variant="secondary"
+            disabled={!online}
+            loading={unarchive.isPending && unarchive.variables.id === habit.id}
+            aria-label={`${t('reactivateBtn')}: ${habit.title}`}
+            onClick={() => reactivate(habit)}
+          >
+            {t('reactivateBtn')}
+          </Button>
+        }
+      />
+    </ListSection>
+  );
+
+  return (
+    <Page title={t('title')} description={t('subtitle')}>
+      {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
+      {habits.data.length === 0 ? (
+        <EmptyState
+          illustration={<EmptyArchiveIllustration className="size-40" />}
+          title={t('empty.title')}
+          body={t('empty.body')}
+          action={<Button onClick={() => void navigate('/today')}>{t('empty.cta')}</Button>}
+        />
+      ) : (
+        <div className="flex max-w-2xl flex-col gap-4">
+          {consolidated.map(card)}
+          {manual.length ? (
+            <section className="flex flex-col gap-3" aria-labelledby="archive-manual">
+              <h2
+                id="archive-manual"
+                className="px-1 text-caption font-semibold tracking-wide text-ink-2 uppercase"
+              >
+                {t('manualTitle')}
+              </h2>
+              {manual.map(card)}
+            </section>
+          ) : null}
+        </div>
+      )}
+    </Page>
+  );
 }

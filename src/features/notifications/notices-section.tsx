@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/atoms/button';
 import { ListRow, ListSection, type ListRowIconTone } from '@/shared/ui/molecules/list-row';
 import {
   type AppNotification,
+  noticePayload,
   noticeTarget,
   useNotifications,
   useReadAllNotifications,
@@ -41,7 +42,7 @@ export function NoticesSection() {
   const unread = list.some((n) => n.read_at === null);
 
   const subtitleOf = (notice: AppNotification) => {
-    const payload = notice.payload as Record<string, unknown>;
+    const payload = noticePayload(notice);
     const when = formatInstant(notice.created_at, zone, locale, {
       weekday: 'short',
       day: 'numeric',
@@ -55,7 +56,7 @@ export function NoticesSection() {
     return habit ? `${habit} · ${when}` : when;
   };
   const titleOf = (notice: AppNotification) => {
-    const payload = notice.payload as Record<string, unknown>;
+    const payload = noticePayload(notice);
     return t(`notices.types.${notice.type}`, {
       days: typeof payload.threshold_days === 'number' ? payload.threshold_days : 0,
     });

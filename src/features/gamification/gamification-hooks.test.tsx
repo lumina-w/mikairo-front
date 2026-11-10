@@ -139,10 +139,11 @@ describe('notifications', () => {
       }),
       { wrapper: wrapper() },
     );
-    await waitFor(() => expect(result.current.unread.data).toHaveLength(1));
+    await waitFor(() => expect(result.current.unread.data).toHaveLength(2));
     const first = result.current.unread.data?.[0] as AppNotification;
+    expect(first.type).toBe('weekly_report');
     await result.current.read.mutateAsync(first.id);
-    await waitFor(() => expect(result.current.unread.data).toHaveLength(0));
+    await waitFor(() => expect(result.current.unread.data).toHaveLength(1));
     await result.current.readAll.mutateAsync();
   });
 

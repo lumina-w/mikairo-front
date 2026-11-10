@@ -4,6 +4,7 @@ import { addDaysLocal, todayIn } from '@/shared/lib/dates';
 import { example } from '../examples';
 import { http, problem } from '../http';
 import { mockSeenMilestones } from '../state';
+import { lastClosedWeek } from './reports';
 
 type S = components['schemas'];
 type Cursor<T> = { next: null; previous: null; results: T[] };
@@ -42,7 +43,16 @@ export const gamificationDb = {
     ...m,
     seen_at: mockSeenMilestones.has(m.id) ? m.achieved_at : m.seen_at,
   })),
-  notifications: example<Cursor<S['Notification']>>('listNotifications').results,
+  notifications: [
+    {
+      id: crypto.randomUUID(),
+      type: 'weekly_report',
+      payload: { week_start: lastClosedWeek() } as never,
+      read_at: null,
+      created_at: iso(),
+    },
+    ...example<Cursor<S['Notification']>>('listNotifications').results,
+  ] satisfies S['Notification'][],
 };
 
 const cursor = <T>(results: T[]): Cursor<T> => ({ next: null, previous: null, results });

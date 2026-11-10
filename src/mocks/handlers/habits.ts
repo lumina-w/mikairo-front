@@ -15,10 +15,29 @@ const page = <T>(results: T[]): Page<T> => ({
 });
 const now = () => new Date().toISOString();
 
+/** A habit archived by R8 (30 met periods), so the Archive has content in the mocks. */
+function consolidatedHabit(): Habit {
+  const base = example<Page<Habit>>('listHabits').results[0];
+  if (!base) throw new Error('No Habit example');
+  return {
+    ...base,
+    id: '7c6b5a49-3827-4165-a4b3-c2d1e0f9a8b7',
+    title: 'Reading',
+    unit: 'times',
+    minimum: 1,
+    target: null,
+    status: 'archived',
+    archived_at: '2026-11-09T05:05:00Z',
+    archived_reason: 'auto_consolidated',
+    current_streak: 31,
+    best_streak: 31,
+  };
+}
+
 /** In-memory stores seeded from the contract examples. */
 export const mockDb = {
   categories: example<Page<Category>>('listCategories').results,
-  habits: example<Page<Habit>>('listHabits').results,
+  habits: [...example<Page<Habit>>('listHabits').results, consolidatedHabit()],
 };
 
 function countHabits() {

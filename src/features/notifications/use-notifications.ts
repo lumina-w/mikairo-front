@@ -34,9 +34,14 @@ export function useReadAllNotifications() {
   });
 }
 
+/** The notice payload: ids and codes only (`habit_id`, `milestone_id`, `threshold_days`, `week_start`, `error_code`). */
+export function noticePayload(notice: AppNotification): Record<string, unknown> {
+  return notice.payload;
+}
+
 /** Where a notice leads: the habit, its weekly report or the calendar settings. */
 export function noticeTarget(notice: AppNotification): string | null {
-  const payload = notice.payload as Record<string, unknown>;
+  const payload = noticePayload(notice);
   const habit = typeof payload.habit_id === 'string' ? payload.habit_id : null;
   switch (notice.type) {
     case 'milestone':
