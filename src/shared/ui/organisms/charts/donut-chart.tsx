@@ -31,8 +31,9 @@ export function DonutChart({
   return (
     <div className="flex flex-wrap items-center gap-5">
       <div className="relative size-33 flex-none">
-        <PieChart width={132} height={132}>
+        <PieChart width={132} height={132} accessibilityLayer={false}>
           <Pie
+            rootTabIndex={-1}
             data={[{ value: 1 }]}
             dataKey="value"
             innerRadius={46}
@@ -42,6 +43,7 @@ export function DonutChart({
             isAnimationActive={false}
           />
           <Pie
+            rootTabIndex={-1}
             data={data}
             dataKey="value"
             nameKey="name"

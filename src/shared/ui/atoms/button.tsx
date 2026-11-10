@@ -10,7 +10,7 @@ const variants: Record<ButtonVariant, string> = {
   secondary: 'border border-border bg-surface text-ink hover:bg-sunken',
   /** Outline with primary text: upcoming block, secondary call to action. */
   outline: 'border border-border bg-surface text-primary-text hover:bg-primary-soft',
-  ghost: 'text-primary-text hover:bg-primary-soft',
+  ghost: 'text-primary-text hover:bg-primary-soft hover:text-primary-soft-text',
   danger: 'bg-danger-strong text-white hover:bg-danger',
   dangerGhost: 'border border-danger-text text-danger-text hover:bg-danger-soft',
   /** Running focus session (Ember is focus). */

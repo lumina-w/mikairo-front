@@ -59,3 +59,13 @@ States the handoff does not draw are composed from the kit, without new
 visual values: new version notice (`UpdateBanner`), sync report, active
 sessions, broken calendar link, manual streak freeze and the separate
 sensitive data consent.
+
+## Recent additions
+
+- `ChartCard` takes `interactive` for charts that are accessible on their
+  own (the keyboard heatmap): the chart is not hidden and its table renders
+  only on demand.
+- `Page` takes `wrapActions` so the actions wrap under the title instead of
+  narrowing it (dashboard period tabs at 360 and 390 px).
+- `useMediaQuery` (`src/shared/hooks`) with `DESKTOP_QUERY` for layout
+  choices CSS cannot make, such as the heatmap cell size.

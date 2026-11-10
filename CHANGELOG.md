@@ -7,8 +7,18 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ## [Unreleased]
 
+### Fixed
+
+- 10-11-2026: ghost buttons keep AA contrast on hover (primary-soft text
+  alias).
+
 ### Added
 
+- 10-11-2026: MVP module 10, dashboard: week, month and quarter with
+  period navigation, kind and category filters in the URL, five KPIs with the
+  delta against the previous period, completion by habit, category donut,
+  weekly trend, planned versus logged, year heatmap, a table alternative per
+  chart, loading skeleton, empty and offline states.
 - 10-11-2026: MVP module 9, gamification: coin shop with the server coin
   values, streak freeze purchase (Idempotency-Key), manual freeze application
   to a missed period inside its window (R19) from the shop and from Today,

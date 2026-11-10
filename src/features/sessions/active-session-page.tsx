@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { useToday } from '@/features/today/use-today';
@@ -8,19 +7,12 @@ import { ProgressBar } from '@/shared/ui/atoms/progress-bar';
 import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { useSessionStore } from './session-store';
 import { useRunningSession } from './use-running-session';
 
 function useTimerSize(): 280 | 400 {
-  const query = '(min-width: 64rem)';
-  const [large, setLarge] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const onChange = () => setLarge(media.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
-  return large ? 400 : 280;
+  return useMediaQuery(DESKTOP_QUERY) ? 400 : 280;
 }
 
 /** Running session (1g, 1h, 8b): timer from timestamps, habit progress live with the running focus, cycle strip. */

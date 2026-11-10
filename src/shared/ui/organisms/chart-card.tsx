@@ -18,12 +18,18 @@ export function ChartCard({
   subtitle,
   table,
   children,
+  interactive = false,
   className,
 }: {
   title: string;
   subtitle?: ReactNode;
   table: ChartTable;
   children: ReactNode;
+  /**
+   * The chart is accessible on its own (e.g. the keyboard heatmap with a label
+   * per cell): it is not hidden and its table renders only on demand.
+   */
+  interactive?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation('common');
@@ -48,38 +54,40 @@ export function ChartCard({
           {asTable ? t('actions.viewAsChart', { defaultValue: title }) : t('actions.viewAsTable')}
         </Button>
       </div>
-      {asTable ? null : <div aria-hidden="true">{children}</div>}
-      <div id={tableId} className={asTable ? 'overflow-x-auto' : 'sr-only'}>
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{table.caption}</caption>
-          <thead>
-            <tr className="border-b border-border text-xs text-ink-2">
-              {table.columns.map((column) => (
-                <th key={column} scope="col" className="py-2 pr-3 font-medium">
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map((row, i) => (
-              <tr key={i} className="border-b border-border last:border-0">
-                {row.map((cell, j) =>
-                  j === 0 ? (
-                    <th key={j} scope="row" className="py-2 pr-3 font-medium text-ink">
-                      {cell}
-                    </th>
-                  ) : (
-                    <td key={j} className="py-2 pr-3 text-ink-2 tabular-nums">
-                      {cell}
-                    </td>
-                  ),
-                )}
+      {asTable ? null : interactive ? children : <div aria-hidden="true">{children}</div>}
+      {interactive && !asTable ? null : (
+        <div id={tableId} className={asTable ? 'overflow-x-auto' : 'sr-only'}>
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{table.caption}</caption>
+            <thead>
+              <tr className="border-b border-border text-xs text-ink-2">
+                {table.columns.map((column) => (
+                  <th key={column} scope="col" className="py-2 pr-3 font-medium">
+                    {column}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {table.rows.map((row, i) => (
+                <tr key={i} className="border-b border-border last:border-0">
+                  {row.map((cell, j) =>
+                    j === 0 ? (
+                      <th key={j} scope="row" className="py-2 pr-3 font-medium text-ink">
+                        {cell}
+                      </th>
+                    ) : (
+                      <td key={j} className="py-2 pr-3 text-ink-2 tabular-nums">
+                        {cell}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

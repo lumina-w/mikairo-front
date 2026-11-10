@@ -13,7 +13,11 @@ export function TrendLine({ points }: { points: TrendPoint[] }) {
   return (
     <div className="h-35 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 6, right: 4, bottom: 0, left: 4 }}>
+        <AreaChart
+          data={points}
+          margin={{ top: 6, right: 4, bottom: 0, left: 4 }}
+          accessibilityLayer={false}
+        >
           <YAxis hide domain={[0, 1]} />
           <XAxis
             dataKey="label"

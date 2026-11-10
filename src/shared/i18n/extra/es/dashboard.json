@@ -1,0 +1,47 @@
+{
+  "periodLabel": "Periodo",
+  "period": {
+    "week": "Semana",
+    "month": "Mes",
+    "quarter": "Trimestre",
+    "weekName": "Semana {{number}}",
+    "weekShort": "semana {{number}}",
+    "quarterName": "T{{number}} {{year}}",
+    "previous": "Periodo anterior",
+    "next": "Periodo siguiente",
+    "current": "Periodo actual"
+  },
+  "filters": {
+    "kindLabel": "Tipo de hábito",
+    "categoryLabel": "Categoría",
+    "uncategorized": "Sin categoría"
+  },
+  "kpi": {
+    "balance": "Saldo: {{count}}",
+    "noStreak": "Sin racha activa",
+    "noneAtRisk": "Ninguno",
+    "noComparison": "Sin datos del periodo anterior",
+    "streakUnit": {
+      "daily": "días · {{habit}}",
+      "weekly": "semanas · {{habit}}",
+      "monthly": "meses · {{habit}}"
+    }
+  },
+  "charts": {
+    "noData": "Sin datos en este periodo.",
+    "heatCell": "{{date}}: {{met}} de {{due}}",
+    "heatEmpty": "{{date}}: nada programado",
+    "cols": {
+      "habit": "Hábito",
+      "completion": "Cumplimiento",
+      "category": "Categoría",
+      "share": "Periodos",
+      "week": "Semana",
+      "planned": "Planeado",
+      "session": "Sesión",
+      "manual": "Manual",
+      "date": "Fecha",
+      "met": "Cumplidos"
+    }
+  }
+}

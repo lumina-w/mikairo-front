@@ -11,6 +11,8 @@ export interface PageProps {
   /** Visually hide the h1 when the design has no visible page title. */
   hideHeading?: boolean;
   actions?: ReactNode;
+  /** Let the actions wrap under the title when both do not fit (instead of narrowing the title). */
+  wrapActions?: boolean;
   description?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -26,6 +28,7 @@ export function Page({
   heading,
   hideHeading = false,
   actions,
+  wrapActions = false,
   description,
   children,
   className,
@@ -41,7 +44,7 @@ export function Page({
     <div className={cn('flex animate-fade-in flex-col gap-4', className)}>
       <title>{t('pageTitle', { page: title })}</title>
       <div className={cn('flex flex-wrap items-start gap-3', hideHeading && 'sr-only')}>
-        <div className="min-w-0 flex-1">
+        <div className={cn('min-w-0', wrapActions ? 'flex-auto' : 'flex-1')}>
           <h1
             ref={headingRef}
             tabIndex={-1}
