@@ -9,6 +9,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 10-11-2026: MVP module 8, focus sessions: start with R15 checks,
+  timestamp timer persisted across reloads, phase alerts, summary, manual
+  log, history and the mini timer.
 - 09-11-2026: MVP modules 7 and 12 (most of it), Google Calendar settings
   (connect, reauthorize, included calendars, sync, disconnect), broken
   calendar link notice (R14), Settings with preferences, notifications

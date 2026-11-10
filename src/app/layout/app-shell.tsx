@@ -7,6 +7,7 @@ import { SideNav } from '@/shared/ui/organisms/side-nav';
 import { ToastRegion } from '@/shared/ui/organisms/toast-region';
 import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
 import { Header } from './header';
+import { SessionRunner, ShellMiniTimer } from './session-runner';
 import { SessionExpired } from './session-expired';
 import { SyncSheet } from './sync-sheet';
 import { useSyncEngine } from './use-sync-engine';
@@ -31,10 +32,17 @@ export function AppShell() {
   return (
     <AppShellTemplate
       sideNav={<SideNav />}
-      header={<Header onSyncClick={() => setSyncOpen(true)} />}
+      header={
+        <Header
+          onSyncClick={() => setSyncOpen(true)}
+          miniTimer={<ShellMiniTimer placement="header" />}
+        />
+      }
       bottomNav={<BottomNav />}
       overlays={
         <>
+          <SessionRunner />
+          <ShellMiniTimer placement="floating" />
           <ToastRegion />
           <UpdatePrompt />
           <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
