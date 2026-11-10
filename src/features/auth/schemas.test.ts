@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { loginSchema, recoverSchema, registerSchema, resetSchema } from './schemas';
 
+// Test values only, never real credentials (gitleaks reads password-like literals as keys).
+const VALID_PASSWORD = 'clave123456789'; // gitleaks:allow
+const OTHER_PASSWORD = 'clave1234567890'; // gitleaks:allow
+
 const issues = (result: {
   success: boolean;
   error?: { issues: { path: PropertyKey[]; message: string }[] };
@@ -25,7 +29,7 @@ describe('auth schemas', () => {
     const base = {
       display_name: 'Ana',
       email: 'ana@correo.com',
-      password: 'clave123456789',
+      password: VALID_PASSWORD,
       terms: true,
       sensitive_data_consent: true,
     };
@@ -44,7 +48,7 @@ describe('auth schemas', () => {
   it('checks recovery and the new password', () => {
     expect(recoverSchema.safeParse({ email: 'ana@correo.com' }).success).toBe(true);
     expect(
-      issues(resetSchema.safeParse({ password: 'clave123456789', repeat: 'clave1234567890' })),
+      issues(resetSchema.safeParse({ password: VALID_PASSWORD, repeat: OTHER_PASSWORD })),
     ).toEqual(['repeat:passwordMismatch']);
     expect(issues(resetSchema.safeParse({ password: 'abc', repeat: 'abc' }))).toEqual([
       'password:passwordWeak',
