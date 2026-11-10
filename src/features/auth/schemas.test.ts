@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { loginSchema, recoverSchema, registerSchema, resetSchema } from './schemas';
+
+const issues = (result: {
+  success: boolean;
+  error?: { issues: { path: PropertyKey[]; message: string }[] };
+}) => (result.error?.issues ?? []).map((issue) => `${issue.path.join('.')}:${issue.message}`);
+
+describe('auth schemas', () => {
+  it('validates the sign in form', () => {
+    expect(loginSchema.safeParse({ email: ' ana@correo.com ', password: 'x' })).toMatchObject({
+      success: true,
+      data: { email: 'ana@correo.com' },
+    });
+    expect(issues(loginSchema.safeParse({ email: '', password: '' }))).toEqual([
+      'email:emailRequired',
+      'password:passwordRequired',
+    ]);
+    expect(issues(loginSchema.safeParse({ email: 'nope', password: 'x' }))).toEqual([
+      'email:emailInvalid',
+    ]);
+  });
+
+  it('applies the password rules and the consents on sign up', () => {
+    const base = {
+      display_name: 'Ana',
+      email: 'ana@correo.com',
+      password: 'clave1234',
+      terms: true,
+      sensitive_data_consent: true,
+    };
+    expect(registerSchema.safeParse(base).success).toBe(true);
+    expect(issues(registerSchema.safeParse({ ...base, password: 'corta' }))).toEqual([
+      'password:passwordWeak',
+    ]);
+    expect(issues(registerSchema.safeParse({ ...base, terms: false }))).toContain(
+      'terms:termsRequired',
+    );
+    expect(issues(registerSchema.safeParse({ ...base, sensitive_data_consent: false }))).toContain(
+      'sensitive_data_consent:sensitiveRequired',
+    );
+  });
+
+  it('checks recovery and the new password', () => {
+    expect(recoverSchema.safeParse({ email: 'ana@correo.com' }).success).toBe(true);
+    expect(issues(resetSchema.safeParse({ password: 'clave1234', repeat: 'clave12345' }))).toEqual([
+      'repeat:passwordMismatch',
+    ]);
+    expect(issues(resetSchema.safeParse({ password: 'abc', repeat: 'abc' }))).toEqual([
+      'password:passwordWeak',
+    ]);
+  });
+});

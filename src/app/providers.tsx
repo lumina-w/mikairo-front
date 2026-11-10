@@ -1,7 +1,8 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { useEffect, useState, type ReactNode } from 'react';
+import type { QueryClient } from '@tanstack/react-query';
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createQueryClient, setGlobalErrorHandler } from '@/shared/api/query-client';
+import { setGlobalErrorHandler } from '@/shared/api/query-client';
 import { isApiError } from '@/shared/api/problem';
 import {
   PERSIST_MAX_AGE_MS,
@@ -11,8 +12,7 @@ import {
 import { toast } from '@/shared/ui/organisms/toast-store';
 
 /** Server state (persisted to IndexedDB for offline starts) and the global error policy. */
-export function Providers({ children }: { children: ReactNode }) {
-  const [client] = useState(createQueryClient);
+export function Providers({ client, children }: { client: QueryClient; children: ReactNode }) {
   const { t } = useTranslation('common');
 
   useEffect(() => {

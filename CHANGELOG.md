@@ -68,6 +68,14 @@ the Lúmina W release standard (`docs/release-standard.md` in
   `docs/COMPONENTS.md`, `docs/i18n.md`, `docs/pwa.md`, `docs/ROADMAP.md`,
   first checkpoint, ADR index). No application code.
 
+### Changed
+
+- 10-11-2026: faster first load: only the latin font subset, the common and
+  errors strings in the entry bundle, each route loads its strings with its
+  code, the session check and the local database start at bootstrap, Dexie
+  in its own chunk, auth forms on zod/mini. Initial load 178.7 KB to
+  154.3 KB gzip; Lighthouse mobile on the sign in screen 95 over HTTP/2.
+
 ### Fixed
 
 - 10-11-2026: the Today report banner opens the week of its notice and

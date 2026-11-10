@@ -1,6 +1,13 @@
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import type { Query } from '@tanstack/react-query';
-import { db } from './db';
+
+/** Dexie loads in its own chunk, in parallel with the first screen, instead of in the entry bundle. */
+const database = () => import('./db').then((module) => module.db);
+
+/** Starts loading the database chunk at bootstrap, before the persisted cache is restored. */
+export function warmQueryPersister(): void {
+  void database();
+}
 
 /**
  * Persists the server state cache to IndexedDB so screens open offline with
@@ -9,12 +16,13 @@ import { db } from './db';
  */
 export const queryPersister = createAsyncStoragePersister({
   storage: {
-    getItem: async (key) => ((await db.query_cache.get(key))?.value as string | undefined) ?? null,
+    getItem: async (key) =>
+      ((await (await database()).query_cache.get(key))?.value as string | undefined) ?? null,
     setItem: async (key, value) => {
-      await db.query_cache.put({ key, value });
+      await (await database()).query_cache.put({ key, value });
     },
     removeItem: async (key) => {
-      await db.query_cache.delete(key);
+      await (await database()).query_cache.delete(key);
     },
   },
   key: 'kairo-query-cache',

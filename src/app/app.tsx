@@ -1,12 +1,18 @@
-import { useState } from 'react';
+import type { QueryClient } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router';
 import { Providers } from './providers';
-import { createRouter } from './routing/router';
+import type { createRouter } from './routing/router';
 
-export function App() {
-  const [router] = useState(createRouter);
+/** Router and query client are created at bootstrap, so the first route chunk and the session check start with the bundle. */
+export function App({
+  router,
+  queryClient,
+}: {
+  router: ReturnType<typeof createRouter>;
+  queryClient: QueryClient;
+}) {
   return (
-    <Providers>
+    <Providers client={queryClient}>
       <RouterProvider router={router} />
     </Providers>
   );

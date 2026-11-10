@@ -1,16 +1,30 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { NotFoundPage } from '@/app/errors/not-found-page';
 import { RouteError } from '@/app/errors/route-error';
+import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { RequireAuth, RequireGuest } from './guards';
 
 type PageModule = Record<string, React.ComponentType>;
 
-/** Lazy route: each screen is its own chunk, loaded on first visit. */
-function page(load: () => Promise<PageModule>, name: string): Pick<RouteObject, 'lazy'> {
+/**
+ * Lazy route: each screen is its own chunk, loaded on first visit together
+ * with its translation namespaces, so the screen does not wait for a second
+ * round trip after its code arrives.
+ */
+function page(
+  load: () => Promise<PageModule>,
+  name: string,
+  namespaces: readonly string[] = [],
+): Pick<RouteObject, 'lazy'> {
   return {
     lazy: async () => {
-      const module = await load();
+      const [module] = await Promise.all([
+        load(),
+        namespaces.length
+          ? initI18n().then(() => i18n.loadNamespaces([...namespaces]))
+          : Promise.resolve(),
+      ]);
       const Component = module[name];
       if (!Component) throw new Error(`Route component ${name} not found`);
       return { Component };
@@ -26,106 +40,163 @@ export const routes: RouteObject[] = [
       {
         element: <RequireGuest />,
         children: [
-          { path: '/login', ...page(() => import('@/features/auth/login-page'), 'LoginPage') },
+          {
+            path: '/login',
+            ...page(() => import('@/features/auth/login-page'), 'LoginPage', ['auth']),
+          },
           {
             path: '/register',
-            ...page(() => import('@/features/auth/register-page'), 'RegisterPage'),
+            ...page(() => import('@/features/auth/register-page'), 'RegisterPage', ['auth']),
           },
           {
             path: '/forgot-password',
-            ...page(() => import('@/features/auth/forgot-password-page'), 'ForgotPasswordPage'),
+            ...page(() => import('@/features/auth/forgot-password-page'), 'ForgotPasswordPage', [
+              'auth',
+            ]),
           },
           {
             path: '/reset-password',
-            ...page(() => import('@/features/auth/reset-password-page'), 'ResetPasswordPage'),
+            ...page(() => import('@/features/auth/reset-password-page'), 'ResetPasswordPage', [
+              'auth',
+            ]),
           },
         ],
       },
       {
         path: '/verify-email',
-        ...page(() => import('@/features/auth/verify-email-page'), 'VerifyEmailPage'),
+        ...page(() => import('@/features/auth/verify-email-page'), 'VerifyEmailPage', ['auth']),
       },
       {
         element: <RequireAuth />,
         children: [
           {
             path: '/welcome/:step',
-            ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingPage'),
+            ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingPage', [
+              'onboarding',
+              'habitForm',
+              'categories',
+              'auth',
+            ]),
           },
           {
             path: '/welcome/2/import',
-            ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingImportPage'),
+            ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingImportPage', [
+              'onboarding',
+              'habitForm',
+              'categories',
+              'auth',
+            ]),
           },
           {
             ...page(() => import('@/app/layout/app-shell'), 'AppShell'),
             children: [
               { path: '/', element: <Navigate to="/today" replace /> },
-              { path: '/today', ...page(() => import('@/features/today/today-page'), 'TodayPage') },
+              {
+                path: '/today',
+                ...page(() => import('@/features/today/today-page'), 'TodayPage', [
+                  'today',
+                  'report',
+                  'shop',
+                ]),
+              },
               {
                 path: '/week/:isoWeek?',
-                ...page(() => import('@/features/week/week-page'), 'WeekPage'),
+                ...page(() => import('@/features/week/week-page'), 'WeekPage', ['week', 'today']),
               },
               {
                 path: '/calendar/:param?',
-                ...page(() => import('@/features/calendar/calendar-page'), 'CalendarPage'),
+                ...page(() => import('@/features/calendar/calendar-page'), 'CalendarPage', [
+                  'calendar',
+                  'week',
+                ]),
               },
               {
                 path: '/habits/new',
-                ...page(() => import('@/features/habits/habit-form-page'), 'HabitFormPage'),
+                ...page(() => import('@/features/habits/habit-form-page'), 'HabitFormPage', [
+                  'habitForm',
+                  'categories',
+                ]),
               },
               {
                 path: '/habits/:id/edit',
-                ...page(() => import('@/features/habits/habit-form-page'), 'HabitFormPage'),
+                ...page(() => import('@/features/habits/habit-form-page'), 'HabitFormPage', [
+                  'habitForm',
+                  'categories',
+                ]),
               },
               {
                 path: '/habits/:id',
-                ...page(() => import('@/features/habits/habit-detail-page'), 'HabitDetailPage'),
+                ...page(() => import('@/features/habits/habit-detail-page'), 'HabitDetailPage', [
+                  'habitDetail',
+                  'dashboard',
+                ]),
               },
               {
                 path: '/categories/:id?',
-                ...page(() => import('@/features/categories/categories-page'), 'CategoriesPage'),
+                ...page(() => import('@/features/categories/categories-page'), 'CategoriesPage', [
+                  'categories',
+                ]),
               },
               {
                 path: '/sessions',
-                ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage'),
+                ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage', [
+                  'sessions',
+                  'settings',
+                ]),
               },
               {
                 path: '/sessions/active',
                 ...page(
                   () => import('@/features/sessions/active-session-page'),
                   'ActiveSessionPage',
+                  ['sessions'],
                 ),
               },
               {
                 path: '/sessions/manual',
-                ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage'),
+                ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage', [
+                  'sessions',
+                  'settings',
+                ]),
               },
               {
                 path: '/sessions/:id/summary',
                 ...page(
                   () => import('@/features/sessions/session-summary-page'),
                   'SessionSummaryPage',
+                  ['sessions'],
                 ),
               },
               {
                 path: '/dashboard',
-                ...page(() => import('@/features/dashboard/dashboard-page'), 'DashboardPage'),
+                ...page(() => import('@/features/dashboard/dashboard-page'), 'DashboardPage', [
+                  'dashboard',
+                ]),
               },
               {
                 path: '/report/:isoWeek',
-                ...page(() => import('@/features/report/report-page'), 'ReportPage'),
+                ...page(() => import('@/features/report/report-page'), 'ReportPage', [
+                  'report',
+                  'dashboard',
+                ]),
               },
               {
                 path: '/archive',
-                ...page(() => import('@/features/archive/archive-page'), 'ArchivePage'),
+                ...page(() => import('@/features/archive/archive-page'), 'ArchivePage', [
+                  'archive',
+                ]),
               },
               {
                 path: '/shop',
-                ...page(() => import('@/features/gamification/shop-page'), 'ShopPage'),
+                ...page(() => import('@/features/gamification/shop-page'), 'ShopPage', ['shop']),
               },
               {
                 path: '/settings/*',
-                ...page(() => import('@/features/settings/settings-page'), 'SettingsPage'),
+                ...page(() => import('@/features/settings/settings-page'), 'SettingsPage', [
+                  'settings',
+                  'onboarding',
+                  'auth',
+                ]),
               },
             ],
           },
