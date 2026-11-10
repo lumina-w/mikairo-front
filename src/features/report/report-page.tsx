@@ -23,6 +23,7 @@ import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import {
   habitVerdict,
+  reportDaysRatio,
   useWeeklyReport,
   type HabitVerdict,
   type WeeklyReportHabit,
@@ -70,6 +71,7 @@ export function ReportPage() {
   const { week_start, week_end, week_number, payload } = report.data;
   const { summary, habits } = payload;
   const ratio = summary.habits_due > 0 ? summary.habits_met / summary.habits_due : 0;
+  const daysRatio = reportDaysRatio(summary);
   const hours = (minutes: number) => {
     const { hours: h, minutes: m } = splitMinutes(minutes);
     return m ? `${String(h)} h ${String(m)}` : `${String(h)} h`;
@@ -155,11 +157,18 @@ export function ReportPage() {
                 {formatPercent(ratio, locale)}
               </span>
             </div>
-            <p className="min-w-0 text-md font-semibold text-ink">
-              {t('summary.habitsMet', { done: summary.habits_met, total: summary.habits_due })}
-            </p>
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="text-md font-semibold text-ink">
+                {t('summary.habitsMet', { done: summary.habits_met, total: summary.habits_due })}
+              </p>
+              {daysRatio !== null ? (
+                <p className="text-sm text-ink-2">
+                  {t('summary.body', { percent: formatPercent(daysRatio, locale) })}
+                </p>
+              ) : null}
+            </div>
           </section>
-          <dl className="grid grid-cols-2 gap-2">
+          <dl className="grid grid-cols-3 gap-2">
             <div className="flex min-w-0 flex-col gap-0.5 rounded-card bg-gold-soft p-3">
               <dt className="text-2xs font-medium text-gold-text">{t('stats.coins')}</dt>
               <dd className="text-xl font-semibold text-ink tabular-nums">
@@ -170,6 +179,14 @@ export function ReportPage() {
               <dt className="text-2xs font-medium text-ember-text">{t('stats.focus')}</dt>
               <dd className="text-xl font-semibold text-ink tabular-nums">
                 {hours(summary.timer_minutes + summary.manual_minutes)}
+              </dd>
+            </div>
+            <div className="flex min-w-0 flex-col gap-0.5 rounded-card bg-primary-soft p-3">
+              <dt className="text-2xs font-medium text-primary-soft-text">
+                {t('stats.bestStreak')}
+              </dt>
+              <dd className="text-xl font-semibold text-ink tabular-nums">
+                {t('stats.bestStreakValue', { count: summary.best_streak })}
               </dd>
             </div>
           </dl>

@@ -1,6 +1,6 @@
 import { Pie, PieChart } from 'recharts';
 import { useReducedMotion } from '@/shared/hooks/use-reduced-motion';
-import { categoryColorClass, type CategoryColor } from '@/shared/ui/atoms/category-colors';
+import { categoryTone, type CategoryColor } from '@/shared/ui/atoms/category-colors';
 import { CategoryDot } from '@/shared/ui/atoms/category-dot';
 
 export interface DonutSegment {
@@ -26,7 +26,7 @@ export function DonutChart({
     .filter((segment) => segment.value > 0)
     .map((segment) => ({
       ...segment,
-      fill: `var(--k-cat-${categoryColorClass[segment.color].token})`,
+      fill: `var(--k-cat-${categoryTone(segment.color).token})`,
     }));
   return (
     <div className="flex flex-wrap items-center gap-5">

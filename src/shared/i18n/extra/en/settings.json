@@ -24,7 +24,9 @@
     "linkedHabits_other": "{{count}} linked habits",
     "synced": "Sync requested.",
     "never": "Never",
-    "connectedToast": "Calendar connected."
+    "connectedToast": "Calendar connected.",
+    "eventsThisWeek_one": "{{count}} event this week",
+    "eventsThisWeek_other": "{{count}} events this week"
   },
   "broken": {
     "title": "The block of {{habit}} no longer exists in your calendar",
@@ -43,9 +45,10 @@
     "iosHelp": "On iPhone or iPad: open Safari's Share menu and choose \"Add to Home Screen\". Notifications only work in the installed app."
   },
   "notifications": {
-    "deviceOnly": "These alerts are saved on this device.",
     "noReminders": "You have no reminders yet. Add them when you create or edit a habit.",
-    "iosNote": "On iPhone and iPad alerts need the installed app and are not guaranteed in the background."
+    "iosNote": "On iPhone and iPad alerts need the installed app and are not guaranteed in the background.",
+    "weeklyReportWhen": "{{day}}, {{time}}",
+    "synced": "Saved to your account. Alerts reach the devices where you allowed notifications."
   },
   "focus": {
     "save": "Save setup",
@@ -84,7 +87,8 @@
     "dismiss": "Dismiss",
     "kept": "Your version will be sent in the next sync.",
     "yours": "Your version: {{value}}",
-    "theirs": "Saved version: {{value}}"
+    "theirs": "Saved version: {{value}}",
+    "loggingOff": "The habit is archived with \"Keep logging\" off, so it takes no logs or sessions. Turn it on in the Archive to log it again."
   },
   "notices": {
     "title": "Notices",

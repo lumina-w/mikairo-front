@@ -12,6 +12,9 @@ export type MilestoneVariant = 'build' | 'quit' | 'consolidated';
 /**
  * Milestone modal (artboards 11a to 11c): the disc scales in once, no
  * confetti or sound. Shown once per milestone; the caller queues several.
+ * The consolidated variant's secondary button only closes the modal: the
+ * habit is archived with `keep_logging` on, so it keeps counting outside
+ * Today (R8; the design's "en Hoy" wording is superseded, design decision 10).
  */
 export function MilestoneDialog({
   open,
@@ -65,7 +68,7 @@ export function MilestoneDialog({
         variant === 'consolidated' ? (
           <>
             <Button variant="secondary" onClick={onContinue}>
-              {t('consolidated.keepLogging')}
+              {t('consolidated.keepLoggingArchived')}
             </Button>
             <Button onClick={onViewArchive}>{t('consolidated.viewArchive')}</Button>
           </>

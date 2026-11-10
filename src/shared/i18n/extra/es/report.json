@@ -8,5 +8,8 @@
   "summary": {
     "ratio": "Cumplimiento semanal"
   },
-  "notFound": "Este reporte todavía no existe."
+  "notFound": "Este reporte todavía no existe.",
+  "stats": {
+    "bestStreakValue": "{{count}} d"
+  }
 }

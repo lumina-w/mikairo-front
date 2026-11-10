@@ -164,6 +164,7 @@ describe('category and habit hooks', () => {
       frequency: 'daily',
       unit: 'times',
       minimum: 1,
+      keep_logging: true,
     });
     expect(
       (await result.current.update.mutateAsync({ id: habit.id, body: { title: 'Edited' } })).title,

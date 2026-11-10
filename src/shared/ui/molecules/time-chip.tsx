@@ -1,19 +1,25 @@
 import { Bell, Plus, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-/** Reminder time pill with a remove button (Inputs: TimeChip). */
+/**
+ * Reminder time pill with a remove button (Inputs: TimeChip). The habit form
+ * reuses it, without the bell, for the quick add values.
+ */
 export function TimeChip({
   time,
   removeLabel,
   onRemove,
+  icon = <Bell size={16} strokeWidth={1.75} aria-hidden="true" className="text-ink-2" />,
 }: {
   time: string;
   removeLabel: string;
   onRemove: () => void;
+  icon?: ReactNode;
 }) {
   return (
     <span className="inline-flex h-tap flex-none items-center gap-1.5 rounded-full border border-border bg-surface pr-1.5 pl-3 text-sm font-medium text-ink tabular-nums">
-      <Bell size={16} strokeWidth={1.75} aria-hidden="true" className="text-ink-2" />
+      {icon}
       {time}
       <button
         type="button"

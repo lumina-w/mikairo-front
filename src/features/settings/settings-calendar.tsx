@@ -109,7 +109,9 @@ export function SettingsCalendar() {
             <span className="min-w-0 flex-1">
               <span className="block text-md font-medium text-ink">{source.name}</span>
               <span className="block text-caption text-ink-2">
-                {t('calendar.linkedHabits', { count: source.linked_habits })}
+                {source.included
+                  ? `${t('calendar.eventsThisWeek', { count: source.events_this_week })} · ${t('calendar.linkedHabits', { count: source.linked_habits })}`
+                  : t('calendar.linkedHabits', { count: source.linked_habits })}
               </span>
             </span>
           </label>

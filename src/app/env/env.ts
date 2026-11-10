@@ -41,8 +41,6 @@ export const env = {
   defaultLanguage: raw.VITE_DEFAULT_LANGUAGE === 'en' ? 'en' : 'es',
   supportEmail: raw.VITE_SUPPORT_EMAIL || '',
   privacyPolicyUrl: raw.VITE_PRIVACY_POLICY_URL || '',
-  /** Version of the privacy policy the signup consent refers to (Law 1581). */
-  privacyPolicyVersion: raw.VITE_PRIVACY_POLICY_VERSION || '',
   mocksEnabled: mocks.size > 0,
   isMocked: (module: MockModule): boolean => mocks.has('all') || mocks.has(module),
 } as const;

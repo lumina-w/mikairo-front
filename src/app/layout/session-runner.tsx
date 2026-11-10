@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import {
-  getAlertPreference,
-  showLocalNotification,
-} from '@/features/notifications/local-notifications';
+import { useMe } from '@/features/account/use-me';
+import { alertEnabled, showLocalNotification } from '@/features/notifications/local-notifications';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useRunningSession } from '@/features/sessions/use-running-session';
 import { MiniTimer } from '@/shared/ui/organisms/mini-timer';
@@ -13,7 +11,7 @@ import { toast } from '@/shared/ui/organisms/toast-store';
 /**
  * Keeps the session going on every screen: restores it after a reload,
  * announces phase changes (toast, and a local notification when the page is
- * hidden and alerts are on) and closes it as completed when the planned
+ * hidden and the account's `notify_focus_phase_end` is on) and closes it as completed when the planned
  * cycles end.
  */
 export function SessionRunner() {
@@ -25,6 +23,8 @@ export function SessionRunner() {
   const end = useSessionStore((store) => store.end);
   const { state, habitTitle } = useRunningSession();
   const lastPhase = useRef<string | null>(null);
+  const me = useMe();
+  const phaseAlerts = alertEnabled(me.data, 'notify_focus_phase_end');
 
   useEffect(() => {
     if (!restored) void restore();
@@ -50,11 +50,9 @@ export function SessionRunner() {
     const message =
       state.phase === 'break' ? t('phaseBreak') : t('phaseFocus', { cycle: state.cycle });
     toast.info(message);
-    void getAlertPreference('phase_end').then((enabled) => {
-      if (enabled && document.visibilityState === 'hidden')
-        void showLocalNotification(habitTitle, message, 'kairo-session');
-    });
-  }, [state, end, habitTitle, location.pathname, navigate, t]);
+    if (phaseAlerts && document.visibilityState === 'hidden')
+      void showLocalNotification(habitTitle, message, 'kairo-session');
+  }, [state, end, habitTitle, location.pathname, navigate, t, phaseAlerts]);
 
   return null;
 }

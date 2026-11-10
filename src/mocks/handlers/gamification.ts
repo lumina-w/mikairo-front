@@ -64,6 +64,11 @@ export const gamificationHandlers = [
   ),
   http.post('/store/streak-freezes/purchase', () => {
     const wallet = gamificationDb.wallet;
+    if (wallet.available_freezes >= wallet.streak_freeze_max_available) {
+      return HttpResponse.json(problem(422, 'freeze_limit_reached', 'Freeze limit reached'), {
+        status: 422,
+      });
+    }
     if (wallet.balance < wallet.streak_freeze_price) {
       return HttpResponse.json(problem(422, 'insufficient_coins', 'Not enough coins'), {
         status: 422,

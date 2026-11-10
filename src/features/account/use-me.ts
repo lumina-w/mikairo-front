@@ -28,6 +28,26 @@ export function useMe(options: { enabled?: boolean } = {}) {
   return useQuery({ ...meQueryOptions(), enabled: options.enabled ?? true });
 }
 
+/**
+ * The optimistic copy of a PATCH: `onboarding_completed` is a write-only flag
+ * that sets or clears `onboarding_completed_at` (keeping the first value).
+ */
+export function applyPatch(user: User, patch: UserUpdate): User {
+  const { onboarding_completed: completed, ...fields } = patch;
+  const onboarding_completed_at =
+    completed === undefined
+      ? user.onboarding_completed_at
+      : completed
+        ? (user.onboarding_completed_at ?? new Date().toISOString())
+        : null;
+  return { ...user, ...fields, onboarding_completed_at };
+}
+
+/** A signed-in user who has not finished the onboarding is sent to its first step. */
+export function needsOnboarding(user: User): boolean {
+  return user.onboarding_completed_at === null;
+}
+
 /** PATCH /me with an optimistic update; the server copy replaces it on success. */
 export function useUpdateMe() {
   const client = useQueryClient();
@@ -36,7 +56,7 @@ export function useUpdateMe() {
     onMutate: async (patch) => {
       await client.cancelQueries({ queryKey: queryKeys.me.detail() });
       const previous = client.getQueryData<User>(queryKeys.me.detail());
-      if (previous) client.setQueryData<User>(queryKeys.me.detail(), { ...previous, ...patch });
+      if (previous) client.setQueryData<User>(queryKeys.me.detail(), applyPatch(previous, patch));
       return { previous };
     },
     onError: (_error, _patch, context) => {

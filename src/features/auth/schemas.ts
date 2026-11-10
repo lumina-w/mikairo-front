@@ -4,10 +4,13 @@ import { z } from 'zod/mini';
 /** SR-3: at least 12 characters (the server also checks breached and common passwords). */
 export const PASSWORD_MIN_LENGTH = 12;
 
-/** Password rules shown live in the register form (artboard 3d). The server applies its own validators too. */
+/**
+ * Password rules shown live in the register form (artboard 3d). SR-3 has no
+ * composition rule (design decision 11: the design's "a letter and a number"
+ * is superseded). The server applies its own validators too.
+ */
 export const passwordRules = {
   length: (value: string) => value.length >= PASSWORD_MIN_LENGTH,
-  mix: (value: string) => /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(value) && /\d/.test(value),
   notEmail: (value: string, email: string) =>
     !email || value.trim().toLowerCase() !== email.trim().toLowerCase(),
 };
@@ -33,9 +36,7 @@ export const registerSchema = z
   .check(
     z.refine(
       (data) =>
-        passwordRules.length(data.password) &&
-        passwordRules.mix(data.password) &&
-        passwordRules.notEmail(data.password, data.email),
+        passwordRules.length(data.password) && passwordRules.notEmail(data.password, data.email),
       { path: ['password'], message: 'passwordWeak' },
     ),
   );
@@ -50,7 +51,7 @@ export const providerSignupSchema = z.object({
 export const recoverSchema = z.object({ email: emailSchema });
 
 export const resetSchema = z.object({ password: z.string(), repeat: z.string() }).check(
-  z.refine((data) => passwordRules.length(data.password) && passwordRules.mix(data.password), {
+  z.refine((data) => passwordRules.length(data.password), {
     path: ['password'],
     message: 'passwordWeak',
   }),

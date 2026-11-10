@@ -18,18 +18,18 @@
         "habit_kinds": ["positive", "negative"],
         "link_types": ["free", "calendar"],
         "category_colors": [
-          "slate",
-          "red",
+          "blue",
+          "indigo",
+          "violet",
+          "fuchsia",
+          "rose",
           "orange",
           "amber",
-          "yellow",
           "lime",
           "green",
           "teal",
           "cyan",
-          "blue",
-          "violet",
-          "pink"
+          "slate"
         ],
         "milestone_thresholds": [7, 14, 30, 90, 180, 365],
         "locales": ["es", "en"],
@@ -47,6 +47,8 @@
           "category_name_max": 40,
           "note_max": 280,
           "checkins_per_day_max": 10,
+          "checkin_label_max": 24,
+          "quick_adds_max": 4,
           "reminders_per_habit_max": 10,
           "import_max_bytes": 1048576,
           "import_max_rows": 500,
@@ -56,8 +58,10 @@
           "coins_per_minimum": 5,
           "coins_per_target": 5,
           "streak_freeze_price": 100,
-          "streak_freeze_window_hours": 48
-        }
+          "streak_freeze_window_hours": 48,
+          "streak_freeze_max_available": 3
+        },
+        "privacy_policy_version": "1"
       }
     }
   },
@@ -175,6 +179,9 @@
         "email_verified": true,
         "has_password": true,
         "sensitive_data_consent": true,
+        "onboarding_completed_at": "2026-11-01T12:05:00Z",
+        "notify_focus_phase_end": true,
+        "notify_weekly_report": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-09T14:30:00Z"
       }
@@ -195,6 +202,9 @@
         "email_verified": true,
         "has_password": true,
         "sensitive_data_consent": true,
+        "onboarding_completed_at": "2026-11-01T12:05:00Z",
+        "notify_focus_phase_end": true,
+        "notify_weekly_report": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-09T14:30:00Z"
       }
@@ -336,10 +346,13 @@
             "schedule_days": null,
             "times_per_period": null,
             "checkins_per_day": 1,
+            "checkin_labels": null,
+            "quick_adds": [0.25, 0.5],
             "scheduled_config": null,
             "status": "active",
             "archived_at": null,
             "archived_reason": null,
+            "keep_logging": true,
             "current_streak": 6,
             "best_streak": 12,
             "sort_order": 0,
@@ -369,10 +382,13 @@
             "schedule_days": null,
             "times_per_period": null,
             "checkins_per_day": 1,
+            "checkin_labels": null,
+            "quick_adds": null,
             "scheduled_config": null,
             "status": "active",
             "archived_at": null,
             "archived_reason": null,
+            "keep_logging": true,
             "current_streak": 3,
             "best_streak": 3,
             "sort_order": 0,
@@ -405,10 +421,13 @@
         "schedule_days": null,
         "times_per_period": null,
         "checkins_per_day": 1,
+        "checkin_labels": null,
+        "quick_adds": [0.25, 0.5],
         "scheduled_config": null,
         "status": "active",
         "archived_at": null,
         "archived_reason": null,
+        "keep_logging": true,
         "current_streak": 6,
         "best_streak": 12,
         "sort_order": 0,
@@ -439,10 +458,13 @@
         "schedule_days": null,
         "times_per_period": null,
         "checkins_per_day": 1,
+        "checkin_labels": null,
+        "quick_adds": [0.25, 0.5],
         "scheduled_config": null,
         "status": "active",
         "archived_at": null,
         "archived_reason": null,
+        "keep_logging": true,
         "current_streak": 6,
         "best_streak": 12,
         "sort_order": 0,
@@ -473,6 +495,8 @@
         "schedule_days": null,
         "times_per_period": null,
         "checkins_per_day": 1,
+        "checkin_labels": null,
+        "quick_adds": [0.25, 0.5],
         "scheduled_config": {
           "unit": "liters",
           "minimum": 2,
@@ -486,6 +510,7 @@
         "status": "active",
         "archived_at": null,
         "archived_reason": null,
+        "keep_logging": true,
         "current_streak": 6,
         "best_streak": 12,
         "sort_order": 0,
@@ -521,10 +546,13 @@
         "schedule_days": null,
         "times_per_period": null,
         "checkins_per_day": 1,
+        "checkin_labels": null,
+        "quick_adds": [0.25, 0.5],
         "scheduled_config": null,
         "status": "archived",
         "archived_at": "2026-11-09T14:30:00Z",
         "archived_reason": "manual",
+        "keep_logging": true,
         "current_streak": 6,
         "best_streak": 12,
         "sort_order": 0,
@@ -555,10 +583,13 @@
         "schedule_days": null,
         "times_per_period": null,
         "checkins_per_day": 1,
+        "checkin_labels": null,
+        "quick_adds": [0.25, 0.5],
         "scheduled_config": null,
         "status": "active",
         "archived_at": null,
         "archived_reason": null,
+        "keep_logging": true,
         "current_streak": 6,
         "best_streak": 12,
         "sort_order": 0,
@@ -792,6 +823,50 @@
           "start": "2026-11-09",
           "end": "2026-11-15"
         },
+        "week_days": [
+          {
+            "date": "2026-11-09",
+            "due": 3,
+            "met": 1,
+            "completion_rate": 0.33
+          },
+          {
+            "date": "2026-11-10",
+            "due": 3,
+            "met": 0,
+            "completion_rate": 0
+          },
+          {
+            "date": "2026-11-11",
+            "due": 2,
+            "met": 0,
+            "completion_rate": 0
+          },
+          {
+            "date": "2026-11-12",
+            "due": 3,
+            "met": 0,
+            "completion_rate": 0
+          },
+          {
+            "date": "2026-11-13",
+            "due": 2,
+            "met": 0,
+            "completion_rate": 0
+          },
+          {
+            "date": "2026-11-14",
+            "due": 1,
+            "met": 0,
+            "completion_rate": 0
+          },
+          {
+            "date": "2026-11-15",
+            "due": 1,
+            "met": 0,
+            "completion_rate": 0
+          }
+        ],
         "summary": {
           "due": 3,
           "met": 1,
@@ -1352,6 +1427,7 @@
             "is_primary": false,
             "included": true,
             "linked_habits": 1,
+            "events_this_week": 5,
             "updated_at": "2026-11-09T14:30:00Z"
           }
         ]
@@ -1369,6 +1445,7 @@
         "is_primary": false,
         "included": false,
         "linked_habits": 1,
+        "events_this_week": 0,
         "updated_at": "2026-11-09T14:30:00Z"
       }
     }
@@ -1649,6 +1726,7 @@
         "balance": 145,
         "available_freezes": 1,
         "streak_freeze_price": 100,
+        "streak_freeze_max_available": 3,
         "coins_per_minimum": 5,
         "coins_per_target": 5
       }
@@ -1693,6 +1771,7 @@
           "balance": 45,
           "available_freezes": 2,
           "streak_freeze_price": 100,
+          "streak_freeze_max_available": 3,
           "coins_per_minimum": 5,
           "coins_per_target": 5
         }
@@ -1870,7 +1949,10 @@
             "manual_minutes": 30,
             "planned_minutes": 240,
             "coins_earned": 40,
-            "freezes_used": 0
+            "freezes_used": 0,
+            "best_streak": 12,
+            "days_due": 14,
+            "days_met": 12
           },
           "habits": [
             {
@@ -1888,6 +1970,7 @@
               "clean_days": null,
               "due_days": 7,
               "protected_by_freeze": false,
+              "best_streak": 12,
               "focus": null
             },
             {
@@ -1905,6 +1988,7 @@
               "clean_days": 5,
               "due_days": 7,
               "protected_by_freeze": false,
+              "best_streak": 5,
               "focus": null
             }
           ]
@@ -1932,7 +2016,10 @@
             "manual_minutes": 30,
             "planned_minutes": 240,
             "coins_earned": 40,
-            "freezes_used": 0
+            "freezes_used": 0,
+            "best_streak": 12,
+            "days_due": 14,
+            "days_met": 12
           },
           "habits": [
             {
@@ -1950,6 +2037,7 @@
               "clean_days": null,
               "due_days": 7,
               "protected_by_freeze": false,
+              "best_streak": 12,
               "focus": null
             },
             {
@@ -1967,6 +2055,7 @@
               "clean_days": 5,
               "due_days": 7,
               "protected_by_freeze": false,
+              "best_streak": 5,
               "focus": null
             }
           ]

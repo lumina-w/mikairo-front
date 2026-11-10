@@ -8,6 +8,7 @@ import { useMe } from '@/features/account/use-me';
 import { CategoryFormDialog } from '@/features/categories/category-form-dialog';
 import { useCategories } from '@/features/categories/use-categories';
 import { useCalendarIntegration, useCalendarSeries } from '@/features/integrations/use-calendar';
+import { useEnums } from '@/shared/api/enums';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
 import { parseDecimal } from '@/shared/lib/decimal';
@@ -27,11 +28,15 @@ import { toast } from '@/shared/ui/organisms/toast-store';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { Page } from '@/shared/ui/templates/page';
 import {
+  DEFAULT_LIMITS,
   TITLE_MAX,
   fromHabit,
   habitFormDefaults,
-  habitFormSchema,
+  isValidQuickAdd,
+  makeHabitFormSchema,
   toHabitBody,
+  usesCheckinLabels,
+  usesQuickAdds,
   type HabitFormValues,
 } from './habit-form-schema';
 import { useCreateHabit, useHabit, useUpdateHabit } from './use-habits';
@@ -101,6 +106,15 @@ function HabitForm({
   const [categoryDialog, setCategoryDialog] = useState(false);
   const [stale, setStale] = useState(false);
   const [newTime, setNewTime] = useState('');
+  const [quickText, setQuickText] = useState('');
+  const [quickError, setQuickError] = useState<string | null>(null);
+  const enums = useEnums();
+  const labelMax = enums.data?.limits.checkin_label_max ?? DEFAULT_LIMITS.checkinLabelMax;
+  const quickAddsMax = enums.data?.limits.quick_adds_max ?? DEFAULT_LIMITS.quickAddsMax;
+  const schema = useMemo(
+    () => makeHabitFormSchema({ checkinLabelMax: labelMax, quickAddsMax }),
+    [labelMax, quickAddsMax],
+  );
   const [minText, setMinText] = useState(
     initial.minimum === null ? '' : formatNumber(initial.minimum, i18n.language),
   );
@@ -109,7 +123,7 @@ function HabitForm({
   );
 
   const form = useForm<HabitFormValues>({
-    resolver: zodResolver(habitFormSchema),
+    resolver: zodResolver(schema),
     mode: 'onTouched',
     defaultValues: initial,
     shouldFocusError: true,
@@ -124,6 +138,27 @@ function HabitForm({
   const error = (name: keyof HabitFormValues, params: Record<string, unknown> = {}) => {
     const message = errors[name]?.message;
     return message ? t(`errors.${message}`, params) : undefined;
+  };
+  const labelError = (index: number) => {
+    const message = errors.checkin_labels?.[index]?.message;
+    return message ? t(`errors.${message}`, { max: labelMax }) : undefined;
+  };
+  const fmtQuick = (amount: number) =>
+    `+${formatNumber(amount, i18n.language)} ${unitLabel(values.unit)}`.trim();
+  const addQuick = () => {
+    const amount = parseDecimal(quickText, i18n.language);
+    if (!isValidQuickAdd(amount)) {
+      setQuickError(t('errors.quickAddInvalid'));
+      return;
+    }
+    setQuickError(null);
+    setQuickText('');
+    if (values.quick_adds.includes(amount) || values.quick_adds.length >= quickAddsMax) return;
+    form.setValue(
+      'quick_adds',
+      [...values.quick_adds, amount].sort((a, b) => a - b),
+      { shouldValidate: true },
+    );
   };
 
   useEffect(() => {
@@ -151,6 +186,7 @@ function HabitForm({
       } else {
         const created = await create.mutateAsync({
           ...body,
+          keep_logging: true,
           reminders: formValues.reminders.map((time) => ({ local_time: time, enabled: true })),
         });
         toast.success(t('common:toast.habitCreated', { habit: created.title }));
@@ -322,6 +358,56 @@ function HabitForm({
                     />
                   </div>
                   <p className="text-xs text-ink-2">{t('measure.help')}</p>
+                  {usesQuickAdds(values) ? (
+                    <div className="flex flex-col gap-2">
+                      <span className="text-sm font-medium text-ink">{t('quickAdds.title')}</span>
+                      {values.quick_adds.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {values.quick_adds.map((amount) => (
+                            <TimeChip
+                              key={amount}
+                              icon={null}
+                              time={fmtQuick(amount)}
+                              removeLabel={t('quickAdds.remove', { amount: fmtQuick(amount) })}
+                              onRemove={() =>
+                                form.setValue(
+                                  'quick_adds',
+                                  values.quick_adds.filter((value) => value !== amount),
+                                  { shouldValidate: true },
+                                )
+                              }
+                            />
+                          ))}
+                        </div>
+                      ) : null}
+                      {values.quick_adds.length < quickAddsMax ? (
+                        <div className="flex flex-wrap items-end gap-2">
+                          <NumberWithUnit
+                            className="w-40"
+                            label={t('quickAdds.value')}
+                            unit={unitLabel(values.unit)}
+                            value={quickText}
+                            error={quickError ?? error('quick_adds', { max: quickAddsMax })}
+                            onChange={(event) => setQuickText(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') {
+                                event.preventDefault();
+                                addQuick();
+                              }
+                            }}
+                          />
+                          <AddTimeChip
+                            className="mb-0.5"
+                            label={t('quickAdds.add')}
+                            onClick={addQuick}
+                          />
+                        </div>
+                      ) : null}
+                      <p className="text-xs text-ink-2">
+                        {t('quickAdds.help', { count: quickAddsMax })}
+                      </p>
+                    </div>
+                  ) : null}
                 </>
               )}
             </Section>
@@ -405,6 +491,32 @@ function HabitForm({
                   />
                 </div>
               ) : null}
+              {usesCheckinLabels(values) ? (
+                <fieldset className="flex flex-col gap-2">
+                  <legend className="mb-1 text-sm font-medium text-ink">{t('labels.title')}</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {Array.from({ length: values.checkins_per_day }, (_, index) => (
+                      <TextField
+                        key={index}
+                        label={t('labels.item', { number: index + 1 })}
+                        placeholder={String(index + 1)}
+                        maxLength={labelMax}
+                        value={values.checkin_labels[index] ?? ''}
+                        error={labelError(index)}
+                        onChange={(event) => {
+                          const next = Array.from(
+                            { length: Math.max(values.checkin_labels.length, index + 1) },
+                            (_, i) => values.checkin_labels[i] ?? '',
+                          );
+                          next[index] = event.target.value;
+                          form.setValue('checkin_labels', next, { shouldValidate: true });
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-ink-2">{t('labels.help')}</p>
+                </fieldset>
+              ) : null}
             </Section>
             <Section title={t('reminders.section')}>
               <div className="flex flex-wrap gap-2">
@@ -478,9 +590,10 @@ function HabitForm({
               streak: 0,
               negativeWhat: values.title,
               segments: Array.from({ length: values.checkins_per_day }, (_, i) => ({
-                label: String(i + 1),
+                label: values.checkin_labels[i]?.trim() || String(i + 1),
                 done: false,
               })),
+              quickAdds: usesQuickAdds(values) ? values.quick_adds : undefined,
             }}
             status="pending"
             detailsHref="#"

@@ -15,6 +15,14 @@ const page = <T>(results: T[]): Page<T> => ({
 });
 const now = () => new Date().toISOString();
 
+/** `quick_adds` only on positive habits (contract: 400 `validation_error` on the field). */
+function quickAddsError(kind: Habit['kind'], quickAdds: number[] | null | undefined) {
+  if (kind !== 'negative' || quickAdds == null) return null;
+  return problem(400, 'validation_error', 'Invalid input', {
+    quick_adds: [{ code: 'invalid', message: 'Only positive habits take quick adds.' }],
+  });
+}
+
 /** A habit archived by R8 (30 met periods), so the Archive has content in the mocks. */
 function consolidatedHabit(): Habit {
   const base = example<Page<Habit>>('listHabits').results[0];
@@ -108,6 +116,8 @@ export const categoryHabitHandlers = [
   http.post('/habits', async ({ request }) => {
     const body = await request.json();
     const negative = body.kind === 'negative';
+    const invalid = quickAddsError(body.kind, body.quick_adds);
+    if (invalid) return HttpResponse.json(invalid, { status: 400 });
     const habit: Habit = {
       ...example<Habit>('createHabit', '201'),
       id: crypto.randomUUID(),
@@ -125,6 +135,9 @@ export const categoryHabitHandlers = [
       schedule_days: body.schedule_days ?? null,
       times_per_period: body.times_per_period ?? null,
       checkins_per_day: body.checkins_per_day ?? 1,
+      checkin_labels: body.checkin_labels ?? null,
+      quick_adds: negative ? null : (body.quick_adds ?? null),
+      keep_logging: body.keep_logging,
       current_streak: 0,
       best_streak: 0,
       reminders_count: body.reminders?.length ?? 0,
@@ -138,7 +151,10 @@ export const categoryHabitHandlers = [
   http.patch('/habits/{id}', async ({ params, request }) => {
     const habit = mockDb.habits.find((h) => h.id === params.id);
     if (!habit) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
-    Object.assign(habit, await request.json(), { updated_at: now() });
+    const body = await request.json();
+    const invalid = quickAddsError(habit.kind, body.quick_adds);
+    if (invalid) return HttpResponse.json(invalid, { status: 400 });
+    Object.assign(habit, body, { updated_at: now() });
     return HttpResponse.json(habit);
   }),
   http.delete('/habits/{id}', ({ params }) => {

@@ -1,6 +1,12 @@
 import { HttpResponse } from 'msw';
+import type { components } from '@/shared/api/schema.gen';
+import { example } from '../examples';
 import { http } from '../http';
 import { mockSession } from '../state';
+
+/** The version the mock backend accepts, the one `/meta/enums` publishes. */
+const policyVersion = () =>
+  example<components['schemas']['Enums']>('getEnums').privacy_policy_version;
 
 /**
  * allauth headless mocks (browser client). Conventions for manual and e2e
@@ -53,9 +59,15 @@ export const authHandlers = [
   ),
   http.post('/auth/browser/v1/auth/provider/signup', async ({ request }) => {
     const body = (await (request as Request).json()) as {
+      privacy_policy_version?: string;
       accept_privacy_policy?: boolean;
       sensitive_data_consent?: boolean;
     };
+    if (body.privacy_policy_version !== policyVersion())
+      return HttpResponse.json(
+        fieldError(400, 'invalid', 'Unknown privacy policy version.', 'privacy_policy_version'),
+        { status: 400 },
+      );
     if (!body.accept_privacy_policy || !body.sensitive_data_consent)
       return HttpResponse.json(
         fieldError(400, 'required', 'This field is required.', 'sensitive_data_consent'),
@@ -89,9 +101,15 @@ export const authHandlers = [
   http.post('/auth/browser/v1/auth/signup', async ({ request }) => {
     const body = (await (request as Request).json()) as {
       email?: string;
+      privacy_policy_version?: string;
       accept_privacy_policy?: boolean;
       sensitive_data_consent?: boolean;
     };
+    if (body.privacy_policy_version !== policyVersion())
+      return HttpResponse.json(
+        fieldError(400, 'invalid', 'Unknown privacy policy version.', 'privacy_policy_version'),
+        { status: 400 },
+      );
     if (!body.accept_privacy_policy)
       return HttpResponse.json(
         fieldError(400, 'required', 'This field is required.', 'accept_privacy_policy'),

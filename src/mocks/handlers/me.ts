@@ -6,7 +6,10 @@ import { mockSession } from '../state';
 
 type User = components['schemas']['User'];
 
-let user: User = example<User>('getMe');
+let user: User = {
+  ...example<User>('getMe'),
+  ...(mockSession.onboardingPending ? { onboarding_completed_at: null } : {}),
+};
 
 export const meHandlers = [
   http.get('/auth/csrf', () => HttpResponse.json({ csrf_token: 'mock-csrf-token' })),
@@ -18,8 +21,18 @@ export const meHandlers = [
         }),
   ),
   http.patch('/me', async ({ request }) => {
-    const patch = (await request.json()) as Partial<User>;
-    user = { ...user, ...patch, updated_at: new Date().toISOString() };
+    const { onboarding_completed: completed, ...patch } =
+      (await request.json()) as Partial<User> & {
+        onboarding_completed?: boolean;
+      };
+    const now = new Date().toISOString();
+    const onboarding_completed_at =
+      completed === undefined
+        ? user.onboarding_completed_at
+        : completed
+          ? (user.onboarding_completed_at ?? now)
+          : null;
+    user = { ...user, ...patch, onboarding_completed_at, updated_at: now };
     return HttpResponse.json(user);
   }),
 ];

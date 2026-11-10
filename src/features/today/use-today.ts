@@ -5,6 +5,7 @@ import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { sumDecimal } from '@/shared/lib/format';
+import type { HabitPresentation } from '@/shared/lib/habit-presentation';
 import { db } from '@/shared/offline/db';
 import { writeLocal } from '@/shared/offline/outbox';
 
@@ -30,6 +31,21 @@ export function useLocalLogs(date: string | undefined) {
         : [],
     [date],
     [],
+  );
+}
+
+/** Labels and quick adds of the synced habits (not part of `GET /today`), by habit id. */
+export function useHabitPresentation() {
+  return useLiveQuery(
+    async () =>
+      new Map<string, HabitPresentation>(
+        (await db.habits.toArray()).map((habit) => [
+          habit.id,
+          { checkin_labels: habit.checkin_labels ?? null, quick_adds: habit.quick_adds ?? null },
+        ]),
+      ),
+    [],
+    new Map<string, HabitPresentation>(),
   );
 }
 

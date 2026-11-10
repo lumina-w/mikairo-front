@@ -25,7 +25,22 @@
   "changesFrom": "Los cambios de medida y frecuencia se aplican desde el periodo actual.",
   "negativeHelp": "Los hábitos a dejar se registran como día limpio o recaída, sin mínimo ni objetivo.",
   "errors": {
-    "invalidNumber": "Escribe un número válido."
+    "invalidNumber": "Escribe un número válido.",
+    "labelTooLong": "Máximo {{max}} caracteres.",
+    "quickAddsTooMany": "Máximo {{max}} sumas rápidas.",
+    "quickAddInvalid": "Escribe una cantidad mayor que cero, con hasta dos decimales y sin repetir."
   },
-  "saved": "Cambios guardados."
+  "saved": "Cambios guardados.",
+  "labels": {
+    "title": "Nombre de cada registro",
+    "item": "Registro {{number}}",
+    "help": "Opcional. Lo ves en Hoy; si lo dejas vacío, se muestra el número."
+  },
+  "quickAdds": {
+    "title": "Sumas rápidas",
+    "value": "Cantidad",
+    "add": "Agregar suma rápida",
+    "remove": "Quitar {{amount}}",
+    "help": "Hasta {{count}} botones en Hoy que suman esa cantidad con un toque."
+  }
 }

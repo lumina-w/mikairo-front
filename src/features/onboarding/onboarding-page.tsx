@@ -138,6 +138,7 @@ function StepFirstHabit() {
             link_type: 'free',
             frequency: 'daily',
             category: category?.id ?? null,
+            keep_logging: true,
           }
         : {
             kind,
@@ -147,6 +148,7 @@ function StepFirstHabit() {
             unit: 'times',
             minimum,
             category: category?.id ?? null,
+            keep_logging: true,
           },
     );
     toast.success(t('step2.created'));
@@ -250,11 +252,24 @@ function StepFirstHabit() {
   );
 }
 
-/** Step 3 (3k, 3n): optional calendar connection with its three value points. */
+/**
+ * Step 3 (3k, 3n): optional calendar connection with its three value points.
+ * Both ways out finish the onboarding first (`PATCH /me {"onboarding_completed": true}`),
+ * so the Google redirect comes back to the app instead of to step 1.
+ */
 function StepCalendar() {
   const { t } = useTranslation(['onboarding', 'habitForm', 'categories', 'auth']);
   const navigate = useNavigate();
   const connect = useConnectGoogleCalendar();
+  const update = useUpdateMe();
+  const [choice, setChoice] = useState<'connect' | 'later' | null>(null);
+  const finish = (next: 'connect' | 'later') => {
+    setChoice(next);
+    void update
+      .mutateAsync({ onboarding_completed: true })
+      .then(() => (next === 'connect' ? connect.mutate() : navigate('/today')))
+      .catch(() => undefined);
+  };
   const points = [
     { icon: CalendarDays, title: t('step3.point1Title'), body: t('step3.point1Body') },
     { icon: Timer, title: t('step3.point2Title'), body: t('step3.point2Body') },
@@ -277,11 +292,23 @@ function StepCalendar() {
       </ul>
       <Banner variant="info">{t('step3.note')}</Banner>
       {connect.isError ? <Banner variant="error">{t('step3.connectError')}</Banner> : null}
+      {update.isError ? <Banner variant="error">{t('auth:errors.generic')}</Banner> : null}
       <div className="flex flex-col gap-3">
-        <Button size={48} fullWidth loading={connect.isPending} onClick={() => connect.mutate()}>
+        <Button
+          size={48}
+          fullWidth
+          loading={connect.isPending || (update.isPending && choice === 'connect')}
+          onClick={() => finish('connect')}
+        >
           {t('step3.connect')}
         </Button>
-        <Button variant="secondary" size={48} fullWidth onClick={() => void navigate('/today')}>
+        <Button
+          variant="secondary"
+          size={48}
+          fullWidth
+          loading={update.isPending && choice === 'later'}
+          onClick={() => finish('later')}
+        >
           {t('step3.later')}
         </Button>
       </div>

@@ -29,6 +29,7 @@ import { useWallet } from './use-wallet';
 
 const SHOP_ERRORS = new Set([
   'insufficient_coins',
+  'freeze_limit_reached',
   'freeze_not_available',
   'freeze_window_closed',
   'period_already_protected',
@@ -72,7 +73,8 @@ export function ShopPage() {
 
   if (wallet.isError) throw wallet.error;
   if (!wallet.data || !me.data) return <PageSkeleton />;
-  const { balance, available_freezes, streak_freeze_price } = wallet.data;
+  const { balance, available_freezes, streak_freeze_price, streak_freeze_max_available } =
+    wallet.data;
   const zone = me.data.timezone;
   const locale = i18n.language;
   const periodLabel = (date: string) =>
@@ -90,7 +92,11 @@ export function ShopPage() {
     purchase.mutate(undefined, {
       onSuccess: (result) =>
         toast.success(t('shield.bought', { count: result.wallet.available_freezes })),
-      onError: (error) => toast.error(t(errorKey(error))),
+      onError: (error) => {
+        toast.error(t(errorKey(error)));
+        // The wallet changed elsewhere (a purchase on another device): show the real count.
+        if (isApiError(error) && error.code === 'freeze_limit_reached') void wallet.refetch();
+      },
     });
 
   const confirmApply = () => {
@@ -156,6 +162,7 @@ export function ShopPage() {
           </section>
           <StreakShieldCard
             owned={available_freezes}
+            max={streak_freeze_max_available}
             price={streak_freeze_price}
             balance={balance}
             online={online}

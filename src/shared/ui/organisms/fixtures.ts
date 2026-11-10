@@ -46,7 +46,7 @@ export const habitFixtures: Record<string, HabitCardData> = {
     id: 'h4',
     title: 'Dejar de fumar',
     kind: 'negative',
-    category: { name: 'Salud', color: 'red' },
+    category: { name: 'Salud', color: 'rose' },
     min: 1,
     goal: 1,
     value: 0,

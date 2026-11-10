@@ -21,6 +21,23 @@ test.describe('categories and habits', () => {
     await expect(page).toHaveURL(/\/today$/);
   });
 
+  test('edits check-in labels and quick adds and previews them', async ({ page }) => {
+    await page.goto('/habits/new');
+    await page.getByLabel('Título corto', { exact: true }).fill('Agua');
+    await page.getByLabel('Cantidad', { exact: true }).fill('2');
+    await page.getByRole('button', { name: 'Agregar suma rápida' }).click();
+    await expect(page.getByRole('button', { name: 'Quitar +2 veces' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sumar 2 veces' })).toBeVisible();
+
+    await page.getByLabel('Unidad', { exact: true }).selectOption('check');
+    await expect(page.getByText('Sumas rápidas')).toBeHidden();
+    await page.getByRole('button', { name: '+1' }).last().click();
+    await page.getByLabel('Registro 1', { exact: true }).fill('Mañana');
+    await expect(page.getByRole('button', { name: 'Mañana' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '2', exact: true })).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test('shows the habit detail with KPIs, heatmap and actions', async ({ page }) => {
     await page.goto('/habits/3f2e1d0c-9b8a-4765-8432-10fedcba9876');
     await expect(page.getByRole('heading', { level: 1, name: 'Drink water' })).toBeVisible();

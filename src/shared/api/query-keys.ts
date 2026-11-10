@@ -3,6 +3,10 @@
  * mutation is explicit. Every key starts with the module name.
  */
 export const queryKeys = {
+  meta: {
+    all: ['meta'] as const,
+    enums: () => ['meta', 'enums'] as const,
+  },
   me: {
     all: ['me'] as const,
     detail: () => ['me', 'detail'] as const,

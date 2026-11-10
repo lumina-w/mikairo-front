@@ -38,6 +38,17 @@ export function useWeeklyReport(weekStart: string, online: boolean) {
   return report;
 }
 
+/**
+ * Share of the scheduled days of the week's daily habits that closed with the
+ * minimum (`days_met / days_due`, R11); null when no daily period was due, so
+ * the line is hidden.
+ */
+export function reportDaysRatio(
+  summary: Pick<WeeklyReport['payload']['summary'], 'days_due' | 'days_met'>,
+): number | null {
+  return summary.days_due > 0 ? summary.days_met / summary.days_due : null;
+}
+
 export type HabitVerdict = 'goal' | 'met' | 'near' | 'clean';
 
 /** Verdict of a habit row: clean week for a habit to quit, goal or minimum met, or near miss. */
