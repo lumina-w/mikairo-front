@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '../examples';
-import { http } from '../http';
+import { http, problem } from '../http';
 import { mockSession } from '../state';
 
 /** The version the mock backend accepts, the one `/meta/enums` publishes. */
@@ -12,7 +12,9 @@ const policyVersion = () =>
  * allauth headless mocks (browser client). Conventions for manual and e2e
  * testing: password "wrong" fails, emails containing "unverified" are pending
  * verification, key "expired" is invalid; `kairo.mock.googlePending` makes the
- * session a pending first Google sign-in (`provider_signup`).
+ * session a pending first Google sign-in (`provider_signup`); emails containing
+ * "deleted" belong to an account pending deletion (with "late", the restore
+ * has expired by the time it is used).
  */
 const user = { id: 1, email: 'ana@example.com', display: 'Ana' };
 const authenticated = () => ({
@@ -35,12 +37,32 @@ const providerSignupPending = () => ({
   data: { flows: [{ id: 'provider_signup', is_pending: true, provider: { id: 'google' } }] },
   meta: { is_authenticated: false },
 });
+/** The contract example of the purge date. */
+const purgeAfter = () =>
+  example<components['schemas']['AccountRestore']>('getAccountRestore').purge_after;
+const unavailable = () =>
+  problem(410, 'account_restore_unavailable', 'The deletion can no longer be cancelled here');
 const fieldError = (status: number, code: string, message: string, param?: string) => ({
   status,
   errors: [{ code, message, ...(param ? { param } : {}) }],
 });
 
 export const authHandlers = [
+  http.get('/auth/restore', () => {
+    if (!mockSession.restore) return HttpResponse.json(unavailable(), { status: 410 });
+    return HttpResponse.json({ purge_after: purgeAfter() });
+  }),
+  http.post('/auth/restore', () => {
+    const pending = mockSession.restore;
+    mockSession.restore = null;
+    if (pending !== 'pending') return HttpResponse.json(unavailable(), { status: 410 });
+    mockSession.signedIn = true;
+    return HttpResponse.json(example<components['schemas']['User']>('getMe'));
+  }),
+  http.delete('/auth/restore', () => {
+    mockSession.restore = null;
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.get('/auth/browser/v1/config', () =>
     HttpResponse.json({
       status: 200,
@@ -95,6 +117,16 @@ export const authHandlers = [
       );
     if (body.email?.includes('unverified'))
       return HttpResponse.json(pendingVerification(), { status: 401 });
+    if (body.email?.includes('deleted')) {
+      mockSession.restore = body.email.includes('late') ? 'late' : 'pending';
+      return HttpResponse.json(
+        {
+          ...problem(409, 'account_pending_deletion', 'Account pending deletion'),
+          purge_after: purgeAfter(),
+        },
+        { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+      );
+    }
     mockSession.signedIn = true;
     return HttpResponse.json(authenticated());
   }),

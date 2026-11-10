@@ -57,8 +57,11 @@ the dashboard and the habit detail), `StreakShieldCard`, `MilestoneDialog`.
 
 States the handoff does not draw are composed from the kit, without new
 visual values: new version notice (`UpdateBanner`), sync report, active
-sessions, broken calendar link, manual streak freeze and the separate
-sensitive data consent.
+sessions, broken calendar link, manual streak freeze, the separate
+sensitive data consent at signup, the consent switch of Settings, privacy
+(`ListRow` with `Switch` and a `ConfirmDialog` before withdrawing, design
+decision 13) and the dialog that cancels a pending account deletion at
+sign-in (`ConfirmDialog`, design decision 14).
 
 ## Recent additions
 

@@ -50,6 +50,15 @@ the design routes: `/account/verify-email/:key`, `/account/password/reset`,
 `/account/provider/callback`. Google sign-in returns to `/auth/google`, which
 signs in or completes a new account (`provider_signup`).
 
+An account pending deletion (owner decision of 10-11-2026) never gets a
+session at sign-in: the login answers `409 account_pending_deletion` with
+`purge_after`, Google returns with `error=account_pending_deletion`.
+`features/auth/pending-deletion-dialog.tsx` (a `ConfirmDialog`) offers
+**Cancelar la eliminación** (`POST /auth/restore`, then the account is cached
+like any sign-in) or **Salir** (`DELETE /auth/restore`); the hooks live in
+`features/auth/use-restore.ts`. The pending restore is kept by the server in
+its own session; the PWA never stores a token for it. Online only.
+
 `RequireOnboarded` wraps every app route: a signed-in account whose
 `onboarding_completed_at` is null is sent to `/welcome/1`. Leaving the last
 onboarding step (connect the calendar or "not now") sends

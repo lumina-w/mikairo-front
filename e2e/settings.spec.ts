@@ -36,6 +36,28 @@ test.describe('settings', () => {
     ).toHaveAttribute('aria-checked', 'true');
   });
 
+  test('withdraws and gives again the sensitive data consent', async ({ page }) => {
+    await page.goto('/settings/privacy');
+    const consent = page.getByRole('switch', { name: 'Datos sensibles' });
+    await expect(consent).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      page.getByText('Autorizas guardar hábitos que pueden revelar tu salud.'),
+    ).toBeVisible();
+    await expectAccessible(page);
+    await consent.click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('¿Retirar la autorización de datos sensibles?');
+    await expect(dialog).toContainText('Tus hábitos y registros no se borran.');
+    await dialog.getByRole('button', { name: 'Retirar' }).click();
+    await expect(consent).toHaveAttribute('aria-checked', 'false');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Retiraste la autorización de datos sensibles.' }),
+    ).toBeAttached();
+    await consent.click();
+    await expect(consent).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+  });
+
   test('asks before signing out', async ({ page }) => {
     await page.goto('/settings');
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();

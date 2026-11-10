@@ -22,6 +22,21 @@ describe('RFC 9457 errors', () => {
     expect(error.retryAfterSeconds).toBe(7);
   });
 
+  it('keeps the purge date of an account pending deletion', () => {
+    const error = toApiError(
+      {
+        type: 'x',
+        title: 'Account pending deletion',
+        status: 409,
+        code: 'account_pending_deletion',
+        purge_after: '2026-11-16T14:30:00Z',
+      },
+      new Response(null, { status: 409 }),
+    );
+    expect(error.code).toBe('account_pending_deletion');
+    expect(error.purgeAfter).toBe('2026-11-16T14:30:00Z');
+  });
+
   it('normalizes allauth envelopes to field errors', () => {
     const error = toApiError(
       {

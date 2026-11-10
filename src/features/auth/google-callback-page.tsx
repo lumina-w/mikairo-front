@@ -12,8 +12,39 @@ import { TextField } from '@/shared/ui/molecules/text-field';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { ConsentFields } from './consent-fields';
+import { PendingDeletionDialog } from './pending-deletion-dialog';
 import { consentParams, providerSignupSchema, type ProviderSignupValues } from './schemas';
 import { useAuthSession, useProviderSignup } from './use-auth';
+import { usePendingRestore } from './use-restore';
+
+/** Google matched an account pending deletion: offer to cancel it (owner decision, 10-11-2026). */
+function GooglePendingDeletion({ next }: { next: string }) {
+  const { t } = useTranslation('auth');
+  const navigate = useNavigate();
+  const pending = usePendingRestore(true);
+  const [closed, setClosed] = useState(false);
+  const [expired, setExpired] = useState(false);
+
+  if (pending.isPending) return <PageSkeleton />;
+  const purgeAfter = pending.data?.purge_after ?? null;
+  return (
+    <AuthTemplate title={t('login.title')}>
+      {expired || pending.isError ? (
+        <Banner variant="warning">{t('restore.expired')}</Banner>
+      ) : null}
+      {closed ? <Banner variant="info">{t('restore.kept')}</Banner> : null}
+      <Link to="/login" className="self-center text-sm font-semibold">
+        {t('google.backToLogin')}
+      </Link>
+      <PendingDeletionDialog
+        purgeAfter={closed || expired ? null : purgeAfter}
+        onRestored={() => void navigate(next, { replace: true })}
+        onExpired={() => setExpired(true)}
+        onExit={() => setClosed(true)}
+      />
+    </AuthTemplate>
+  );
+}
 
 /**
  * Google returns here. A known account goes on to `next`; a new one is in the
@@ -26,6 +57,7 @@ export function GoogleCallbackPage() {
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const providerError = params.has('error');
+  const pendingDeletion = params.get('error') === 'account_pending_deletion';
   const session = useAuthSession();
   const signup = useProviderSignup();
   const [failed, setFailed] = useState(false);
@@ -61,6 +93,7 @@ export function GoogleCallbackPage() {
     }
   });
 
+  if (pendingDeletion) return <GooglePendingDeletion next={next} />;
   if (session.isPending || (authenticated && !providerError)) return <PageSkeleton />;
 
   if (providerError || session.data?.pendingFlow !== 'provider_signup') {

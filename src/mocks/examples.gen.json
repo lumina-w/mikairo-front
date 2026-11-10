@@ -87,7 +87,16 @@
   "authLogin": {
     "method": "POST",
     "path": "/auth/browser/v1/auth/login",
-    "responses": {}
+    "responses": {
+      "409": {
+        "type": "https://kairo.co/problems/account_pending_deletion",
+        "title": "Account pending deletion",
+        "status": 409,
+        "detail": "Your account will be deleted on the date shown. You can cancel the deletion.",
+        "code": "account_pending_deletion",
+        "purge_after": "2026-11-16T14:30:00Z"
+      }
+    }
   },
   "authSession": {
     "method": "GET",
@@ -162,6 +171,43 @@
   "authEndSessions": {
     "method": "DELETE",
     "path": "/auth/browser/v1/auth/sessions",
+    "responses": {}
+  },
+  "getAccountRestore": {
+    "method": "GET",
+    "path": "/auth/restore",
+    "responses": {
+      "200": {
+        "purge_after": "2026-11-16T14:30:00Z"
+      }
+    }
+  },
+  "restoreAccount": {
+    "method": "POST",
+    "path": "/auth/restore",
+    "responses": {
+      "200": {
+        "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+        "email": "ana@example.com",
+        "display_name": "Ana",
+        "locale": "es",
+        "timezone": "America/Bogota",
+        "week_start_day": 0,
+        "theme": "system",
+        "email_verified": true,
+        "has_password": true,
+        "sensitive_data_consent": true,
+        "onboarding_completed_at": "2026-11-01T12:05:00Z",
+        "notify_focus_phase_end": true,
+        "notify_weekly_report": true,
+        "created_at": "2026-11-01T12:00:00Z",
+        "updated_at": "2026-11-10T09:00:00Z"
+      }
+    }
+  },
+  "discardAccountRestore": {
+    "method": "DELETE",
+    "path": "/auth/restore",
     "responses": {}
   },
   "getMe": {
