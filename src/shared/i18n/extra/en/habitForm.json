@@ -1,0 +1,31 @@
+{
+  "units": {
+    "check": "Done / not done",
+    "times": "Times",
+    "minutes": "Minutes",
+    "hours": "Hours",
+    "liters": "Liters",
+    "milliliters": "Milliliters",
+    "grams": "Grams"
+  },
+  "category": {
+    "none": "No category"
+  },
+  "link": {
+    "noCalendar": "Connect Google Calendar in Settings to link habits to blocks.",
+    "connect": "Go to calendar settings",
+    "seriesLabel": "Event series",
+    "seriesPlaceholder": "Choose a series"
+  },
+  "frequency": {
+    "everyDay": "Every day",
+    "times": "Times per period"
+  },
+  "stale": "This habit changed on another device. We loaded the current version; review it and save again.",
+  "changesFrom": "Measure and frequency changes apply from the current period.",
+  "negativeHelp": "Habits to quit are logged as a clean day or a relapse, with no minimum or goal.",
+  "errors": {
+    "invalidNumber": "Enter a valid number."
+  },
+  "saved": "Changes saved."
+}

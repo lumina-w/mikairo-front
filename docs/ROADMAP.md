@@ -1,6 +1,6 @@
 # Roadmap (kairo-front)
 
-Last updated: 09-11-2026
+Last updated: 10-11-2026
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
@@ -12,23 +12,23 @@ its own.
 
 ## MVP (frontend deliverables)
 
-- [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation)
-- [ ] Vite + React + TypeScript skeleton, Tailwind, router and guards
-- [ ] API client with CSRF and problem details
-- [ ] Dexie schema, outbox, push and pull client, sync report (item 4)
-- [ ] Rule mirror module with shared fixtures (items 5, 9)
-- [ ] Auth screens and Google sign-in (item 1)
-- [ ] Categories and habit form, reminders (items 2, 3)
-- [ ] Today, Week, Monthly calendar views (items 5 to 9, 12)
-- [ ] Sessions view, timer from timestamps, local notifications (item 11)
-- [ ] Calendar settings: connect, select, sync now, disconnect (item 10)
-- [ ] Dashboard with filters, charts and heatmap (item 12)
-- [ ] Archive view (item 6)
-- [ ] CSV import screen (item 13)
-- [ ] Gamification settings: coins, streak freeze (item 14)
-- [ ] Privacy settings: export and deletion (item 15)
-- [ ] PWA: manifest, service worker, update prompt, install prompt, iOS notes
-- [ ] Translations `es` and `en` complete
+- [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` with lint, types, tests, build, budget, audit, gitleaks and e2e is in place; Lighthouse in CI and the GitHub settings are pending
+- [x] Vite + React + TypeScript skeleton, Tailwind, router and guards
+- [x] API client with CSRF and problem details
+- [x] Dexie schema, outbox, push and pull client, sync report (item 4)
+- [ ] Rule mirror module with shared fixtures (items 5, 9): module and tests done; the shared fixtures (`kairo-docs/docs/quality/fixtures/`) do not exist yet
+- [x] Auth screens and Google sign-in (item 1)
+- [x] Categories and habit form, reminders (items 2, 3)
+- [x] Today, Week, Monthly calendar views (items 5 to 9, 12)
+- [x] Sessions view, timer from timestamps, local notifications (item 11)
+- [x] Calendar settings: connect, select, sync now, disconnect (item 10)
+- [x] Dashboard with filters, charts and heatmap (item 12)
+- [x] Archive view (item 6)
+- [x] CSV import screen (item 13)
+- [x] Gamification settings: coins, streak freeze (item 14)
+- [x] Privacy settings: export and deletion (item 15)
+- [x] PWA: manifest, service worker, update prompt, install prompt, iOS notes
+- [x] Translations `es` and `en` complete
 
 ## Phase 2 and later
 

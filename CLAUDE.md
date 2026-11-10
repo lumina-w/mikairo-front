@@ -7,9 +7,10 @@ generic form; the two never contradict each other. This file wins over
 
 ## Status
 
-Documentation phase: there is no application code yet. Until the owner opens
-the build phase and delivers the visual design, the only valid changes here
-are documentation and repository configuration.
+Build phase (opened 09-11-2026). The visual design handoff is in
+`kairo-docs/docs/design/` and is the visual source of truth; the API contract
+(`contract/openapi.yaml`, copied from `kairo-docs`) is the data source of
+truth. The MVP is built module by module on one branch.
 
 ## Read before acting
 
@@ -18,7 +19,9 @@ are documentation and repository configuration.
 3. `kairo-docs/docs/architecture/frontend-architecture.md`,
    `offline-sync.md`, `sessions-module.md`, `i18n.md`.
 4. `kairo-docs/docs/api/openapi.yaml` for every call the change makes.
-5. This repository's `docs/` and the latest checkpoint.
+5. `kairo-docs/docs/design/` (tokens, components, screens, motion,
+   responsive, accessibility) for every visual change.
+6. This repository's `docs/` and the latest checkpoint.
 
 ## Scope
 
@@ -46,33 +49,43 @@ are documentation and repository configuration.
   risk, week header) live in one pure module named after the rule ids, tested
   with the shared fixtures; the server result replaces them after sync.
 - **The product name** comes from `VITE_APP_NAME`; never hardcode "Kairo".
-- **No visual design invented here.** `docs/COMPONENTS.md` lists names and
-  responsibilities only.
+- **No visual design invented here.** Only tokens of the handoff (no colors,
+  sizes or spacing written by hand). States the handoff lacks are composed
+  from existing components and tokens.
+- **Atomic design.** `src/shared/ui/` is split into `atoms`, `molecules`,
+  `organisms` and `templates`; pages live in `src/features/<module>/`. A level
+  only imports from the levels below it.
+- **Contract first.** No endpoint, field or enum outside
+  `contract/openapi.yaml`. A missing field is reported as a contract change,
+  never worked around with fixed data.
 - **Conventional Commits** with a mandatory scope; no em dashes; dates
   `DD-MM-YYYY` in documentation.
 
-## Commands (future, placeholders)
+## Commands
 
 | What | Command |
 |---|---|
-| Dev server | `TBD` (`pnpm run dev`, Vite) |
-| Build | `TBD` (`pnpm run build`, `tsc -b && vite build`) |
-| Lint | `TBD` (`pnpm run lint`, ESLint) |
-| Format check | `TBD` (`pnpm run format:check`, Prettier) |
-| Typecheck | `TBD` (`pnpm run typecheck`) |
-| Unit and component tests | `TBD` (`pnpm run test`, Vitest) |
-| E2E | `TBD` (`pnpm run test:e2e`, Playwright) |
-| Audit | `TBD` (`pnpm audit --audit-level=high`) |
+| Dev server (mocks per `VITE_MOCKS`) | `pnpm dev` |
+| Build | `pnpm build` (typecheck plus `vite build`) |
+| Lint | `pnpm lint` |
+| Format check | `pnpm format:check` |
+| Typecheck | `pnpm typecheck` |
+| Unit and component tests | `pnpm test` (`pnpm test:coverage` for the thresholds) |
+| E2E with axe | `pnpm test:e2e` |
+| API types from the contract | `pnpm api:types`; `pnpm api:check` fails when they are stale |
+| Sync the contract from kairo-docs | `KAIRO_DOCS_DIR=../kairo-docs pnpm api:sync` |
+| Sync the handoff strings | `KAIRO_DOCS_DIR=../kairo-docs pnpm i18n:sync` |
+| SVG assets to components | `pnpm svg:components` |
+| Bundle budget (200 KB gzip) | `pnpm size` after a build |
+| Storybook | `pnpm storybook` |
+| Audit | `pnpm audit` |
 
 The package manager is pnpm (decided on 09-11-2026); never npm or yarn.
-
-They follow the shared CI workflow `shared-ci-vite-react.yml` once the
-project exists.
 
 ## Working here
 
 **Allowed without asking:** reading files, `git status`, `git log`,
-`git diff`, `git branch -a`, and, once they exist, the commands above.
+`git diff`, `git branch -a`, and the commands above.
 
 **Never do:** push to `dev`, `stg` or `main`; merge; commit `.env` or real
 values; store a token in `localStorage` or `sessionStorage`; cache

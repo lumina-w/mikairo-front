@@ -1,38 +1,64 @@
 # Frontend architecture
 
-Last updated: 09-11-2026
+Last updated: 10-11-2026
 
 Repository view of the PWA architecture. The canonical document is
 `kairo-docs/docs/architecture/frontend-architecture.md` (routes, state
 layers, offline layer, service worker, caching); when the two disagree,
-`kairo-docs` wins and this file is fixed. Nothing here exists yet.
+`kairo-docs` wins and this file is fixed.
 
-## Planned folder layout
+## Folder layout
 
 ```
+contract/            # openapi.yaml copied from kairo-docs (pnpm api:sync) and its source commit
 src/
-  app/            # providers, router, guards, error boundary
-  routes/         # one folder per view: today/, week/, calendar/, sessions/, dashboard/, archive/, settings/, habits/, categories/, auth/
-  components/     # shared, view-agnostic components (see docs/COMPONENTS.md)
-  db/             # Dexie schema, versions and migrations, table helpers
-  sync/           # outbox, push and pull client, backoff, rejections
-  rules/          # pure rule mirror: period value, outcome, streak, at risk, week header (named after R ids)
-  sessions/       # timer computation from timestamps, notifications scheduling
-  api/            # typed fetch client for /api/v1/ (CSRF header, problem details parsing)
-  i18n/           # i18next setup; locales in public/locales/<lang>/<namespace>.json
-  lib/            # small utilities (dates with timezone, ids, formatting)
-  test/           # test setup, fake IndexedDB, fixtures loader
-public/
-  locales/es/, locales/en/
-  icons/
+  app/               # bootstrap, providers, router and guards, layout containers, error pages, theme
+  shared/
+    api/             # typed client (openapi-fetch), generated types, CSRF, RFC 9457 errors, query keys
+    offline/         # Dexie database, outbox, sync engine and state, persisted query cache
+    lib/             # dates and periods (account timezone), formats, units, rule mirror helpers
+    i18n/            # i18next setup; handoff strings in locales/, app-only strings in extra/
+    hooks/           # cross-cutting hooks (online, reduced motion, media query)
+    ui/
+      atoms/         # smallest pieces with their variants: buttons, inputs, pills, icons, logo
+      molecules/     # small groups of atoms: fields, counters, chips groups, sync indicator
+      organisms/     # complex sections: header, navigation, dialogs, habit card, charts, timer
+      templates/     # page frames and layouts without data: shell, page, auth, onboarding, errors
+  features/<module>/ # pages (the atomic "pages" level), module components, data hooks, schemas, tests
+  mocks/             # MSW handlers per module, built from the contract examples
+  test/              # test setup, i18n, axe and render helpers
+e2e/                 # Playwright specs with axe checks
 ```
+
+A level of `src/shared/ui/` only imports from the levels below it; features
+compose organisms and templates and own the data access.
 
 ## Routes
 
 As in `kairo-docs/docs/architecture/frontend-architecture.md`: `/today`,
-`/week`, `/calendar`, `/sessions`, `/dashboard`, `/archive`, `/habits/new`,
-`/habits/:id`, `/categories`, `/settings/*` and the auth routes. Route strings
-are stable English identifiers; screen titles are translated.
+`/week/:isoWeek?`, `/calendar/:param?`, `/sessions` (plus `/active`,
+`/manual`, `/:id/summary`), `/dashboard`, `/report/:weekStart`, `/archive`,
+`/shop`, `/habits/new`, `/habits/:id(/edit)`, `/categories/:id?`,
+`/settings/*`, `/welcome/:step` and the auth routes. Route strings are stable
+English identifiers; screen titles are translated. Each route is a lazy chunk
+that loads its translation namespaces together with its code.
+
+kairo-back writes the allauth default paths in its emails and redirects
+(`HEADLESS_FRONTEND_URLS`); `src/app/routing/account-links.tsx` maps them to
+the design routes: `/account/verify-email/:key`, `/account/password/reset`,
+`/account/password/reset/key/:key`, `/account/signup` and
+`/account/provider/callback`. Google sign-in returns to `/auth/google`, which
+signs in or completes a new account (`provider_signup`).
+
+## Startup
+
+`src/main.tsx` starts, in parallel and before the first render: the session
+check (`/me`, prefetched into the query client), the local database chunk
+(the persisted cache needs it) and the first route's chunk (the router is
+created before i18n resolves). The `common` and `errors` strings of both
+languages ship in the entry bundle; every other namespace loads with its
+route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
+10-11-2026); Recharts only loads with the dashboard and habit detail chunks.
 
 ## State layers
 
@@ -44,7 +70,7 @@ are stable English identifiers; screen titles are translated.
 
 ## API client
 
-- One `fetch` wrapper in `src/api/`: `credentials: 'include'`, JSON, the
+- One `fetch` wrapper in `src/shared/api/`: `credentials: 'include'`, JSON, the
   `X-CSRFToken` header on unsafe methods (token from `/api/v1/auth/csrf`,
   refreshed on a 403 CSRF failure), problem details parsed into a typed error
   with translated `title` and field `errors`.
@@ -65,6 +91,8 @@ visible to anyone.
 | `VITE_DEFAULT_LANGUAGE` | `es` or `en`, fallback before the user's preference is known |
 | `VITE_SUPPORT_EMAIL` | Support mailbox shown in Settings and errors (`SUPPORT_EMAIL`) |
 | `VITE_PRIVACY_POLICY_URL` | Link to the privacy policy on the landing |
+| `VITE_PRIVACY_POLICY_VERSION` | Policy version sent with the sign-up consent (until the contract exposes it) |
+| `VITE_MOCKS` | Development and tests only: `all` or a list of API modules served by MSW; empty in production builds, which then drop the mocks |
 
 No OAuth client id is needed in the bundle: Google sign-in and the calendar
 connection start with a server call that returns the authorization URL.
@@ -73,16 +101,37 @@ connection start with a server call that returns the authorization URL.
 
 - TypeScript strict; no `any` without a comment explaining why.
 - Components in `PascalCase`, hooks `useX`, files in kebab-case.
-- Data access only through `src/db/` and `src/api/`; components never call
-  `fetch` or Dexie directly.
+- Data access through the feature data hooks (`use-*.ts`) on top of
+  `src/shared/api/` and `src/shared/offline/`, or live queries of the local
+  tables; `src/shared/ui/` (atoms to templates) never calls `fetch` or Dexie.
 - Dates: never `new Date()` for "today"; use the timezone-aware helpers in
-  `src/lib/` with the account timezone (R1).
+  `src/shared/lib/` with the account timezone (R1).
 - Numbers: decimal quantities as strings or fixed-point helpers, two
   decimals, never accumulated floats.
-- Styling with Tailwind utilities; design tokens come from a design source
-  that does not exist yet (open item); no visual decisions in this phase.
+- Styling with Tailwind utilities generated from the handoff tokens
+  (`src/app/styles/app.css`); no color, size or spacing written by hand.
 - Accessibility: keyboard reachable controls, labels, color never the only
   signal (heatmap and calendar include text or patterns).
+
+## Security controls
+
+Reviewed on 10-11-2026 against `kairo-docs/docs/security/threat-model.md`:
+
+- Session in an `httpOnly` cookie, never in JavaScript; `credentials:
+  'include'` and the CSRF header on every unsafe method.
+- `localStorage` holds only the theme and language choices (read before the
+  first paint); habit data, tokens and the query cache live in IndexedDB,
+  wiped on logout, on an account switch and when the session expires.
+- No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `new Function`; no
+  `console` output in application code; no third-party requests (fonts are
+  self-hosted, no analytics).
+- Strict CSP in the build (`script-src 'self'`, no inline script or style);
+  the theme script is an external file.
+- Only public `VITE_*` values in the bundle; pinned dependency versions;
+  `pnpm audit --audit-level=high` in CI.
+- The service worker never caches `/api/`; authenticated responses are only
+  persisted in the per-account IndexedDB.
+- CSV import checks size, extension and type on the client before upload.
 
 ## Not built here in the MVP
 
