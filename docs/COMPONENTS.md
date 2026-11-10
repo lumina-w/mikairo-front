@@ -33,6 +33,10 @@ own the data access.
 `KpiCard`, `Banner`, `ActionBanner`, `EmptyState`, `ListRow`, `ListSection`,
 `CoinCounter`, `SyncIndicator`, `StreakShieldSlots`, `HabitCardSkeleton`.
 
+`ListRow` takes an `iconTone` (`neutral`, `primary`, `success`, `gold`,
+`info`, `ember`, `danger`) for the tinted icon tiles of the shop activity and
+the notices, and an `onNavigate` callback for rows that are links.
+
 ## Organisms (`organisms/`)
 
 `HabitCard` (check, quantity, multi, negative, calendar, plus the period

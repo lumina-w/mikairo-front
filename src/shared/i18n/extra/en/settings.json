@@ -85,5 +85,20 @@
     "kept": "Your version will be sent in the next sync.",
     "yours": "Your version: {{value}}",
     "theirs": "Saved version: {{value}}"
+  },
+  "notices": {
+    "title": "Notices",
+    "empty": "You have no notices.",
+    "readAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "types": {
+      "milestone": "New milestone: {{days}} days",
+      "habit_consolidated": "Habit consolidated",
+      "weekly_report": "Your weekly report is ready",
+      "calendar_sync_error": "We could not sync your calendar",
+      "calendar_link_broken": "A linked block no longer exists"
+    },
+    "unread": "Unread",
+    "weekOf": "Week of {{date}}"
   }
 }

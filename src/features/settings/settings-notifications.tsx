@@ -8,6 +8,7 @@ import {
   setAlertPreference,
   type AlertPreference,
 } from '@/features/notifications/local-notifications';
+import { NoticesSection } from '@/features/notifications/notices-section';
 import { api, unwrap } from '@/shared/api/client';
 import { db } from '@/shared/offline/db';
 import { Button } from '@/shared/ui/atoms/button';
@@ -43,6 +44,7 @@ export function SettingsNotifications() {
 
   return (
     <div className="flex flex-col gap-6">
+      <NoticesSection />
       {permission === 'default' ? (
         <Banner
           variant="info"

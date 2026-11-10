@@ -20,3 +20,25 @@ export const mockSession = {
     }
   },
 };
+
+const SEEN_KEY = 'kairo.mock.seenMilestones';
+
+/** Mock-only list of milestone ids already seen (`*` marks every one), so a reload does not show them again. */
+export const mockSeenMilestones = {
+  has(id: string): boolean {
+    try {
+      const seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[];
+      return seen.includes('*') || seen.includes(id);
+    } catch {
+      return false;
+    }
+  },
+  add(id: string): void {
+    try {
+      const seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[];
+      localStorage.setItem(SEEN_KEY, JSON.stringify([...seen, id]));
+    } catch {
+      /* ignore */
+    }
+  },
+};

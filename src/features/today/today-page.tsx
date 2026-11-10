@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useCategories } from '@/features/categories/use-categories';
+import { useFreezeOffers } from '@/features/gamification/use-gamification';
 import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
@@ -42,7 +43,7 @@ function statusOf(item: TodayHabit): HabitStatus {
 
 /** Today (artboards 1b to 1e, 3o to 3q): summary, calendar blocks, habits to build and to quit. Works offline. */
 export function TodayPage() {
-  const { t, i18n } = useTranslation(['today', 'common', 'report']);
+  const { t, i18n } = useTranslation(['today', 'common', 'report', 'shop']);
   const navigate = useNavigate();
   const online = useOnline();
   const me = useMe();
@@ -52,6 +53,8 @@ export function TodayPage() {
   const actions = useLogActions(today.data?.date);
   const [relapse, setRelapse] = useState<TodayHabit | null>(null);
   const [justReached, setJustReached] = useState<string | null>(null);
+  const [mountedAt] = useState(() => Date.now());
+  const freezeOffer = useFreezeOffers(mountedAt)?.[0];
   const reportNotice = useQuery({
     queryKey: queryKeys.notifications.list({ unread: true }),
     queryFn: () => unwrap(api.GET('/notifications', { params: { query: { unread: true } } })),
@@ -292,6 +295,23 @@ export function TodayPage() {
           description={t('reportBanner.body')}
           onClick={() => void navigate(`/report/${data.week.start}`)}
         />
+      ) : null}
+      {freezeOffer ? (
+        <Banner
+          variant="warning"
+          title={t('shop:offers.todayTitle', { habit: freezeOffer.habitTitle })}
+          action={{ label: t('shop:shield.apply'), onClick: () => void navigate('/shop') }}
+        >
+          {t('shop:shield.available', {
+            deadline: formatInstant(freezeOffer.period.freeze_deadline ?? '', timezone, locale, {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+              hour: 'numeric',
+              minute: '2-digit',
+            }),
+          })}
+        </Banner>
       ) : null}
       {data.habits
         .filter((item) => item.habit.calendar_link_broken && item.habit.status === 'active')

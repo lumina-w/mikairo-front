@@ -17,7 +17,26 @@ export async function expectAccessible(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
-export const test = base.extend<{ signedOut: undefined }>({
+export const test = base.extend<{
+  signedOut: undefined;
+  milestonesSeen: boolean;
+  quietMilestones: undefined;
+}>({
+  /** The contract example has an unseen milestone; tests start with it seen unless they opt out. */
+  milestonesSeen: [true, { option: true }],
+  quietMilestones: [
+    async ({ page, milestonesSeen }, use) => {
+      if (milestonesSeen) {
+        await page.addInitScript(() => {
+          if (localStorage.getItem('kairo.mock.seenMilestones') === null) {
+            localStorage.setItem('kairo.mock.seenMilestones', '["*"]');
+          }
+        });
+      }
+      await use(undefined);
+    },
+    { auto: true },
+  ],
   signedOut: [
     async ({ page }, use) => {
       await page.addInitScript(() => localStorage.setItem('kairo.mock.signedIn', 'false'));

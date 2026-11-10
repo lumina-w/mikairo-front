@@ -85,5 +85,20 @@
     "kept": "Tu versión se enviará en la próxima sincronización.",
     "yours": "Tu versión: {{value}}",
     "theirs": "Versión guardada: {{value}}"
+  },
+  "notices": {
+    "title": "Avisos",
+    "empty": "No tienes avisos.",
+    "readAll": "Marcar todo como leído",
+    "markRead": "Marcar como leído",
+    "types": {
+      "milestone": "Nuevo hito: {{days}} días",
+      "habit_consolidated": "Hábito consolidado",
+      "weekly_report": "Tu reporte semanal está listo",
+      "calendar_sync_error": "No pudimos sincronizar tu calendario",
+      "calendar_link_broken": "Un bloque vinculado ya no existe"
+    },
+    "unread": "Sin leer",
+    "weekOf": "Semana del {{date}}"
   }
 }

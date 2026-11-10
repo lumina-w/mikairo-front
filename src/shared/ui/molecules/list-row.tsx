@@ -3,15 +3,32 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 
+export type ListRowIconTone =
+  'neutral' | 'primary' | 'success' | 'gold' | 'info' | 'ember' | 'danger';
+
+const iconTones: Record<ListRowIconTone, string> = {
+  neutral: 'bg-sunken text-ink-2',
+  primary: 'bg-primary-soft text-primary-soft-text',
+  success: 'bg-success-soft text-success-text',
+  gold: 'bg-gold-soft text-gold-text',
+  info: 'bg-info-soft text-info-text',
+  ember: 'bg-ember-soft text-ember-text',
+  danger: 'bg-danger-soft text-danger-text',
+};
+
 interface ListRowProps {
   title: ReactNode;
   subtitle?: ReactNode;
   icon?: ReactNode;
+  /** Tone of the icon tile (design rows tint it by meaning); `danger` rows always use the danger tone. */
+  iconTone?: ListRowIconTone;
   /** Value shown on the right (e.g. "Español"). */
   value?: ReactNode;
   /** Control on the right (switch, button, badge). */
   trailing?: ReactNode;
   to?: string;
+  /** Runs before navigating (rows with `to`), e.g. to mark a notice as read. */
+  onNavigate?: () => void;
   danger?: boolean;
 }
 
@@ -20,9 +37,11 @@ export function ListRow({
   title,
   subtitle,
   icon,
+  iconTone = 'neutral',
   value,
   trailing,
   to,
+  onNavigate,
   danger = false,
 }: ListRowProps) {
   const content = (
@@ -31,7 +50,7 @@ export function ListRow({
         <span
           className={cn(
             'flex size-9 flex-none items-center justify-center rounded-control',
-            danger ? 'bg-danger-soft text-danger-text' : 'bg-sunken text-ink-2',
+            iconTones[danger ? 'danger' : iconTone],
           )}
         >
           {icon}
@@ -59,6 +78,7 @@ export function ListRow({
   return to ? (
     <Link
       to={to}
+      onClick={onNavigate}
       className={cn(
         base,
         'hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',

@@ -62,15 +62,13 @@ describe('session store (R15, R16)', () => {
   });
 
   it('restores the running session after a reload', async () => {
-    await useSessionStore
-      .getState()
-      .start({
-        habitId: 'h1',
-        habitTitle: 'Deep work',
-        config,
-        presetId: null,
-        eventInstance: null,
-      });
+    await useSessionStore.getState().start({
+      habitId: 'h1',
+      habitTitle: 'Deep work',
+      config,
+      presetId: null,
+      eventInstance: null,
+    });
     useSessionStore.setState({ active: null, restored: false });
     await useSessionStore.getState().restore();
     expect(useSessionStore.getState().active?.habitTitle).toBe('Deep work');

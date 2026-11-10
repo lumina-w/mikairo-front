@@ -9,6 +9,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 10-11-2026: MVP module 9, gamification: coin shop with the server coin
+  values, streak freeze purchase (Idempotency-Key), manual freeze application
+  to a missed period inside its window (R19) from the shop and from Today,
+  coin activity, the global milestone queue (build, quit, consolidated) and
+  the in-app notices in Settings with read and read all.
 - 10-11-2026: MVP module 8, focus sessions: start with R15 checks,
   timestamp timer persisted across reloads, phase alerts, summary, manual
   log, history and the mini timer.
