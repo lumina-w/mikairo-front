@@ -34,6 +34,7 @@ function consolidatedHabit(): Habit {
     unit: 'times',
     minimum: 1,
     target: null,
+    quick_adds: null,
     status: 'archived',
     archived_at: '2026-11-09T05:05:00Z',
     archived_reason: 'auto_consolidated',

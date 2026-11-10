@@ -73,6 +73,12 @@ sensitive data consent.
   habit never returns to Today by itself (R8). The Archive rows add the
   "Seguir registrando" `Switch` (`keep_logging`) and Settings binds the two
   alert switches to the account.
+- Archive logging (owner decision of 10-11-2026, R8): with `keep_logging` on,
+  an archived habit shows the Today `HabitCard` in place of its title row
+  (archive date as the card description, rows for the switch and
+  "Reactivar" below it); a calendar-linked habit gets the control of its
+  unit, since Sessions list active habits only. With the switch off the
+  title `ListRow` stays and no logging control is shown.
 
 - `ChartCard` takes `interactive` for charts that are accessible on their
   own (the keyboard heatmap): the chart is not hidden and its table renders

@@ -24,6 +24,12 @@ Code: `src/shared/offline/`.
 - A log or session row and its outbox entry are written in one Dexie
   transaction with a client UUID and `updated_at`; the UI patches the cached
   view at once and shows the "Sin sincronizar" pill.
+- Archived habits with `keep_logging` on are logged from the Archive with the
+  same write functions as Today (`writeQuantityLog`, `writeCheckinLog`,
+  `writeNegativeLog` in `features/today/use-today.ts`). `GET /today` does not
+  carry them, so there is no cached view to patch: the Archive reads the live
+  local logs of the open period and computes its progress with the rule
+  mirror (`r3LocalProgress`, `r3PeriodBounds` in `shared/lib/rules.ts`).
 - Repeated edits of a pending row collapse into one entry. Deleting a row the
   server never acknowledged drops it locally; otherwise a tombstone is queued.
 

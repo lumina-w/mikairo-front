@@ -9,6 +9,13 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 10-11-2026: the Archive logs archived habits whose "Seguir registrando"
+  switch (`keep_logging`) is on, with the Today card and its controls for the
+  habit kind (check-in buttons with their labels, value stepper and quick
+  adds, clean day and relapse), offline through the outbox; the progress of
+  the open period comes from the rule mirror (`r3LocalProgress`). With the
+  switch off no logging control is shown (owner decision, R8).
+
 - 10-11-2026: design gaps decided by the owner (`kairo-docs/docs/design/decisions.md`),
   contract synced to kairo-docs `dev` 3e1141f. The shop shows the freeze
   maximum and disables the purchase at it (`freeze_limit_reached`); accounts

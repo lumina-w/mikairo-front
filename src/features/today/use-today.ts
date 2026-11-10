@@ -82,6 +82,98 @@ function newLog(habit: string, date: string, patch: Partial<HabitLog>): HabitLog
   };
 }
 
+/** Live local logs of the day the write functions edit (removals, check-in toggles, the negative day log). */
+type DayLogs = readonly HabitLog[];
+
+/**
+ * Adds (positive delta) or removes (negative delta) quantity of a habit on a
+ * day through the outbox; removal edits or deletes the latest local logs.
+ * Returns the delta actually applied (a removal never goes below zero).
+ */
+export async function writeQuantityLog(
+  habitId: string,
+  date: string,
+  delta: number,
+  logs: DayLogs,
+): Promise<number> {
+  if (delta > 0) {
+    await writeLocal('habit_log', 'upsert', newLog(habitId, date, { value: delta }));
+    return delta;
+  }
+  let remaining = -delta;
+  const mine = logs
+    .filter((log) => log.habit === habitId && log.local_date === date && (log.value ?? 0) > 0)
+    .sort((a, b) => (a.client_created_at < b.client_created_at ? 1 : -1));
+  for (const log of mine) {
+    if (remaining <= 0) break;
+    const value = log.value ?? 0;
+    const now = new Date().toISOString();
+    if (value <= remaining) {
+      await writeLocal('habit_log', 'delete', { id: log.id, updated_at: now });
+      remaining = sumDecimal([remaining, -value]);
+    } else {
+      await writeLocal('habit_log', 'upsert', {
+        ...log,
+        value: sumDecimal([value, -remaining]),
+        updated_at: now,
+      });
+      remaining = 0;
+    }
+  }
+  return -sumDecimal([-delta, -remaining]);
+}
+
+/** Check-in slot `index` (1-based) of a `check` habit on a day: logs it, or removes it when `done`. */
+export async function writeCheckinLog(
+  habitId: string,
+  date: string,
+  index: number,
+  done: boolean,
+  logs: DayLogs,
+): Promise<void> {
+  if (done) {
+    const existing = logs.find(
+      (log) => log.habit === habitId && log.local_date === date && log.checkin_index === index,
+    );
+    if (existing)
+      await writeLocal('habit_log', 'delete', {
+        id: existing.id,
+        updated_at: new Date().toISOString(),
+      });
+    return;
+  }
+  await writeLocal(
+    'habit_log',
+    'upsert',
+    newLog(habitId, date, { value: 1, checkin_index: index }),
+  );
+}
+
+/** Negative habit day: clean or relapse (one log per day; a later choice edits it). */
+export async function writeNegativeLog(
+  habitId: string,
+  date: string,
+  status: 'clean' | 'relapse',
+  logs: DayLogs,
+): Promise<void> {
+  const existing = logs.find(
+    (log) => log.habit === habitId && log.local_date === date && log.negative_status !== null,
+  );
+  const now = new Date().toISOString();
+  if (existing)
+    await writeLocal('habit_log', 'upsert', {
+      ...existing,
+      negative_status: status,
+      updated_at: now,
+    });
+  else
+    await writeLocal(
+      'habit_log',
+      'upsert',
+      newLog(habitId, date, { negative_status: status, value: null }),
+    );
+}
+
 /**
  * Optimistic logging: writes the log locally with a client UUID, queues it in
  * the outbox and patches the cached Today view at once; the next sync replaces
@@ -134,34 +226,9 @@ export function useLogActions(date: string | undefined) {
   const logQuantity = useCallback(
     async (item: TodayHabit, delta: number) => {
       if (!date) return;
-      const habitId = item.habit.id;
-      if (delta > 0) {
-        await writeLocal('habit_log', 'upsert', newLog(habitId, date, { value: delta }));
-      } else {
-        let remaining = -delta;
-        const mine = logs
-          .filter((log) => log.habit === habitId && (log.value ?? 0) > 0)
-          .sort((a, b) => (a.client_created_at < b.client_created_at ? 1 : -1));
-        for (const log of mine) {
-          if (remaining <= 0) break;
-          const value = log.value ?? 0;
-          const now = new Date().toISOString();
-          if (value <= remaining) {
-            await writeLocal('habit_log', 'delete', { id: log.id, updated_at: now });
-            remaining = sumDecimal([remaining, -value]);
-          } else {
-            await writeLocal('habit_log', 'upsert', {
-              ...log,
-              value: sumDecimal([value, -remaining]),
-              updated_at: now,
-            });
-            remaining = 0;
-          }
-        }
-        delta = -sumDecimal([-delta, -remaining]);
-      }
-      patchToday(habitId, (current) =>
-        setTotal(current, Math.max(0, sumDecimal([current.today.total_value, delta]))),
+      const applied = await writeQuantityLog(item.habit.id, date, delta, logs);
+      patchToday(item.habit.id, (current) =>
+        setTotal(current, Math.max(0, sumDecimal([current.today.total_value, applied]))),
       );
     },
     [date, logs, patchToday, setTotal],
@@ -171,23 +238,9 @@ export function useLogActions(date: string | undefined) {
   const toggleCheckin = useCallback(
     async (item: TodayHabit, index: number) => {
       if (!date) return;
-      const habitId = item.habit.id;
       const done = item.today.checkins_done.includes(index);
-      if (done) {
-        const existing = logs.find((log) => log.habit === habitId && log.checkin_index === index);
-        if (existing)
-          await writeLocal('habit_log', 'delete', {
-            id: existing.id,
-            updated_at: new Date().toISOString(),
-          });
-      } else {
-        await writeLocal(
-          'habit_log',
-          'upsert',
-          newLog(habitId, date, { value: 1, checkin_index: index }),
-        );
-      }
-      patchToday(habitId, (current) => {
+      await writeCheckinLog(item.habit.id, date, index, done, logs);
+      patchToday(item.habit.id, (current) => {
         const checkins = done
           ? current.today.checkins_done.filter((i) => i !== index)
           : [...current.today.checkins_done, index].sort((a, b) => a - b);
@@ -201,22 +254,8 @@ export function useLogActions(date: string | undefined) {
   const setNegative = useCallback(
     async (item: TodayHabit, status: 'clean' | 'relapse') => {
       if (!date) return;
-      const habitId = item.habit.id;
-      const existing = logs.find((log) => log.habit === habitId && log.negative_status !== null);
-      const now = new Date().toISOString();
-      if (existing)
-        await writeLocal('habit_log', 'upsert', {
-          ...existing,
-          negative_status: status,
-          updated_at: now,
-        });
-      else
-        await writeLocal(
-          'habit_log',
-          'upsert',
-          newLog(habitId, date, { negative_status: status, value: null }),
-        );
-      patchToday(habitId, (current) => ({
+      await writeNegativeLog(item.habit.id, date, status, logs);
+      patchToday(item.habit.id, (current) => ({
         ...current,
         today: { ...current.today, negative_status: status, logs_count: 1 },
         streak: status === 'relapse' ? { ...current.streak, current: 0 } : current.streak,

@@ -30,14 +30,38 @@ test.describe('archive', () => {
     await page.goto('/archive');
     await expect(page.getByRole('heading', { level: 1, name: 'Archivo' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Reading/ })).toBeVisible();
-    await expect(page.getByText('31 días')).toBeVisible();
     const keepLogging = page.getByRole('switch', { name: 'Seguir registrando: Reading' });
     await expect(keepLogging).toHaveAttribute('aria-checked', 'true');
     await keepLogging.click();
     await expect(keepLogging).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByText('31 días')).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Reactivar: Reading' }).click();
     await expect(page.getByText('El archivo está vacío')).toBeVisible();
     await expectAccessible(page);
+  });
+
+  test('logs an archived habit offline while keep logging is on', async ({ page, context }) => {
+    await page.goto('/archive');
+    const card = page.getByRole('article', { name: 'Reading' });
+    await expect(card).toBeVisible();
+    await expect(card.getByRole('img', { name: /31/ })).toBeVisible();
+    await expectAccessible(page);
+
+    await context.setOffline(true);
+    await expect(page.getByText(/Sin conexión\. Los registros se guardan/)).toBeVisible();
+    await card.getByRole('button', { name: 'Sumar 1 veces' }).click();
+    await expect(card.getByRole('status')).toHaveText('1');
+    await expect(card.getByText('Sin sincronizar')).toBeVisible();
+    await expect(card.getByText('Mínimo cumplido')).toBeVisible();
+    await expectAccessible(page);
+
+    await context.setOffline(false);
+    await expect(card.getByText('Sin sincronizar')).toBeHidden({ timeout: 15_000 });
+    const keepLogging = page.getByRole('switch', { name: 'Seguir registrando: Reading' });
+    await keepLogging.click();
+    await expect(keepLogging).toHaveAttribute('aria-checked', 'false');
+    await expect(card).toBeHidden();
+    await expect(page.getByRole('button', { name: /Sumar/ })).toHaveCount(0);
   });
 });
