@@ -1,6 +1,6 @@
 # Components
 
-Last updated: 09-11-2026
+Last updated: 10-11-2026
 
 The UI kit follows atomic design in `src/shared/ui/`. Visual values come from
 the design handoff (`kairo-docs/docs/design/docs/components.md` and the
@@ -21,7 +21,7 @@ own the data access.
 | `ProgressBar` | primary, success, achieve, muted, gold; minimum and goal markers |
 | `StreakFlame` | 0, 1 to 6, 7 to 29, 30 to 89, 90 and more days |
 | `Chip` | 36 or 44 px, selected, outlined with check |
-| `CategoryDot` | 12 palette colors (contract codes mapped to design tokens) |
+| `CategoryDot` | 12 palette colors; each contract `CategoryColor` code is the design token of the same name (an unknown code from an old cache renders as `slate`) |
 | `Card`, `Skeleton`, `SkipLink`, `Isotype`, `Logo` | isotype default, mono, on-primary |
 | `svg.gen` | custom icons and illustrations generated from the handoff SVGs (`pnpm svg:components`) |
 
@@ -61,6 +61,18 @@ sessions, broken calendar link, manual streak freeze and the separate
 sensitive data consent.
 
 ## Recent additions
+
+- Design gaps of 10-11-2026 (`kairo-docs/docs/design/decisions.md`):
+  `HabitCard` takes the check-in labels of the habit as its segment labels
+  (the number when a label is missing) and its `quickAdds` (a value equal to
+  the stepper step is not repeated); `StreakShieldCard` gets `max` from
+  `Wallet.streak_freeze_max_available` and disables the purchase at the
+  maximum with its reason; `TimeChip` takes an optional `icon` (the habit
+  form shows quick adds without the bell); `MilestoneDialog` words the
+  consolidated secondary button "Seguir registrándolo", since an archived
+  habit never returns to Today by itself (R8). The Archive rows add the
+  "Seguir registrando" `Switch` (`keep_logging`) and Settings binds the two
+  alert switches to the account.
 
 - `ChartCard` takes `interactive` for charts that are accessible on their
   own (the keyboard heatmap): the chart is not hidden and its table renders

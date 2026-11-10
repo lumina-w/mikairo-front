@@ -4,6 +4,7 @@
  */
 const KEY = 'kairo.mock.signedIn';
 const GOOGLE_KEY = 'kairo.mock.googlePending';
+const ONBOARDING_KEY = 'kairo.mock.onboardingPending';
 
 export const mockSession = {
   get signedIn(): boolean {
@@ -18,6 +19,14 @@ export const mockSession = {
       localStorage.setItem(KEY, String(value));
     } catch {
       /* ignore */
+    }
+  },
+  /** The mock account starts without `onboarding_completed_at` (read once, when the mocks load). */
+  get onboardingPending(): boolean {
+    try {
+      return localStorage.getItem(ONBOARDING_KEY) === 'true';
+    } catch {
+      return false;
     }
   },
   /** A first Google sign-in waiting for its consents (`provider_signup`). */

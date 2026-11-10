@@ -36,7 +36,6 @@ export function RegisterPage() {
   const [password, email] = useWatch({ control: form.control, name: ['password', 'email'] });
   const rules = [
     { key: 'length', ok: passwordRules.length(password) },
-    { key: 'mix', ok: passwordRules.mix(password) },
     { key: 'notEmail', ok: password.length > 0 && passwordRules.notEmail(password, email) },
   ];
 

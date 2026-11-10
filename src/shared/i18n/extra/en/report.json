@@ -8,5 +8,8 @@
   "summary": {
     "ratio": "Weekly completion"
   },
-  "notFound": "This report does not exist yet."
+  "notFound": "This report does not exist yet.",
+  "stats": {
+    "bestStreakValue": "{{count}} d"
+  }
 }

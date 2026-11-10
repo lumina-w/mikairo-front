@@ -14,6 +14,7 @@ import { SyncSheet } from './sync-sheet';
 import { useSyncEngine } from './use-sync-engine';
 import { UpdatePrompt } from './update-prompt';
 import { useAccountPreferences } from './use-account-preferences';
+import { useWeeklyReportAlert } from './use-weekly-report-alert';
 
 /** Signed-in shell container: route focus management plus the AppShell template. */
 export function AppShell() {
@@ -21,6 +22,7 @@ export function AppShell() {
   const lastPath = useRef(location.pathname);
   useAccountPreferences();
   useSyncEngine();
+  useWeeklyReportAlert();
   const [syncOpen, setSyncOpen] = useState(false);
 
   // Only a real route change moves focus to the new page heading (safe under StrictMode re-runs).

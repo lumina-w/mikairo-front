@@ -3,18 +3,16 @@ import type { components } from '@/shared/api/schema.gen';
 export type CategoryColor = components['schemas']['CategoryColor'];
 
 /**
- * Contract color code to design token. The contract list is provisional
- * (CategoryColor) and differs from the 12 design swatches in three codes;
- * red, yellow and pink map to the nearest remaining swatch until the
- * contract adopts the design codes (reported gap).
+ * Contract color code to design token: the contract codes are the 12 design
+ * swatches (CategoryColor), so each code maps to the token of the same name.
+ * Ordered as the design palette (6 per row).
  */
-/** Ordered as the design palette (12 swatches, 6 per row). */
 export const categoryColors: CategoryColor[] = [
   'blue',
-  'yellow',
+  'indigo',
   'violet',
-  'pink',
-  'red',
+  'fuchsia',
+  'rose',
   'orange',
   'amber',
   'lime',
@@ -24,17 +22,31 @@ export const categoryColors: CategoryColor[] = [
   'slate',
 ];
 
+/** Literal class names per token, so the Tailwind scanner keeps every one of them. */
 export const categoryColorClass: Record<
   CategoryColor,
-  { bg: string; text: string; ring: string; token: string }
+  { bg: string; text: string; ring: string; token: CategoryColor }
 > = {
   blue: { bg: 'bg-cat-blue', text: 'text-cat-blue', ring: 'ring-cat-blue', token: 'blue' },
+  indigo: {
+    bg: 'bg-cat-indigo',
+    text: 'text-cat-indigo',
+    ring: 'ring-cat-indigo',
+    token: 'indigo',
+  },
   violet: {
     bg: 'bg-cat-violet',
     text: 'text-cat-violet',
     ring: 'ring-cat-violet',
     token: 'violet',
   },
+  fuchsia: {
+    bg: 'bg-cat-fuchsia',
+    text: 'text-cat-fuchsia',
+    ring: 'ring-cat-fuchsia',
+    token: 'fuchsia',
+  },
+  rose: { bg: 'bg-cat-rose', text: 'text-cat-rose', ring: 'ring-cat-rose', token: 'rose' },
   orange: {
     bg: 'bg-cat-orange',
     text: 'text-cat-orange',
@@ -47,17 +59,15 @@ export const categoryColorClass: Record<
   teal: { bg: 'bg-cat-teal', text: 'text-cat-teal', ring: 'ring-cat-teal', token: 'teal' },
   cyan: { bg: 'bg-cat-cyan', text: 'text-cat-cyan', ring: 'ring-cat-cyan', token: 'cyan' },
   slate: { bg: 'bg-cat-slate', text: 'text-cat-slate', ring: 'ring-cat-slate', token: 'slate' },
-  red: { bg: 'bg-cat-rose', text: 'text-cat-rose', ring: 'ring-cat-rose', token: 'rose' },
-  pink: {
-    bg: 'bg-cat-fuchsia',
-    text: 'text-cat-fuchsia',
-    ring: 'ring-cat-fuchsia',
-    token: 'fuchsia',
-  },
-  yellow: {
-    bg: 'bg-cat-indigo',
-    text: 'text-cat-indigo',
-    ring: 'ring-cat-indigo',
-    token: 'indigo',
-  },
 };
+
+/**
+ * Classes of a code. A code outside the palette (only possible in a cache
+ * written before the contract adopted the design codes) renders as the
+ * neutral swatch until the next fetch replaces it.
+ */
+export function categoryTone(color: string): (typeof categoryColorClass)[CategoryColor] {
+  const known: Partial<Record<string, (typeof categoryColorClass)[CategoryColor]>> =
+    categoryColorClass;
+  return known[color] ?? categoryColorClass.slate;
+}

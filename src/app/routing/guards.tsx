@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { useMe } from '@/features/account/use-me';
+import { needsOnboarding, useMe } from '@/features/account/use-me';
 import { isApiError } from '@/shared/api/problem';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { safeNext } from '@/shared/lib/safe-next';
@@ -29,5 +29,16 @@ export function RequireGuest({ children }: { children?: ReactNode }) {
     const next = new URLSearchParams(location.search).get('next');
     return <Navigate to={safeNext(next ?? '/today')} replace />;
   }
+  return children ?? <Outlet />;
+}
+
+/**
+ * App routes for a signed-in user: an account that has not finished the
+ * onboarding (`onboarding_completed_at` null) is sent to its first step
+ * (design decision 2). Used inside RequireAuth, so `/me` is known here.
+ */
+export function RequireOnboarded({ children }: { children?: ReactNode }) {
+  const me = useMe();
+  if (me.data && needsOnboarding(me.data)) return <Navigate to="/welcome/1" replace />;
   return children ?? <Outlet />;
 }

@@ -196,6 +196,7 @@ export function HabitCard({
               <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
+          {/* A quick add equal to the step is the stepper's + button already (one control per action). */}
           {habit.quickAdds
             ?.filter((amount) => amount !== step)
             .map((amount) => (
@@ -217,7 +218,7 @@ export function HabitCard({
         <div className="grid grid-cols-3 gap-2">
           {habit.segments.map((segment, index) => (
             <button
-              key={segment.label}
+              key={index}
               type="button"
               aria-pressed={segment.done}
               onClick={() => onToggleSegment?.(index)}

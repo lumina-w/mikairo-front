@@ -79,7 +79,11 @@ export function SettingsSync() {
                       : '')}
                 </p>
                 <p className="text-ink-2">
-                  {rejection.status === 'conflict' ? t('sync.conflict') : t('sync.rejected')}
+                  {rejection.status === 'conflict'
+                    ? t('sync.conflict')
+                    : rejection.code === 'habit_logging_off'
+                      ? t('sync.loggingOff')
+                      : t('sync.rejected')}
                 </p>
                 <p className="text-ink">
                   {t('sync.yours', { value: describe(rejection.local, i18n.language) })}

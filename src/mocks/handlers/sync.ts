@@ -12,16 +12,23 @@ export const syncHandlers = [
   http.post('/sync/push', async ({ request }) => {
     const body = await request.json();
     return HttpResponse.json({
-      results: body.operations.map((operation, index) => ({
-        index,
-        entity: operation.entity,
-        id: (operation.data as { id: string }).id,
-        status: 'applied' as const,
-        code: null,
-        errors: null,
-        clock_skew: false,
-        server_version: operation.op === 'upsert' ? (operation.data as never) : null,
-      })),
+      results: body.operations.map((operation, index) => {
+        const data = operation.data as { id: string; habit?: string };
+        const habit = mockDb.habits.find((h) => h.id === data.habit);
+        // R8: an archived habit with keep_logging off takes no new logs or sessions.
+        const refused =
+          operation.op === 'upsert' && habit?.status === 'archived' && !habit.keep_logging;
+        return {
+          index,
+          entity: operation.entity,
+          id: data.id,
+          status: refused ? ('rejected' as const) : ('applied' as const),
+          code: refused ? ('habit_logging_off' as const) : null,
+          errors: null,
+          clock_skew: false,
+          server_version: !refused && operation.op === 'upsert' ? (operation.data as never) : null,
+        };
+      }),
       cursor: `c${Date.now()}`,
     });
   }),

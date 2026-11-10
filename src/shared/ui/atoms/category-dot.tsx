@@ -1,4 +1,4 @@
-import { categoryColorClass, type CategoryColor } from './category-colors';
+import { categoryTone, type CategoryColor } from './category-colors';
 
 export type { CategoryColor };
 
@@ -20,7 +20,7 @@ export function CategoryDot({
       className={cn(
         'inline-block flex-none rounded-full',
         size === 10 ? 'size-2.5' : 'size-2',
-        categoryColorClass[color].bg,
+        categoryTone(color).bg,
         className,
       )}
     />

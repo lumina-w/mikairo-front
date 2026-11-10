@@ -4,9 +4,10 @@ import { Button } from '@/shared/ui/atoms/button';
 import { StreakShieldSlots } from '@/shared/ui/molecules/streak-shield-slots';
 
 /**
- * Streak freeze card of the shop (StreakShield). The price comes from the
- * server (`streak_freeze_price`); a purchase is disabled with its reason when
- * coins are not enough, when offline or when a maximum is reached.
+ * Streak freeze card of the shop (StreakShield). The price and the maximum
+ * come from the server (`streak_freeze_price`, `streak_freeze_max_available`,
+ * R19); a purchase is disabled with its reason when coins are not enough,
+ * when offline or when the maximum is reached.
  */
 export function StreakShieldCard({
   owned,
@@ -34,7 +35,7 @@ export function StreakShieldCard({
   const reason = !online
     ? t('common:onlineOnly')
     : atMax
-      ? t('shield.maxReached')
+      ? t('shield.maxReached', { max })
       : missing > 0
         ? t('shield.notEnough', { count: missing })
         : null;

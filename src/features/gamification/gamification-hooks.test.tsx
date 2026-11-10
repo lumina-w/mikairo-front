@@ -94,6 +94,18 @@ describe('streak freeze (R19)', () => {
     );
   });
 
+  it('refuses a purchase at the maximum of available freezes without charging', async () => {
+    const wallet = gamificationDb.wallet;
+    wallet.balance = 1000;
+    wallet.available_freezes = wallet.streak_freeze_max_available;
+    const { result } = renderHook(() => usePurchaseFreeze(), { wrapper: wrapper() });
+    await expect(result.current.mutateAsync()).rejects.toMatchObject({
+      code: 'freeze_limit_reached',
+    });
+    expect(wallet).toMatchObject({ balance: 1000, available_freezes: 3 });
+    wallet.available_freezes = 1;
+  });
+
   it('rejects a purchase without enough coins', async () => {
     gamificationDb.wallet.balance = 0;
     const { result } = renderHook(() => usePurchaseFreeze(), { wrapper: wrapper() });

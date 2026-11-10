@@ -3,5 +3,7 @@
   "streakDays_one": "{{count}} day",
   "streakDays_other": "{{count}} days",
   "reactivated": "{{habit}} is back in Today.",
-  "manualTitle": "Archived by you"
+  "manualTitle": "Archived by you",
+  "keepLoggingOn": "{{habit}} keeps adding to its streak.",
+  "keepLoggingOff": "{{habit}} is paused: it is not evaluated and takes no new logs."
 }

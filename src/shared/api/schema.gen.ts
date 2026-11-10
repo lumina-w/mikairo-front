@@ -437,7 +437,7 @@ export interface paths {
     head?: never;
     /**
      * Update profile and preferences
-     * @description Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12).
+     * @description Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. `notify_focus_phase_end` and `notify_weekly_report` are synced preferences of the alerts the PWA fires locally on the device.
      *
      *     **Permission:** Authenticated user.
      *
@@ -649,7 +649,7 @@ export interface paths {
     put?: never;
     /**
      * Archive manually
-     * @description Sets `archived_reason = manual`.
+     * @description Sets `archived_reason = manual`. The habit leaves the Today view; its `keep_logging` value (unchanged here, default `true`, set with `PATCH /habits/{id}`) decides whether it keeps accepting logs and being evaluated (R8).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -675,7 +675,7 @@ export interface paths {
     put?: never;
     /**
      * Unarchive
-     * @description Resets the consecutive count of R8.
+     * @description Resets the consecutive count of R8. A habit archived with `keep_logging = false` resumes its evaluation from the local day of this call; the days it was paused are never evaluated (R8).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -821,11 +821,11 @@ export interface paths {
     put?: never;
     /**
      * Create a log (check-in)
-     * @description Idempotent by the client `id`: a replay with the same id answers `200` with the stored row (R13).
+     * @description Idempotent by the client `id`: a replay with the same id answers `200` with the stored row (R13). A new log for an archived habit with `keep_logging = false` answers `422 habit_logging_off` (R8).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
-     *     **Rules:** R1, R3, R4, R13, R16.
+     *     **Rules:** R1, R3, R4, R8, R13, R16.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -881,7 +881,7 @@ export interface paths {
     };
     /**
      * Today screen in one call
-     * @description Habits due or loggable today with their period progress, today's linked calendar blocks, the week header, a summary and the wallet. `date` defaults to the user's local today and accepts at most 1 day ahead.
+     * @description Active habits due or loggable today with their period progress (archived habits never appear, R8), today's linked calendar blocks, the week header, the seven days of the current week (`week_days`, same counts as `GET /calendar/month` for those dates), a summary and the wallet. `date` defaults to the user's local today and accepts at most 1 day ahead.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -979,11 +979,11 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs and focus sessions only (other entities are edited online). Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations.
+     * @description Logs and focus sessions only (other entities are edited online). Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit with `keep_logging = false` is `rejected` with `habit_logging_off` (R8).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
-     *     **Rules:** R13.
+     *     **Rules:** R8, R13.
      *
      *     **Rate limit scope:** `sync`.
      */
@@ -1477,11 +1477,11 @@ export interface paths {
     put?: never;
     /**
      * Start a session or record a manual one
-     * @description Idempotent by the client `id` (replay answers `200`). The response suggests the calendar instance of the habit's series in progress at `started_at` (R16).
+     * @description Idempotent by the client `id` (replay answers `200`). The response suggests the calendar instance of the habit's series in progress at `started_at` (R16). A new session for an archived habit with `keep_logging = false` answers `422 habit_logging_off` (R8).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
-     *     **Rules:** R15, R16.
+     *     **Rules:** R8, R15, R16.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -1607,7 +1607,9 @@ export interface paths {
     put?: never;
     /**
      * Buy a streak freeze
-     * @description **Permission:** Authenticated user.
+     * @description Charges `STREAK_FREEZE_PRICE` coins for one `available` freeze. A user holds at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available freezes: a purchase at the limit answers `422 freeze_limit_reached` and charges nothing (no transaction, no freeze). A replay of an earlier successful purchase with the same `Idempotency-Key` returns the original response.
+     *
+     *     **Permission:** Authenticated user.
      *
      *     **Rules:** R19.
      *
@@ -1966,22 +1968,22 @@ export interface components {
     /** @enum {string} */
     FocusSource: 'timer' | 'manual';
     /**
-     * @description Palette codes. The frontend maps each code to a design token; the list is provisional until the visual design is delivered.
+     * @description Palette codes, the 12 category swatches of the visual design in its order. The frontend maps each code to the design token of the same name.
      * @enum {string}
      */
     CategoryColor:
-      | 'slate'
-      | 'red'
+      | 'blue'
+      | 'indigo'
+      | 'violet'
+      | 'fuchsia'
+      | 'rose'
       | 'orange'
       | 'amber'
-      | 'yellow'
       | 'lime'
       | 'green'
       | 'teal'
       | 'cyan'
-      | 'blue'
-      | 'violet'
-      | 'pink';
+      | 'slate';
     /** @enum {string} */
     CoinReason: 'minimum_met' | 'target_met' | 'streak_freeze_purchase' | 'adjustment';
     /** @enum {string} */
@@ -2062,8 +2064,10 @@ export interface components {
       | 'focus_seconds_exceed_duration'
       | 'focus_session_running'
       | 'focus_unit_not_time'
+      | 'freeze_limit_reached'
       | 'freeze_not_available'
       | 'freeze_window_closed'
+      | 'habit_logging_off'
       | 'habit_tracked_by_sessions'
       | 'idempotency_key_required'
       | 'idempotency_key_reused'
@@ -2134,6 +2138,10 @@ export interface components {
         category_name_max: number;
         note_max: number;
         checkins_per_day_max: number;
+        /** @description Maximum length of one `Habit.checkin_labels` item, after trimming. */
+        checkin_label_max: number;
+        /** @description Maximum number of `Habit.quick_adds` values. */
+        quick_adds_max: number;
         reminders_per_habit_max: number;
         import_max_bytes: number;
         import_max_rows: number;
@@ -2144,7 +2152,11 @@ export interface components {
         coins_per_target: number;
         streak_freeze_price: number;
         streak_freeze_window_hours: number;
+        /** @description Maximum number of `available` freezes a user can hold (`STREAK_FREEZE_MAX_AVAILABLE`, R19). */
+        streak_freeze_max_available: number;
       };
+      /** @description Privacy policy version the signup and the provider signup must send as `privacy_policy_version` (`PRIVACY_POLICY_VERSION` setting of the backend). */
+      privacy_policy_version: string;
     };
     CsrfToken: {
       csrf_token: string;
@@ -2165,6 +2177,21 @@ export interface components {
       readonly has_password: boolean;
       /** @description Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it does not delete data. */
       sensitive_data_consent: boolean;
+      /**
+       * Format: date-time
+       * @description When the user finished the onboarding; null until then (the PWA sends a user with null to the first onboarding step). Set and cleared through `UserUpdate.onboarding_completed`.
+       */
+      readonly onboarding_completed_at: string | null;
+      /**
+       * @description Device alert at the end of each focus phase. A synced preference only; the PWA fires the alert locally (no server push in the MVP).
+       * @default true
+       */
+      notify_focus_phase_end: boolean;
+      /**
+       * @description Device alert when the weekly report is ready, at 09:00 local time on the first day of the new week (R11). A synced preference only; the PWA fires the alert locally (no server push in the MVP).
+       * @default true
+       */
+      notify_weekly_report: boolean;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
@@ -2178,6 +2205,10 @@ export interface components {
       week_start_day?: components['schemas']['WeekStartDay'];
       theme?: components['schemas']['Theme'];
       sensitive_data_consent?: boolean;
+      /** @description `true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. */
+      onboarding_completed?: boolean;
+      notify_focus_phase_end?: boolean;
+      notify_weekly_report?: boolean;
       /** Format: date-time */
       updated_at?: string;
     };
@@ -2269,11 +2300,20 @@ export interface components {
       schedule_days: components['schemas']['IsoWeekday'][] | null;
       times_per_period: number | null;
       checkins_per_day: number;
+      /** @description Presentation only, not versioned (R6). The label at position `i` (0-based) names the check-in with `checkin_index = i + 1`; each label is 1 to 24 characters after trimming. Missing labels fall back to the number on the client and extra labels are ignored; a count different from `checkins_per_day` is not an error. */
+      checkin_labels: string[] | null;
+      /** @description Presentation only, not versioned (R6). Values in the habit unit that Today offers as one-tap logs. Positive habits only; a non-null value on a negative habit is a `400 validation_error` on `quick_adds`. */
+      quick_adds: number[] | null;
       readonly scheduled_config: components['schemas']['HabitConfig'] | null;
       readonly status: components['schemas']['HabitStatus'];
       /** Format: date-time */
       readonly archived_at: string | null;
       readonly archived_reason: components['schemas']['ArchivedReason'] | null;
+      /**
+       * @description Archived habits only (R8). `true`: the habit keeps accepting logs and sessions, is evaluated, keeps its streak and earns coins. `false`: it is not evaluated (no period results, no coins, the streak is paused, not broken) and new logs and sessions answer `422 habit_logging_off`; turning it back on, or unarchiving, resumes the evaluation from that local day and the paused days are never evaluated. Stored without effect while the habit is active. An archived habit never appears in Today either way.
+       * @default true
+       */
+      keep_logging: boolean;
       readonly current_streak: number;
       readonly best_streak: number;
       sort_order: number;
@@ -2289,7 +2329,7 @@ export interface components {
       /** @default true */
       enabled: boolean;
     };
-    /** @description Validation (R3, R4, R6): negative habits take `unit = check` (default), no minimum, target or times_per_period, `checkins_per_day = 1`. Positive habits require `unit` and `minimum` > 0; `target` is optional and >= minimum. `checkins_per_day` > 1 only with unit `check`. Daily habits accept `schedule_days`, weekly and monthly accept `times_per_period` (1..7, 1..31). `link_type = calendar` requires an active calendar connection and `calendar_series` of an included source. */
+    /** @description Validation (R3, R4, R6): negative habits take `unit = check` (default), no minimum, target or times_per_period, `checkins_per_day = 1`. Positive habits require `unit` and `minimum` > 0; `target` is optional and >= minimum. `checkins_per_day` > 1 only with unit `check`. Daily habits accept `schedule_days`, weekly and monthly accept `times_per_period` (1..7, 1..31). `link_type = calendar` requires an active calendar connection and `calendar_series` of an included source. `quick_adds` only on positive habits. */
     HabitCreate: {
       /** Format: uuid */
       category?: string | null;
@@ -2306,10 +2346,19 @@ export interface components {
       schedule_days?: components['schemas']['IsoWeekday'][] | null;
       times_per_period?: number | null;
       checkins_per_day?: number;
+      /** @description Presentation only, not versioned (R6). The label at position `i` (0-based) names the check-in with `checkin_index = i + 1`; each label is 1 to 24 characters after trimming. Missing labels fall back to the number on the client and extra labels are ignored; a count different from `checkins_per_day` is not an error. */
+      checkin_labels?: string[] | null;
+      /** @description Presentation only, not versioned (R6). Values in the habit unit that Today offers as one-tap logs. Positive habits only; a non-null value on a negative habit is a `400 validation_error` on `quick_adds`. */
+      quick_adds?: number[] | null;
+      /**
+       * @description R8; only has an effect while the habit is archived.
+       * @default true
+       */
+      keep_logging: boolean;
       sort_order?: number;
       reminders?: components['schemas']['ReminderInput'][];
     };
-    /** @description `kind` is immutable. Rule fields (unit, minimum, target, frequency, schedule_days, times_per_period, checkins_per_day) are scheduled from the next period and returned in `scheduled_config` (R6); the other fields apply at once. */
+    /** @description `kind` is immutable. Rule fields (unit, minimum, target, frequency, schedule_days, times_per_period, checkins_per_day) are scheduled from the next period and returned in `scheduled_config` (R6); the other fields, `checkin_labels`, `quick_adds` and `keep_logging` included, apply at once. Turning `keep_logging` back on for an archived habit resumes its evaluation from that local day (R8). */
     HabitUpdate: {
       /** Format: uuid */
       category?: string | null;
@@ -2325,6 +2374,12 @@ export interface components {
       schedule_days?: components['schemas']['IsoWeekday'][] | null;
       times_per_period?: number | null;
       checkins_per_day?: number;
+      /** @description Presentation only, not versioned (R6). The label at position `i` (0-based) names the check-in with `checkin_index = i + 1`; each label is 1 to 24 characters after trimming. Missing labels fall back to the number on the client and extra labels are ignored; a count different from `checkins_per_day` is not an error. */
+      checkin_labels?: string[] | null;
+      /** @description Presentation only, not versioned (R6). Values in the habit unit that Today offers as one-tap logs. Positive habits only; a non-null value on a negative habit is a `400 validation_error` on `quick_adds`. */
+      quick_adds?: number[] | null;
+      /** @description R8; only has an effect while the habit is archived. */
+      keep_logging?: boolean;
       sort_order?: number;
       /** Format: date-time */
       updated_at?: string;
@@ -2431,7 +2486,7 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Positive habits: `value` >= 0 required (1 for unit check, with `checkin_index`). Negative habits: `negative_status` required, `value` and `checkin_index` omitted. Refused on calendar-linked habits measured in minutes or hours (`habit_tracked_by_sessions`). */
+    /** @description Positive habits: `value` >= 0 required (1 for unit check, with `checkin_index`). Negative habits: `negative_status` required, `value` and `checkin_index` omitted. Refused on calendar-linked habits measured in minutes or hours (`habit_tracked_by_sessions`) and on archived habits with `keep_logging = false` (`habit_logging_off`, R8). */
     HabitLogCreate: {
       /**
        * Format: uuid
@@ -2516,7 +2571,7 @@ export interface components {
     TodayHabit: {
       habit: components['schemas']['HabitSummary'];
       is_due_today: boolean;
-      /** @description Ascending sort key: linked block in progress, then active, then archived (R8). */
+      /** @description Ascending sort key: linked block in progress first, then the other habits. Archived habits never appear in Today (R8). */
       priority: number;
       period: components['schemas']['PeriodProgress'];
       today: {
@@ -2537,6 +2592,15 @@ export interface components {
       /** Format: date */
       date: string;
       week: components['schemas']['WeekInfo'];
+      /** @description The seven days of the current week (R12, the user's week start day), in order. Each day has the meaning of the `GET /calendar/month` day of the same date; future days count `due` from the schedule and have `met = 0`. */
+      week_days: {
+        /** Format: date */
+        date: string;
+        due: number;
+        met: number;
+        /** @description Null when `due = 0`. */
+        completion_rate: number | null;
+      }[];
       summary: {
         due: number;
         met: number;
@@ -2689,6 +2753,8 @@ export interface components {
       readonly is_primary: boolean;
       included: boolean;
       readonly linked_habits: number;
+      /** @description Cached event instances of the source's active series that overlap the user's current week (R12, user timezone). 0 when the source is not included. */
+      readonly events_this_week: number;
       /** Format: date-time */
       readonly updated_at: string;
     };
@@ -2793,7 +2859,7 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description `source = timer`: starts a session (`status = in_progress`); `config` or `preset` required. `source = manual`: records a closed session; `ended_at` and `focused_seconds` required, status is `completed`. */
+    /** @description `source = timer`: starts a session (`status = in_progress`); `config` or `preset` required. `source = manual`: records a closed session; `ended_at` and `focused_seconds` required, status is `completed`. Refused on archived habits with `keep_logging = false` (`habit_logging_off`, R8). */
     FocusSessionCreate: {
       /**
        * Format: uuid
@@ -2868,6 +2934,8 @@ export interface components {
       balance: number;
       available_freezes: number;
       streak_freeze_price: number;
+      /** @description Maximum number of `available` freezes (R19); a purchase at the limit answers `422 freeze_limit_reached`. */
+      streak_freeze_max_available: number;
       coins_per_minimum: number;
       coins_per_target: number;
     };
@@ -2958,6 +3026,8 @@ export interface components {
       clean_days: number | null;
       due_days: number | null;
       protected_by_freeze: boolean;
+      /** @description Longest streak the habit reached up to the end of the week, in periods of its frequency like `Habit.best_streak` (the maximum `streak_after` of its periods with `period_start <= week_end`, R11). */
+      best_streak: number;
       focus: {
         planned_minutes: number;
         timer_minutes: number;
@@ -2974,6 +3044,12 @@ export interface components {
         planned_minutes: number;
         coins_earned: number;
         freezes_used: number;
+        /** @description Maximum `best_streak` of the report's habits, 0 when there are none. */
+        best_streak: number;
+        /** @description Closed daily periods of the week of the habits with a daily frequency (every day or specific days). Habits with `times_per_period` do not count. A period protected by a freeze counts. */
+        days_due: number;
+        /** @description The `days_due` periods that closed `met_minimum` (a clean day for a negative habit). A period protected by a freeze is not met. */
+        days_met: number;
       };
       habits: components['schemas']['WeeklyReportHabit'][];
     };
@@ -3313,7 +3389,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. Codes: `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`. */
+    /** @description Valid input that breaks a business rule. Codes: `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_logging_off`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`. */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -3447,18 +3523,18 @@ export interface operations {
            *         "calendar"
            *       ],
            *       "category_colors": [
-           *         "slate",
-           *         "red",
+           *         "blue",
+           *         "indigo",
+           *         "violet",
+           *         "fuchsia",
+           *         "rose",
            *         "orange",
            *         "amber",
-           *         "yellow",
            *         "lime",
            *         "green",
            *         "teal",
            *         "cyan",
-           *         "blue",
-           *         "violet",
-           *         "pink"
+           *         "slate"
            *       ],
            *       "milestone_thresholds": [
            *         7,
@@ -3490,6 +3566,8 @@ export interface operations {
            *         "category_name_max": 40,
            *         "note_max": 280,
            *         "checkins_per_day_max": 10,
+           *         "checkin_label_max": 24,
+           *         "quick_adds_max": 4,
            *         "reminders_per_habit_max": 10,
            *         "import_max_bytes": 1048576,
            *         "import_max_rows": 500,
@@ -3499,8 +3577,10 @@ export interface operations {
            *         "coins_per_minimum": 5,
            *         "coins_per_target": 5,
            *         "streak_freeze_price": 100,
-           *         "streak_freeze_window_hours": 48
-           *       }
+           *         "streak_freeze_window_hours": 48,
+           *         "streak_freeze_max_available": 3
+           *       },
+           *       "privacy_policy_version": "1"
            *     }
            */
           'application/json': components['schemas']['Enums'];
@@ -3922,6 +4002,9 @@ export interface operations {
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_weekly_report": true,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -4012,6 +4095,9 @@ export interface operations {
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_weekly_report": true,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -4363,10 +4449,16 @@ export interface operations {
            *           "schedule_days": null,
            *           "times_per_period": null,
            *           "checkins_per_day": 1,
+           *           "checkin_labels": null,
+           *           "quick_adds": [
+           *             0.25,
+           *             0.5
+           *           ],
            *           "scheduled_config": null,
            *           "status": "active",
            *           "archived_at": null,
            *           "archived_reason": null,
+           *           "keep_logging": true,
            *           "current_streak": 6,
            *           "best_streak": 12,
            *           "sort_order": 0,
@@ -4396,10 +4488,13 @@ export interface operations {
            *           "schedule_days": null,
            *           "times_per_period": null,
            *           "checkins_per_day": 1,
+           *           "checkin_labels": null,
+           *           "quick_adds": null,
            *           "scheduled_config": null,
            *           "status": "active",
            *           "archived_at": null,
            *           "archived_reason": null,
+           *           "keep_logging": true,
            *           "current_streak": 3,
            *           "best_streak": 3,
            *           "sort_order": 0,
@@ -4444,6 +4539,10 @@ export interface operations {
          *       "target": 2,
          *       "frequency": "daily",
          *       "checkins_per_day": 1,
+         *       "quick_adds": [
+         *         0.25,
+         *         0.5
+         *       ],
          *       "reminders": [
          *         {
          *           "local_time": "09:00",
@@ -4481,10 +4580,16 @@ export interface operations {
            *       "schedule_days": null,
            *       "times_per_period": null,
            *       "checkins_per_day": 1,
+           *       "checkin_labels": null,
+           *       "quick_adds": [
+           *         0.25,
+           *         0.5
+           *       ],
            *       "scheduled_config": null,
            *       "status": "active",
            *       "archived_at": null,
            *       "archived_reason": null,
+           *       "keep_logging": true,
            *       "current_streak": 6,
            *       "best_streak": 12,
            *       "sort_order": 0,
@@ -4537,10 +4642,16 @@ export interface operations {
            *       "schedule_days": null,
            *       "times_per_period": null,
            *       "checkins_per_day": 1,
+           *       "checkin_labels": null,
+           *       "quick_adds": [
+           *         0.25,
+           *         0.5
+           *       ],
            *       "scheduled_config": null,
            *       "status": "active",
            *       "archived_at": null,
            *       "archived_reason": null,
+           *       "keep_logging": true,
            *       "current_streak": 6,
            *       "best_streak": 12,
            *       "sort_order": 0,
@@ -4629,6 +4740,11 @@ export interface operations {
            *       "schedule_days": null,
            *       "times_per_period": null,
            *       "checkins_per_day": 1,
+           *       "checkin_labels": null,
+           *       "quick_adds": [
+           *         0.25,
+           *         0.5
+           *       ],
            *       "scheduled_config": {
            *         "unit": "liters",
            *         "minimum": 2,
@@ -4642,6 +4758,7 @@ export interface operations {
            *       "status": "active",
            *       "archived_at": null,
            *       "archived_reason": null,
+           *       "keep_logging": true,
            *       "current_streak": 6,
            *       "best_streak": 12,
            *       "sort_order": 0,
@@ -4696,10 +4813,16 @@ export interface operations {
            *       "schedule_days": null,
            *       "times_per_period": null,
            *       "checkins_per_day": 1,
+           *       "checkin_labels": null,
+           *       "quick_adds": [
+           *         0.25,
+           *         0.5
+           *       ],
            *       "scheduled_config": null,
            *       "status": "archived",
            *       "archived_at": "2026-11-09T14:30:00Z",
            *       "archived_reason": "manual",
+           *       "keep_logging": true,
            *       "current_streak": 6,
            *       "best_streak": 12,
            *       "sort_order": 0,
@@ -4752,10 +4875,16 @@ export interface operations {
            *       "schedule_days": null,
            *       "times_per_period": null,
            *       "checkins_per_day": 1,
+           *       "checkin_labels": null,
+           *       "quick_adds": [
+           *         0.25,
+           *         0.5
+           *       ],
            *       "scheduled_config": null,
            *       "status": "active",
            *       "archived_at": null,
            *       "archived_reason": null,
+           *       "keep_logging": true,
            *       "current_streak": 6,
            *       "best_streak": 12,
            *       "sort_order": 0,
@@ -5343,6 +5472,50 @@ export interface operations {
            *         "start": "2026-11-09",
            *         "end": "2026-11-15"
            *       },
+           *       "week_days": [
+           *         {
+           *           "date": "2026-11-09",
+           *           "due": 3,
+           *           "met": 1,
+           *           "completion_rate": 0.33
+           *         },
+           *         {
+           *           "date": "2026-11-10",
+           *           "due": 3,
+           *           "met": 0,
+           *           "completion_rate": 0
+           *         },
+           *         {
+           *           "date": "2026-11-11",
+           *           "due": 2,
+           *           "met": 0,
+           *           "completion_rate": 0
+           *         },
+           *         {
+           *           "date": "2026-11-12",
+           *           "due": 3,
+           *           "met": 0,
+           *           "completion_rate": 0
+           *         },
+           *         {
+           *           "date": "2026-11-13",
+           *           "due": 2,
+           *           "met": 0,
+           *           "completion_rate": 0
+           *         },
+           *         {
+           *           "date": "2026-11-14",
+           *           "due": 1,
+           *           "met": 0,
+           *           "completion_rate": 0
+           *         },
+           *         {
+           *           "date": "2026-11-15",
+           *           "due": 1,
+           *           "met": 0,
+           *           "completion_rate": 0
+           *         }
+           *       ],
            *       "summary": {
            *         "due": 3,
            *         "met": 1,
@@ -6330,6 +6503,7 @@ export interface operations {
            *           "is_primary": false,
            *           "included": true,
            *           "linked_habits": 1,
+           *           "events_this_week": 5,
            *           "updated_at": "2026-11-09T14:30:00Z"
            *         }
            *       ]
@@ -6384,6 +6558,7 @@ export interface operations {
            *       "is_primary": false,
            *       "included": false,
            *       "linked_habits": 1,
+           *       "events_this_week": 0,
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
            */
@@ -7050,6 +7225,7 @@ export interface operations {
            *       "balance": 145,
            *       "available_freezes": 1,
            *       "streak_freeze_price": 100,
+           *       "streak_freeze_max_available": 3,
            *       "coins_per_minimum": 5,
            *       "coins_per_target": 5
            *     }
@@ -7144,6 +7320,7 @@ export interface operations {
            *         "balance": 45,
            *         "available_freezes": 2,
            *         "streak_freeze_price": 100,
+           *         "streak_freeze_max_available": 3,
            *         "coins_per_minimum": 5,
            *         "coins_per_target": 5
            *       }
@@ -7523,7 +7700,10 @@ export interface operations {
            *           "manual_minutes": 30,
            *           "planned_minutes": 240,
            *           "coins_earned": 40,
-           *           "freezes_used": 0
+           *           "freezes_used": 0,
+           *           "best_streak": 12,
+           *           "days_due": 14,
+           *           "days_met": 12
            *         },
            *         "habits": [
            *           {
@@ -7541,6 +7721,7 @@ export interface operations {
            *             "clean_days": null,
            *             "due_days": 7,
            *             "protected_by_freeze": false,
+           *             "best_streak": 12,
            *             "focus": null
            *           },
            *           {
@@ -7558,6 +7739,7 @@ export interface operations {
            *             "clean_days": 5,
            *             "due_days": 7,
            *             "protected_by_freeze": false,
+           *             "best_streak": 5,
            *             "focus": null
            *           }
            *         ]
@@ -7606,7 +7788,10 @@ export interface operations {
            *           "manual_minutes": 30,
            *           "planned_minutes": 240,
            *           "coins_earned": 40,
-           *           "freezes_used": 0
+           *           "freezes_used": 0,
+           *           "best_streak": 12,
+           *           "days_due": 14,
+           *           "days_met": 12
            *         },
            *         "habits": [
            *           {
@@ -7624,6 +7809,7 @@ export interface operations {
            *             "clean_days": null,
            *             "due_days": 7,
            *             "protected_by_freeze": false,
+           *             "best_streak": 12,
            *             "focus": null
            *           },
            *           {
@@ -7641,6 +7827,7 @@ export interface operations {
            *             "clean_days": 5,
            *             "due_days": 7,
            *             "protected_by_freeze": false,
+           *             "best_streak": 5,
            *             "focus": null
            *           }
            *         ]

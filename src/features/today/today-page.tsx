@@ -15,7 +15,6 @@ import {
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
-import { dayCompletion } from '@/features/week/week-utils';
 import { formatInstant, hourIn, isoWeekday, weekInfo, type WeekStartDay } from '@/shared/lib/dates';
 import { formatPercent, unitSymbolKey } from '@/shared/lib/format';
 import { r3DayStatus, r4DayStatus, r9NextMilestone, stepFor } from '@/shared/lib/rules';
@@ -30,7 +29,15 @@ import { HabitCard, type HabitCardData } from '@/shared/ui/organisms/habit-card'
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { useLogActions, usePendingHabits, useToday, type TodayHabit } from './use-today';
+import { checkinLabel, quickAddsOf, showsInToday } from '@/shared/lib/habit-presentation';
+import {
+  useHabitPresentation,
+  useLogActions,
+  usePendingHabits,
+  useToday,
+  type Today,
+  type TodayHabit,
+} from './use-today';
 
 function cardKind(item: TodayHabit): HabitCardData['kind'] {
   if (item.habit.kind === 'negative') return 'negative';
@@ -55,6 +62,7 @@ export function TodayPage() {
   const today = useToday();
   const categories = useCategories();
   const pending = usePendingHabits();
+  const presentation = useHabitPresentation();
   const actions = useLogActions(today.data?.date);
   const [relapse, setRelapse] = useState<TodayHabit | null>(null);
   const [justReached, setJustReached] = useState<string | null>(null);
@@ -78,7 +86,7 @@ export function TodayPage() {
 
   const sections = useMemo(() => {
     const items = (today.data?.habits ?? []).filter(
-      (item) => item.is_due_today && item.habit.status === 'active',
+      (item) => item.is_due_today && showsInToday(item.habit),
     );
     const build = items
       .filter((item) => item.habit.kind === 'positive')
@@ -109,6 +117,7 @@ export function TodayPage() {
     const kind = cardKind(item);
     const minimum = item.period.minimum ?? (kind === 'negative' ? 1 : 0);
     const block = item.calendar_block;
+    const extra = presentation.get(item.habit.id);
     const periodType =
       item.period.period_start === item.period.period_end
         ? null
@@ -138,13 +147,11 @@ export function TodayPage() {
       segments:
         kind === 'multi'
           ? Array.from({ length: item.today.checkins_per_day }, (_, i) => ({
-              label:
-                item.today.checkins_per_day === 3
-                  ? t(`card.segments.${['morning', 'afternoon', 'evening'][i] ?? 'morning'}`)
-                  : String(i + 1),
+              label: checkinLabel(extra?.checkin_labels, i),
               done: item.today.checkins_done.includes(i + 1),
             }))
           : undefined,
+      quickAdds: kind === 'quantity' ? quickAddsOf(item.habit.kind, extra?.quick_adds) : undefined,
       calendarBlock: block
         ? {
             label: t('card.todayBlock', {
@@ -329,7 +336,7 @@ export function TodayPage() {
         </Banner>
       ) : null}
       {data.habits
-        .filter((item) => item.habit.calendar_link_broken && item.habit.status === 'active')
+        .filter((item) => item.habit.calendar_link_broken && showsInToday(item.habit))
         .map((item) => (
           <BrokenLinkNotice
             key={item.habit.id}
@@ -337,7 +344,7 @@ export function TodayPage() {
             habitTitle={item.habit.title}
           />
         ))}
-      {data.habits.length === 0 ? (
+      {data.habits.filter((item) => showsInToday(item.habit)).length === 0 ? (
         <EmptyState
           illustration={<EmptyTodayIllustration />}
           title={t('empty.title')}
@@ -407,7 +414,7 @@ export function TodayPage() {
           >
             {summary}
             {blockList}
-            <WeekStrip start={data.week.start} today={data.date} locale={locale} />
+            <WeekStrip days={data.week_days} today={data.date} locale={locale} />
           </aside>
         </div>
       )}
@@ -427,31 +434,37 @@ export function TodayPage() {
   );
 }
 
-/** Desktop week strip from the Week view (a second call; see the reported contract gap). */
-function WeekStrip({ start, today, locale }: { start: string; today: string; locale: string }) {
+/**
+ * Desktop week strip (the "Esta semana" aside) from `Today.week_days`: one
+ * request for the whole screen. Days after today show no percentage, since
+ * nothing of them is evaluated yet.
+ */
+function WeekStrip({
+  days,
+  today,
+  locale,
+}: {
+  days: Today['week_days'];
+  today: string;
+  locale: string;
+}) {
   const { t } = useTranslation('common');
-  const week = useQuery({
-    queryKey: queryKeys.views.week(start),
-    queryFn: () => unwrap(api.GET('/week', { params: { query: { start } } })),
-  });
   const short = t('weekdays.short', { returnObjects: true }) as string[];
   const long = t('weekdays.long', { returnObjects: true }) as string[];
-  const data = week.data;
-  if (!data) return null;
   return (
     <section
       aria-label={t('nav.week')}
       className="rounded-card border border-border bg-surface p-4"
     >
       <ul className="grid grid-cols-7 gap-1">
-        {data.days.map((date, index) => {
-          const isToday = date === today;
-          const completion = dayCompletion(data, index);
+        {days.map((day) => {
+          const isToday = day.date === today;
+          const completion = day.date <= today ? day.completion_rate : null;
           const pct = completion == null ? '' : formatPercent(completion, locale);
           return (
             <li
-              key={date}
-              aria-label={`${long[isoWeekday(date) - 1] ?? ''}${pct ? `: ${pct}` : ''}`}
+              key={day.date}
+              aria-label={`${long[isoWeekday(day.date) - 1] ?? ''}${pct ? `: ${pct}` : ''}`}
               className={
                 isToday
                   ? 'border-1.5 flex flex-col items-center gap-1 rounded-control border-primary bg-primary-soft py-2'
@@ -459,7 +472,7 @@ function WeekStrip({ start, today, locale }: { start: string; today: string; loc
               }
             >
               <span className="text-xs font-semibold text-ink-2">
-                {short[isoWeekday(date) - 1]}
+                {short[isoWeekday(day.date) - 1]}
               </span>
               <span className="min-h-4 text-2xs text-primary-soft-text tabular-nums">{pct}</span>
             </li>

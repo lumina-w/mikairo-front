@@ -11,7 +11,8 @@
     "applyTitle": "Use a shield on {{habit}}?",
     "applyBody": "It covers the period of {{date}}. Your streak continues and that period earns no coins.",
     "applied": "Shield used. Your {{habit}} streak stays at {{count}}.",
-    "available": "You can protect this period until {{deadline}}."
+    "available": "You can protect this period until {{deadline}}.",
+    "maxReached": "You already have the most shields you can hold ({{max}}). Use one to buy another."
   },
   "history": {
     "adjustment": "Adjustment",
@@ -33,6 +34,7 @@
     "period_already_protected": "That period is already protected.",
     "period_not_failed": "That period was met.",
     "period_not_closed": "That period has not closed yet.",
-    "generic": "We could not complete the action. Try again."
+    "generic": "We could not complete the action. Try again.",
+    "freeze_limit_reached": "You already have the most shields you can hold. Use one to buy another."
   }
 }

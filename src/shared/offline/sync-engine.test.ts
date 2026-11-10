@@ -177,6 +177,38 @@ describe('sync engine', () => {
     });
   });
 
+  it('drops a log refused with habit_logging_off and keeps it in the report (R8)', async () => {
+    await writeLocal('habit_log', 'upsert', log('paused'));
+    server.use(
+      http.post(`${base}/sync/push`, () =>
+        HttpResponse.json({
+          results: [
+            {
+              index: 0,
+              entity: 'habit_log',
+              id: 'paused',
+              status: 'rejected',
+              code: 'habit_logging_off',
+              errors: null,
+              clock_skew: false,
+              server_version: null,
+            },
+          ],
+          cursor: 'c1',
+        }),
+      ),
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+      ),
+    );
+    await runSync();
+    expect(await pendingCount()).toBe(0);
+    expect(await db.habit_logs.get('paused')).toBeUndefined();
+    expect(await db.sync_rejections.toArray()).toMatchObject([
+      { id: 'paused', status: 'rejected', code: 'habit_logging_off' },
+    ]);
+  });
+
   it('starts over without a cursor when it expired and never overwrites pending rows', async () => {
     await db.sync_state.put({ key: 'cursor', value: 'old' });
     await writeLocal('habit_log', 'upsert', log('local', { value: 9 }));

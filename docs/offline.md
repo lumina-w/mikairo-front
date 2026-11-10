@@ -1,6 +1,6 @@
 # Offline layer
 
-Last updated: 09-11-2026
+Last updated: 10-11-2026
 
 Client side of the sync protocol in
 `kairo-docs/docs/architecture/offline-sync.md` (rule R13), which is canonical.
@@ -16,7 +16,8 @@ Code: `src/shared/offline/`.
 | `outbox` | `seq` (insertion order), unique `[entity+id]` | Pending `upsert` or `delete` operations |
 | `sync_rejections` | `seq` | Conflicts and rejections for the sync report |
 | `sync_state` | `key` | `cursor`, `device_id`, `owner_user_id`, `last_synced_at` |
-| `query_cache` | `key` | Persisted TanStack Query cache (REST reads such as `/today`, `/week`, `/me`) |
+| `query_cache` | `key` | Persisted TanStack Query cache (REST reads such as `/today`, `/week`, `/me`, `/meta/enums`) |
+| `ui_state` | `key` | Device-only state: the running focus session and the week whose weekly report alert this device already showed (`alert:weekly_report_shown`) |
 
 ## Writing (`outbox.ts`)
 
@@ -33,7 +34,10 @@ Code: `src/shared/offline/`.
 - Push: batches of up to 500 in insertion order with `Idempotency-Key` and
   the device id. Per item: `applied` and `duplicate` keep the server version;
   `conflict` keeps the server version (last write wins) and records the local
-  one; `rejected` records the code (a `not_found` row is dropped).
+  one; `rejected` records the code. A row the server will never take is
+  dropped locally: `not_found`, and `habit_logging_off` (a log or session of
+  an archived habit with `keep_logging` off, R8); the sync report keeps the
+  local copy and explains the reason.
 - Pull: from the stored cursor until `has_more` is false; rows with a pending
   outbox entry wait for their push; `410 sync_cursor_expired` restarts without
   a cursor.
@@ -41,6 +45,17 @@ Code: `src/shared/offline/`.
   5 s doubling to 10 min, 6 attempts per run; `401` pauses until sign-in.
 - After a run, the aggregated views are refetched (not awaited) and the
   `kairo:data-synced` event fires.
+
+## Online writes
+
+Everything other than logs and focus sessions is edited online through REST
+(habits, categories, reminders, `PATCH /me`), as the protocol defines. That
+includes the onboarding completion (`onboarding_completed`), the two device
+alert preferences (`notify_focus_phase_end`, `notify_weekly_report`) and the
+Archive "keep logging" switch (`Habit.keep_logging`); their controls are
+disabled offline. The Dexie schema stays at version 1: the new habit fields
+(`checkin_labels`, `quick_adds`, `keep_logging`) live inside the stored rows,
+which are not indexed by them.
 
 ## Account switch, logout and expiry
 

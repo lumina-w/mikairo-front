@@ -4,6 +4,8 @@ import { loginSchema, recoverSchema, registerSchema, resetSchema } from './schem
 // Test values only, never real credentials (gitleaks reads password-like literals as keys).
 const VALID_PASSWORD = 'clave123456789'; // gitleaks:allow
 const OTHER_PASSWORD = 'clave1234567890'; // gitleaks:allow
+const LETTERS_ONLY = 'soloclavelarga'; // gitleaks:allow
+const DIGITS_ONLY = '123456789012'; // gitleaks:allow
 
 const issues = (result: {
   success: boolean;
@@ -37,6 +39,8 @@ describe('auth schemas', () => {
     expect(issues(registerSchema.safeParse({ ...base, password: 'corta' }))).toEqual([
       'password:passwordWeak',
     ]);
+    // SR-3: length only, no letter and number rule (design decision 11).
+    expect(registerSchema.safeParse({ ...base, password: LETTERS_ONLY }).success).toBe(true);
     expect(issues(registerSchema.safeParse({ ...base, terms: false }))).toContain(
       'terms:termsRequired',
     );
@@ -50,6 +54,9 @@ describe('auth schemas', () => {
     expect(
       issues(resetSchema.safeParse({ password: VALID_PASSWORD, repeat: OTHER_PASSWORD })),
     ).toEqual(['repeat:passwordMismatch']);
+    expect(resetSchema.safeParse({ password: DIGITS_ONLY, repeat: DIGITS_ONLY }).success).toBe(
+      true,
+    );
     expect(issues(resetSchema.safeParse({ password: 'abc', repeat: 'abc' }))).toEqual([
       'password:passwordWeak',
     ]);

@@ -71,6 +71,18 @@ test.describe('authentication and onboarding', () => {
     await expect(page.getByRole('link', { name: 'Volver a iniciar sesión' })).toBeVisible();
   });
 
+  test('sends an account that has not finished the onboarding to its first step', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('kairo.mock.onboardingPending', 'true'));
+    await page.goto('/today');
+    await expect(page).toHaveURL(/\/welcome\/1$/);
+    await page.goto('/welcome/3');
+    await page.getByRole('button', { name: /Ahora no/ }).click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
   test('walks the three onboarding steps', async ({ page }) => {
     await page.goto('/welcome/1');
     await expect(page.getByText('Paso 1 de 3').first()).toBeVisible();

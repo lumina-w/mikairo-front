@@ -4,7 +4,12 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { lastClosedWeek } from '@/mocks/handlers/reports';
 import { setupMockServer } from '@/test/msw';
-import { habitVerdict, useWeeklyReport, type WeeklyReportHabit } from './use-report';
+import {
+  habitVerdict,
+  reportDaysRatio,
+  useWeeklyReport,
+  type WeeklyReportHabit,
+} from './use-report';
 
 setupMockServer();
 
@@ -30,6 +35,7 @@ const habit = (patch: Partial<WeeklyReportHabit>): WeeklyReportHabit => ({
   clean_days: null,
   due_days: 7,
   protected_by_freeze: false,
+  best_streak: 4,
   focus: null,
   ...patch,
 });
@@ -46,6 +52,20 @@ describe('weekly report (R11)', () => {
     expect(
       habitVerdict(habit({ kind: 'negative', clean_days: 5, due_days: 7, met_minimum: false })),
     ).toBe('near');
+  });
+
+  it('gives the share of scheduled days met, hidden when no daily day was due', () => {
+    expect(reportDaysRatio({ days_due: 14, days_met: 12 })).toBeCloseTo(12 / 14);
+    expect(reportDaysRatio({ days_due: 0, days_met: 0 })).toBeNull();
+  });
+
+  it('serves the best streak and the days of the week (R11)', async () => {
+    const week = lastClosedWeek();
+    const { result } = renderHook(() => useWeeklyReport(week, true), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    const summary = result.current.data?.payload.summary;
+    expect(summary).toMatchObject({ best_streak: 12, days_due: 14, days_met: 12 });
+    expect(result.current.data?.payload.habits.every((h) => h.best_streak >= 0)).toBe(true);
   });
 
   it('loads a closed week and marks it read once', async () => {

@@ -18,6 +18,8 @@ const INTERVAL_MS = 5 * 60 * 1000;
 const BACKOFF_START_MS = 5000;
 const BACKOFF_MAX_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 6;
+/** Rejection codes after which the local row is removed instead of kept as pending. */
+const DROPPED_ON_REJECT = new Set(['not_found', 'habit_logging_off']);
 
 type LocalTable =
   | 'categories'
@@ -82,7 +84,9 @@ async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<void
         created_at: new Date().toISOString(),
       });
     } else {
-      if (result.code === 'not_found') await table.delete(entry.id);
+      // Rows the server will never take leave the device: a missing parent, or an archived
+      // habit with `keep_logging` off (`habit_logging_off`, R8). The report keeps the local copy.
+      if (DROPPED_ON_REJECT.has(result.code ?? '')) await table.delete(entry.id);
       await db.sync_rejections.add({
         entity: entry.entity,
         id: entry.id,

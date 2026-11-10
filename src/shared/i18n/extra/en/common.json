@@ -37,5 +37,9 @@
   "onlineOnly": "Needs an internet connection.",
   "actions": {
     "viewAsChart": "View as chart"
+  },
+  "alerts": {
+    "weeklyReportTitle": "Your weekly report is ready",
+    "weeklyReportBody": "See how week {{number}} went."
   }
 }

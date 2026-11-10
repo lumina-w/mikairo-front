@@ -2,6 +2,7 @@ import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tansta
 import { env } from '@/app/env/env';
 import { meQueryOptions } from '@/features/account/use-me';
 import { getCsrfToken, resetCsrfToken } from '@/shared/api/csrf';
+import { enumsQueryOptions } from '@/shared/api/enums';
 import { queryKeys } from '@/shared/api/query-keys';
 import { i18n } from '@/shared/i18n/i18n';
 import { deviceTimeZone } from '@/shared/lib/dates';
@@ -30,17 +31,26 @@ export function useLogin() {
   });
 }
 
+/**
+ * The privacy policy version the backend accepts (`Enums.privacy_policy_version`),
+ * from the cached `/meta/enums` or a fresh read. Signing up needs the network anyway.
+ */
+async function privacyPolicyVersion(client: QueryClient): Promise<string> {
+  return (await client.query(enumsQueryOptions())).privacy_policy_version;
+}
+
 /** Registration with the policy consent and the separate sensitive data consent (Law 1581). */
 export function useSignup() {
+  const client = useQueryClient();
   return useMutation({
-    mutationFn: (values: RegisterValues) =>
+    mutationFn: async (values: RegisterValues) =>
       allauth('POST', '/auth/browser/v1/auth/signup', {
         email: values.email,
         password: values.password,
         display_name: values.display_name,
         locale: i18n.language === 'en' ? 'en' : 'es',
         timezone: deviceTimeZone(),
-        privacy_policy_version: env.privacyPolicyVersion,
+        privacy_policy_version: await privacyPolicyVersion(client),
         accept_privacy_policy: values.terms,
         sensitive_data_consent: values.sensitive_data_consent,
       }),
@@ -61,12 +71,12 @@ export function useAuthSession() {
 export function useProviderSignup() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (values: ProviderSignupValues) =>
+    mutationFn: async (values: ProviderSignupValues) =>
       allauth('POST', '/auth/browser/v1/auth/provider/signup', {
         display_name: values.display_name,
         locale: i18n.language === 'en' ? 'en' : 'es',
         timezone: deviceTimeZone(),
-        privacy_policy_version: env.privacyPolicyVersion,
+        privacy_policy_version: await privacyPolicyVersion(client),
         accept_privacy_policy: values.terms,
         sensitive_data_consent: values.sensitive_data_consent,
       }),

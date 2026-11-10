@@ -275,4 +275,26 @@ describe('StreakShieldCard', () => {
     );
     expect(screen.getByText('Necesita conexión a internet.')).toBeInTheDocument();
   });
+
+  it('R19: shows the maximum and disables the purchase when it is reached', () => {
+    renderUi(
+      <StreakShieldCard
+        owned={3}
+        max={3}
+        price={100}
+        balance={400}
+        online
+        body="x"
+        onBuy={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByText('Tienes 3 de 3').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Comprar otro · 100' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(
+      screen.getByText('Ya tienes el máximo de protectores (3). Usa uno para poder comprar otro.'),
+    ).toBeInTheDocument();
+  });
 });

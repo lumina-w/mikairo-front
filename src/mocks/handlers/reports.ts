@@ -38,6 +38,7 @@ function reportFor(weekStart: string): S['WeeklyReport'] {
           clean_days: null,
           due_days: null,
           protected_by_freeze: false,
+          best_streak: 3,
           focus: { planned_minutes: 240, timer_minutes: 180, manual_minutes: 30 },
         },
       ],
