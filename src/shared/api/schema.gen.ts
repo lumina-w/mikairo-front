@@ -133,6 +133,8 @@ export interface paths {
      * Login with email and password
      * @description Requires a verified email (`ACCOUNT_EMAIL_VERIFICATION = mandatory`). Progressive lockout on failures (`login_failed` rate limit plus lockout). Writes `AuditLog` `login` or `failed_login`.
      *
+     *     Account pending deletion: valid credentials on an account whose `DELETE /me` is still inside its grace period (`purge_after` in the future) open no session and answer `409 account_pending_deletion` as `application/problem+json` with `purge_after`, the one RFC 9457 answer of this endpoint. The server keeps a pending restore in the session (rotated session key, bound to the user, single use, `ACCOUNT_RESTORE_WINDOW_SECONDS` = 600); the PWA offers to cancel the deletion with `POST /auth/restore` or to keep it with `DELETE /auth/restore`. After `purge_after` the account answers like any inactive account and is purged.
+     *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
     post: operations['authLogin'];
@@ -369,6 +371,8 @@ export interface paths {
      * Google login callback
      * @description Registered redirect URI. Completes the login and redirects to the PWA (`callback_url`).
      *
+     *     Account pending deletion: when the Google account matches an account inside its deletion grace period, no session is opened, the same pending restore as the password login is kept in the session, and the redirect to `callback_url` carries `error=account_pending_deletion`; the PWA reads `purge_after` with `GET /auth/restore`.
+     *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
     get: operations['authGoogleCallback'];
@@ -408,6 +412,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/auth/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pending restore of an account pending deletion
+     * @description Kairo view. Answers the pending restore that a sign-in (email and password, or Google) on an account inside its deletion grace period left in this session: the date the account will be purged. The pending restore lives only in the server session (`httpOnly` cookie), never in a token the client handles.
+     *
+     *     **Permission:** Public; needs the pending restore of this session.
+     *
+     *     **Rate limit scope:** `account_restore`.
+     */
+    get: operations['getAccountRestore'];
+    put?: never;
+    /**
+     * Cancel the account deletion and sign in
+     * @description Consumes the pending restore of this session (single use, at most `ACCOUNT_RESTORE_WINDOW_SECONDS` = 600 old, bound to the user and to the deletion it was issued for). Reactivates the account as it was (`is_active` true, `deleted_at` and `purge_after` cleared), cancels the purge, signs the user in (new session key) and returns the account. `AuditLog` `account_restore`. The Google Calendar connection is not restored: its tokens were revoked at deletion, so calendar-linked habits show the broken link state (R14) until the user connects again. A missing, expired, used or foreign pending restore, an account already restored or past `purge_after`, all answer `410 account_restore_unavailable`.
+     *
+     *     **Permission:** Public; needs the pending restore of this session and the CSRF header.
+     *
+     *     **Rate limit scope:** `account_restore`.
+     */
+    post: operations['restoreAccount'];
+    /**
+     * Keep the deletion and drop the pending restore
+     * @description The user chose to keep the deletion ("Salir"): the pending restore of this session is dropped, the deletion stays scheduled and no session is opened. Idempotent: `204` also when nothing is pending.
+     *
+     *     **Permission:** Public; needs the CSRF header.
+     *
+     *     **Rate limit scope:** `account_restore`.
+     */
+    delete: operations['discardAccountRestore'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/me': {
     parameters: {
       query?: never;
@@ -426,7 +470,7 @@ export interface paths {
     post?: never;
     /**
      * Delete the account
-     * @description Requires a session reauthenticated in the last `REAUTH_MAX_AGE_SECONDS` (300) and `confirm_email` equal to the account email. Sets `deleted_at`, ends every session, revokes the calendar token and schedules the purge after `ACCOUNT_DELETION_GRACE_DAYS` (7). `AuditLog` `account_delete`. An informational email is sent.
+     * @description Requires a session reauthenticated in the last `REAUTH_MAX_AGE_SECONDS` (300) and `confirm_email` equal to the account email. Sets `deleted_at`, ends every session, revokes the calendar token and schedules the purge after `ACCOUNT_DELETION_GRACE_DAYS` (7). `AuditLog` `account_delete`. An informational email is sent; it says that signing in before `purge_after` offers to cancel the deletion (`/auth/restore`).
      *
      *     **Permission:** Authenticated user, recently reauthenticated.
      *
@@ -2048,6 +2092,8 @@ export interface components {
      * @enum {string}
      */
     ErrorCode:
+      | 'account_pending_deletion'
+      | 'account_restore_unavailable'
       | 'authentication_required'
       | 'calendar_already_connected'
       | 'calendar_connection_required'
@@ -2117,6 +2163,11 @@ export interface components {
       };
       /** @description On `409 stale_update`: the current server version of the resource. */
       current?: Record<string, never>;
+      /**
+       * Format: date-time
+       * @description On `409 account_pending_deletion` (login): when the account will be purged unless the deletion is cancelled.
+       */
+      purge_after?: string;
     };
     Health: {
       /** @enum {string} */
@@ -2235,6 +2286,14 @@ export interface components {
       /** Format: date-time */
       deleted_at: string;
       /** Format: date-time */
+      purge_after: string;
+    };
+    /** @description Pending restore of this session (`GET /auth/restore`). */
+    AccountRestore: {
+      /**
+       * Format: date-time
+       * @description When the account will be purged unless the deletion is cancelled.
+       */
       purge_after: string;
     };
     Category: {
@@ -3321,7 +3380,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`. Codes: `stale_update`, `duplicate_name`, `checkin_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`. */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `duplicate_name`, `checkin_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`. */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -3338,7 +3397,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Expired resource or cursor. Codes: `export_expired`, `import_expired`, `sync_cursor_expired`. */
+    /** @description Expired resource or cursor. Codes: `export_expired`, `import_expired`, `sync_cursor_expired`, `account_restore_unavailable`. */
     Gone: {
       headers: {
         [name: string]: unknown;
@@ -3664,6 +3723,25 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description The account is pending deletion; a restore can be requested (`/auth/restore`). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "type": "https://kairo.co/problems/account_pending_deletion",
+           *       "title": "Account pending deletion",
+           *       "status": 409,
+           *       "detail": "Your account will be deleted on the date shown. You can cancel the deletion.",
+           *       "code": "account_pending_deletion",
+           *       "purge_after": "2026-11-16T14:30:00Z"
+           *     }
+           */
+          'application/problem+json': components['schemas']['Problem'];
+        };
+      };
       /** @description allauth headless envelope */
       default: {
         headers: {
@@ -3973,6 +4051,95 @@ export interface operations {
           'application/json': components['schemas']['AllauthEnvelope'];
         };
       };
+    };
+  };
+  getAccountRestore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Pending restore */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "purge_after": "2026-11-16T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['AccountRestore'];
+        };
+      };
+      410: components['responses']['Gone'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  restoreAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Restored and signed in */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana@example.com",
+           *       "display_name": "Ana",
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_weekly_report": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-10T09:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
+      403: components['responses']['Forbidden'];
+      410: components['responses']['Gone'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  discardAccountRestore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Dropped */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      403: components['responses']['Forbidden'];
+      429: components['responses']['TooManyRequests'];
     };
   };
   getMe: {

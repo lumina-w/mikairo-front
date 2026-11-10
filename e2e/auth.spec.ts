@@ -71,6 +71,52 @@ test.describe('authentication and onboarding', () => {
     await expect(page.getByRole('link', { name: 'Volver a iniciar sesión' })).toBeVisible();
   });
 
+  test('cancels an account deletion by signing in during the grace period', async ({
+    page,
+    signedOut,
+  }) => {
+    expect(signedOut).toBeUndefined();
+    await page.goto('/login');
+    await page.getByLabel('Correo', { exact: true }).fill('deleted@example.com');
+    await page.getByLabel('Contraseña', { exact: true }).fill('Kairo2026');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('Tu cuenta se eliminará el 16 de noviembre de 2026');
+    await expect(dialog).toContainText('Solo tendrás que volver a conectar Google Calendar.');
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Cancelar la eliminación' }).click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(
+      page.getByRole('status').filter({
+        hasText: 'Cancelamos la eliminación. Tu cuenta está activa de nuevo.',
+      }),
+    ).toBeAttached();
+  });
+
+  test('keeps the deletion when the user exits', async ({ page, signedOut }) => {
+    expect(signedOut).toBeUndefined();
+    await page.goto('/login');
+    await page.getByLabel('Correo', { exact: true }).fill('deleted@example.com');
+    await page.getByLabel('Contraseña', { exact: true }).fill('Kairo2026');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Salir' }).click();
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+    await expect(page.getByText('La eliminación sigue programada.')).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto('/today');
+    await expect(page).toHaveURL(/\/login\?next=%2Ftoday/);
+  });
+
+  test('offers to cancel the deletion after a Google sign-in', async ({ page, signedOut }) => {
+    expect(signedOut).toBeUndefined();
+    await page.addInitScript(() => localStorage.setItem('kairo.mock.restorePending', 'pending'));
+    await page.goto('/auth/google?next=%2Ftoday&error=account_pending_deletion');
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('Tu cuenta se eliminará el 16 de noviembre de 2026');
+    await dialog.getByRole('button', { name: 'Cancelar la eliminación' }).click();
+    await expect(page).toHaveURL(/\/today$/);
+  });
+
   test('sends an account that has not finished the onboarding to its first step', async ({
     page,
   }) => {

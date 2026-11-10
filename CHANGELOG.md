@@ -9,6 +9,29 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 10-11-2026: cancelling an account deletion at sign-in (owner decision).
+  When the login answers `409 account_pending_deletion`, or Google returns
+  to `/auth/google` with `error=account_pending_deletion` (the purge date
+  then comes from `GET /auth/restore`), the auth screen shows "Tu cuenta se
+  eliminará el" and the date with **Cancelar la eliminación**
+  (`POST /auth/restore`, signs in and goes on to `next`) and **Salir**
+  (`DELETE /auth/restore`, the deletion stays). `410
+  account_restore_unavailable` says the time to cancel ran out. The PWA
+  holds no restore token. Contract synced from kairo-docs
+  `docs/deletion-cancel-and-consent`; MSW mocks (emails with "deleted",
+  "late" for an expired restore).
+- 10-11-2026: Settings, privacy, gains the sensitive data consent switch
+  (`PATCH /me` `sensitive_data_consent`), with its explanation, a
+  confirmation before withdrawing and toasts for both outcomes.
+
+### Fixed
+
+- 10-11-2026: copy that contradicted the rules: the habit form says measure
+  and frequency changes apply from the next period (R6, at once on the
+  creation day), and the calendar disconnect help says linked habits lose
+  their block and keep their history (R14) instead of becoming free. The
+  account deletion toast says that signing in before the date cancels it.
+
 - 10-11-2026: the Archive logs archived habits whose "Seguir registrando"
   switch (`keep_logging`) is on, with the Today card and its controls for the
   habit kind (check-in buttons with their labels, value stepper and quick

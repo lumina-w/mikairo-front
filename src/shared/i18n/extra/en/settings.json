@@ -26,7 +26,8 @@
     "never": "Never",
     "connectedToast": "Calendar connected.",
     "eventsThisWeek_one": "{{count}} event this week",
-    "eventsThisWeek_other": "{{count}} events this week"
+    "eventsThisWeek_other": "{{count}} events this week",
+    "disconnectHelp": "If you disconnect, your linked habits lose their block, keep their history and Sessions stays locked until you reconnect."
   },
   "broken": {
     "title": "The block of {{habit}} no longer exists in your calendar",
@@ -64,8 +65,17 @@
     "emailLabel": "Your email",
     "passwordLabel": "Your password",
     "emailMismatch": "The email does not match your account.",
-    "scheduled": "Your account will be deleted on {{date}}. We signed you out.",
-    "googleOnly": "Your account uses Google. To delete it, sign in again with Google and repeat this step."
+    "scheduled": "Your account will be deleted on {{date}}. We signed you out. If you sign in before that date, you can cancel it.",
+    "googleOnly": "Your account uses Google. To delete it, sign in again with Google and repeat this step.",
+    "consentSection": "Authorizations",
+    "sensitiveTitle": "Sensitive data",
+    "sensitiveHelp": "You authorize storing habits that may reveal your health. Withdrawing it doesn't delete your data.",
+    "withdrawTitle": "Withdraw the sensitive data authorization?",
+    "withdrawBody": "Your habits and logs are not deleted. If you want to delete them, delete your account.",
+    "withdrawConfirm": "Withdraw",
+    "withdrawn": "You withdrew the sensitive data authorization.",
+    "granted": "You authorized the processing of your sensitive data.",
+    "consentFailed": "We could not save the change. Try again."
   },
   "sessions": {
     "title": "Active sessions",

@@ -22,7 +22,7 @@
     "times": "Veces por periodo"
   },
   "stale": "Este hábito cambió en otro dispositivo. Cargamos la versión actual; revisa y guarda de nuevo.",
-  "changesFrom": "Los cambios de medida y frecuencia se aplican desde el periodo actual.",
+  "changesFrom": "Los cambios de medida y frecuencia se aplican desde el próximo periodo. El día en que creas el hábito, de inmediato.",
   "negativeHelp": "Los hábitos a dejar se registran como día limpio o recaída, sin mínimo ni objetivo.",
   "errors": {
     "invalidNumber": "Escribe un número válido.",

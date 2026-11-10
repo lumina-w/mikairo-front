@@ -23,6 +23,8 @@ export class ApiError extends Error {
   readonly detail: string | undefined;
   readonly fieldErrors: FieldErrors;
   readonly current: unknown;
+  /** On `409 account_pending_deletion` (login): when the account will be purged. */
+  readonly purgeAfter: string | undefined;
   readonly retryAfterSeconds: number | undefined;
 
   constructor(init: {
@@ -32,6 +34,7 @@ export class ApiError extends Error {
     detail?: string | undefined;
     fieldErrors?: FieldErrors | undefined;
     current?: unknown;
+    purgeAfter?: string | undefined;
     retryAfterSeconds?: number | undefined;
   }) {
     super(init.title);
@@ -42,6 +45,7 @@ export class ApiError extends Error {
     this.detail = init.detail;
     this.fieldErrors = init.fieldErrors ?? {};
     this.current = init.current;
+    this.purgeAfter = init.purgeAfter;
     this.retryAfterSeconds = init.retryAfterSeconds;
   }
 
@@ -81,6 +85,7 @@ export function toApiError(body: unknown, response?: Response): ApiError {
       detail: body.detail,
       fieldErrors: body.errors,
       current: body.current,
+      purgeAfter: body.purge_after,
       retryAfterSeconds: retryAfter(response),
     });
   }

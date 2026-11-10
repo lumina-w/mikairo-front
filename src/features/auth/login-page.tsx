@@ -11,11 +11,16 @@ import { AuthTemplate } from '@/shared/ui/templates/auth-template';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { GoogleButton, OrDivider } from './google-button';
 import { LanguageSwitch } from './language-switch';
+import { PendingDeletionDialog } from './pending-deletion-dialog';
 import { loginSchema, type LoginValues } from './schemas';
 import { useLogin, useResendVerification } from './use-auth';
+import { isPendingDeletion } from './use-restore';
 import { safeNext } from '@/shared/lib/safe-next';
 
-/** Sign in (artboards 3a to 3c, 3l): credentials error and the unverified account path. */
+/**
+ * Sign in (artboards 3a to 3c, 3l): credentials error, the unverified account
+ * path and an account pending deletion, which can cancel it (owner decision).
+ */
 export function LoginPage() {
   const { t } = useTranslation('auth');
   const navigate = useNavigate();
@@ -23,7 +28,10 @@ export function LoginPage() {
   const next = safeNext(params.get('next'));
   const login = useLogin();
   const resend = useResendVerification();
-  const [problem, setProblem] = useState<'invalid' | 'unverified' | 'generic' | null>(null);
+  const [problem, setProblem] = useState<
+    'invalid' | 'unverified' | 'generic' | 'restoreExpired' | 'deletionKept' | null
+  >(null);
+  const [purgeAfter, setPurgeAfter] = useState<string | null>(null);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     mode: 'onTouched',
@@ -39,6 +47,10 @@ export function LoginPage() {
       else if (result.pendingFlow === 'verify_email') setProblem('unverified');
       else setProblem('invalid');
     } catch (error) {
+      if (isPendingDeletion(error) && isApiError(error) && error.purgeAfter) {
+        setPurgeAfter(error.purgeAfter);
+        return;
+      }
       setProblem(isApiError(error) && error.status === 400 ? 'invalid' : 'generic');
     }
   });
@@ -63,6 +75,10 @@ export function LoginPage() {
         <Banner variant="error">{t('errors.invalidCredentials')}</Banner>
       ) : null}
       {problem === 'generic' ? <Banner variant="error">{t('errors.generic')}</Banner> : null}
+      {problem === 'restoreExpired' ? (
+        <Banner variant="warning">{t('restore.expired')}</Banner>
+      ) : null}
+      {problem === 'deletionKept' ? <Banner variant="info">{t('restore.kept')}</Banner> : null}
       {problem === 'unverified' ? (
         <Banner
           variant="warning"
@@ -98,6 +114,18 @@ export function LoginPage() {
           {t('login.submit')}
         </Button>
       </form>
+      <PendingDeletionDialog
+        purgeAfter={purgeAfter}
+        onRestored={() => void navigate(next, { replace: true })}
+        onExpired={() => {
+          setPurgeAfter(null);
+          setProblem('restoreExpired');
+        }}
+        onExit={() => {
+          setPurgeAfter(null);
+          setProblem('deletionKept');
+        }}
+      />
     </AuthTemplate>
   );
 }

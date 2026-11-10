@@ -26,7 +26,8 @@ its own.
 - [x] Archive view (item 6)
 - [x] CSV import screen (item 13)
 - [x] Gamification settings: coins, streak freeze (item 14)
-- [x] Privacy settings: export and deletion (item 15)
+- [x] Privacy settings: export, deletion, cancelling a deletion at sign-in
+  and the sensitive data consent switch (item 15)
 - [x] PWA: manifest, service worker, update prompt, install prompt, iOS notes
 - [x] Translations `es` and `en` complete
 

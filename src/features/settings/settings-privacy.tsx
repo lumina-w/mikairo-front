@@ -1,9 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useMe } from '@/features/account/use-me';
+import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { allauth } from '@/features/auth/allauth';
 import { api, unwrap } from '@/shared/api/client';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
@@ -11,6 +11,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
 import { wipeLocalData } from '@/shared/offline/db';
 import { Button } from '@/shared/ui/atoms/button';
+import { Switch } from '@/shared/ui/atoms/switch';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
@@ -55,7 +56,61 @@ function useExport() {
   return { request, state, file };
 }
 
-/** Privacy (15g): export, policy and the two-step account deletion (reauthentication plus confirm_email). */
+/**
+ * The sensitive data consent (Law 1581, privacy-requirements consent flow 5):
+ * withdrawing asks first and deletes no data; giving it again saves at once.
+ * Composed from ListRow, Switch and ConfirmDialog (design decision 13).
+ */
+function SensitiveConsent({ granted }: { granted: boolean }) {
+  const { t } = useTranslation('settings');
+  const update = useUpdateMe();
+  const [confirming, setConfirming] = useState(false);
+  const save = (value: boolean) =>
+    update.mutate(
+      { sensitive_data_consent: value },
+      {
+        onSuccess: () => toast.success(t(value ? 'privacy.granted' : 'privacy.withdrawn')),
+        onError: () => toast.error(t('privacy.consentFailed')),
+      },
+    );
+  return (
+    <>
+      <ListSection title={t('privacy.consentSection')}>
+        <ListRow
+          icon={<ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />}
+          iconTone="primary"
+          title={<span id="sensitive-consent-label">{t('privacy.sensitiveTitle')}</span>}
+          subtitle={<span id="sensitive-consent-help">{t('privacy.sensitiveHelp')}</span>}
+          trailing={
+            <Switch
+              checked={granted}
+              disabled={update.isPending}
+              aria-labelledby="sensitive-consent-label"
+              aria-describedby="sensitive-consent-help"
+              onCheckedChange={(value) => (value ? save(true) : setConfirming(true))}
+            />
+          }
+        />
+      </ListSection>
+      <ConfirmDialog
+        open={confirming}
+        title={t('privacy.withdrawTitle')}
+        body={t('privacy.withdrawBody')}
+        confirmLabel={t('privacy.withdrawConfirm')}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          save(false);
+        }}
+      />
+    </>
+  );
+}
+
+/**
+ * Privacy (15g): export, the sensitive data consent, policy and the two-step
+ * account deletion (reauthentication plus confirm_email).
+ */
 export function SettingsPrivacy() {
   const { t, i18n } = useTranslation(['settings', 'auth']);
   const navigate = useNavigate();
@@ -114,6 +169,7 @@ export function SettingsPrivacy() {
       {exporter.state === 'failed' ? (
         <Banner variant="error">{t('privacy.exportFailed')}</Banner>
       ) : null}
+      {user ? <SensitiveConsent granted={user.sensitive_data_consent} /> : null}
       <Button
         id="delete"
         variant="dangerGhost"
