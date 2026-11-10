@@ -50,6 +50,12 @@ the design routes: `/account/verify-email/:key`, `/account/password/reset`,
 `/account/provider/callback`. Google sign-in returns to `/auth/google`, which
 signs in or completes a new account (`provider_signup`).
 
+`RequireOnboarded` wraps every app route: a signed-in account whose
+`onboarding_completed_at` is null is sent to `/welcome/1`. Leaving the last
+onboarding step (connect the calendar or "not now") sends
+`PATCH /me {"onboarding_completed": true}` first, so the Google Calendar
+redirect returns to the app.
+
 ## Startup
 
 `src/main.tsx` starts, in parallel and before the first render: the session
@@ -78,6 +84,10 @@ route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
   `kairo-docs/docs/api/openapi.yaml`; no hand-written duplicate of a schema
   that the document defines.
 - A 401 from a refresh of `/me` clears the session; network errors never do.
+- Server values the app must not hardcode come from `GET /meta/enums`
+  (`src/shared/api/enums.ts`, cached for an hour and persisted): the privacy
+  policy version that signup and provider signup send, the check-in label and
+  quick add limits of the habit form, and the coin and freeze values.
 
 ## Build variables
 
@@ -90,8 +100,7 @@ visible to anyone.
 | `VITE_API_BASE_URL` | API base path, `/api/v1` on the same origin |
 | `VITE_DEFAULT_LANGUAGE` | `es` or `en`, fallback before the user's preference is known |
 | `VITE_SUPPORT_EMAIL` | Support mailbox shown in Settings and errors (`SUPPORT_EMAIL`) |
-| `VITE_PRIVACY_POLICY_URL` | Link to the privacy policy on the landing |
-| `VITE_PRIVACY_POLICY_VERSION` | Policy version sent with the sign-up consent (until the contract exposes it) |
+| `VITE_PRIVACY_POLICY_URL` | Link to the privacy policy on the landing (the policy version is not a build variable: it comes from `/meta/enums`) |
 | `VITE_MOCKS` | Development and tests only: `all` or a list of API modules served by MSW; empty in production builds, which then drop the mocks |
 
 No OAuth client id is needed in the bundle: Google sign-in and the calendar

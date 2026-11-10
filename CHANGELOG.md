@@ -9,6 +9,29 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 10-11-2026: design gaps decided by the owner (`kairo-docs/docs/design/decisions.md`),
+  contract synced to kairo-docs `dev` 3e1141f. The shop shows the freeze
+  maximum and disables the purchase at it (`freeze_limit_reached`); accounts
+  without `onboarding_completed_at` are sent to `/welcome/1` and the last
+  step completes it; the habit form edits check-in labels and up to 4 quick
+  adds (limits from `/meta/enums`) and Today uses them; the weekly report
+  shows the best streak and the share of scheduled days met; Today's week
+  strip reads `week_days`; calendar settings show the events of the week per
+  included calendar; the two device alerts are account preferences and the
+  weekly report alert fires at 09:00 on the first day of the user's week;
+  the Archive has the "Seguir registrando" switch (`keep_logging`) and
+  `habit_logging_off` rejections are explained in the sync report.
+
+### Changed
+
+- 10-11-2026: category colors map each contract code to the design token of
+  the same name (the red, yellow and pink remap is gone); signup and
+  provider signup read `privacy_policy_version` from `/meta/enums`
+  (`VITE_PRIVACY_POLICY_VERSION` removed); passwords only need 12
+  characters (no letter and number rule, SR-3); the consolidated milestone
+  button no longer promises a place in Today; Today never lists archived
+  habits.
+
 - 10-11-2026: contract synced to kairo-docs `dev` (provider signup, generic
   HTTP error codes) and the completion of a first Google sign-in with both
   consents (`/auth/google`).
