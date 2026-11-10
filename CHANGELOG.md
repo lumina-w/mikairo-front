@@ -83,6 +83,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Fixed
 
+- 10-11-2026: the Storybook build output (`storybook-static/`, 128 files)
+  is no longer tracked; the auth schema test passwords are marked for
+  gitleaks (false positives that failed the secret scan of the MVP PR).
+
 - 10-11-2026: found against a local kairo-back `dev`: passwords need 12
   characters (SR-3); signup sends `accept_privacy_policy`; the allauth paths
   of the backend emails (`/account/...`) open the right screens; the import

@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{i as t,r as n}from"./cn-DUI4oBfX.js";var r,i;function a(){return(a=e((()=>{t(),r={name:`minus`,size:24,node:[[`path`,{d:`M5 12h14`,key:`1ays0h`}]]},r.node,i=n(r)})))()}export{a as n,i as t};
