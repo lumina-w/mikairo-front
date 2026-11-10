@@ -9,6 +9,8 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 10-11-2026: MVP module 13, closing: security review, Lighthouse pass,
+  frontend architecture, roadmap and checkpoint updated.
 - 10-11-2026: MVP module 11, weekly report (summary ring, coins and focus,
   one line per habit with its verdict, planned versus focus, start the next
   week; marked read when opened; 404 state) opened from the Today notice of
