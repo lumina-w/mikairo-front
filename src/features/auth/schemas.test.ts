@@ -25,7 +25,7 @@ describe('auth schemas', () => {
     const base = {
       display_name: 'Ana',
       email: 'ana@correo.com',
-      password: 'clave1234',
+      password: 'clave123456789',
       terms: true,
       sensitive_data_consent: true,
     };
@@ -43,9 +43,9 @@ describe('auth schemas', () => {
 
   it('checks recovery and the new password', () => {
     expect(recoverSchema.safeParse({ email: 'ana@correo.com' }).success).toBe(true);
-    expect(issues(resetSchema.safeParse({ password: 'clave1234', repeat: 'clave12345' }))).toEqual([
-      'repeat:passwordMismatch',
-    ]);
+    expect(
+      issues(resetSchema.safeParse({ password: 'clave123456789', repeat: 'clave1234567890' })),
+    ).toEqual(['repeat:passwordMismatch']);
     expect(issues(resetSchema.safeParse({ password: 'abc', repeat: 'abc' }))).toEqual([
       'password:passwordWeak',
     ]);

@@ -7,8 +7,8 @@ Last updated: 10-11-2026
 
 **Status: Build phase, MVP only.** Every MVP screen is built (auth and
 onboarding, Today, Week, Calendar, habits and categories, Sessions, Dashboard,
-weekly report, Archive, Shop, Settings) and tested against MSW mocks built
-from the contract: `kairo-back` has no endpoints yet. The visual design
+weekly report, Archive, Shop, Settings), tested against MSW mocks built
+from the contract and checked against a local `kairo-back` `dev`. The visual design
 handoff lives in `kairo-docs/docs/design/`; the API contract is copied in
 `contract/openapi.yaml`.
 

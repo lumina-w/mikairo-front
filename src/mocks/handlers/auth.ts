@@ -5,7 +5,8 @@ import { mockSession } from '../state';
 /**
  * allauth headless mocks (browser client). Conventions for manual and e2e
  * testing: password "wrong" fails, emails containing "unverified" are pending
- * verification, key "expired" is invalid.
+ * verification, key "expired" is invalid; `kairo.mock.googlePending` makes the
+ * session a pending first Google sign-in (`provider_signup`).
  */
 const user = { id: 1, email: 'ana@example.com', display: 'Ana' };
 const authenticated = () => ({
@@ -21,6 +22,11 @@ const pendingVerification = () => ({
 const notAuthenticated = () => ({
   status: 401,
   data: { flows: [{ id: 'login' }, { id: 'signup' }] },
+  meta: { is_authenticated: false },
+});
+const providerSignupPending = () => ({
+  status: 401,
+  data: { flows: [{ id: 'provider_signup', is_pending: true, provider: { id: 'google' } }] },
   meta: { is_authenticated: false },
 });
 const fieldError = (status: number, code: string, message: string, param?: string) => ({
@@ -41,8 +47,24 @@ export const authHandlers = [
   http.get('/auth/browser/v1/auth/session', () =>
     mockSession.signedIn
       ? HttpResponse.json(authenticated())
-      : HttpResponse.json(notAuthenticated(), { status: 401 }),
+      : mockSession.googlePending
+        ? HttpResponse.json(providerSignupPending(), { status: 401 })
+        : HttpResponse.json(notAuthenticated(), { status: 401 }),
   ),
+  http.post('/auth/browser/v1/auth/provider/signup', async ({ request }) => {
+    const body = (await (request as Request).json()) as {
+      accept_privacy_policy?: boolean;
+      sensitive_data_consent?: boolean;
+    };
+    if (!body.accept_privacy_policy || !body.sensitive_data_consent)
+      return HttpResponse.json(
+        fieldError(400, 'required', 'This field is required.', 'sensitive_data_consent'),
+        { status: 400 },
+      );
+    mockSession.googlePending = false;
+    mockSession.signedIn = true;
+    return HttpResponse.json(authenticated());
+  }),
   http.delete('/auth/browser/v1/auth/session', () => {
     mockSession.signedIn = false;
     return HttpResponse.json(notAuthenticated(), { status: 401 });
@@ -67,8 +89,14 @@ export const authHandlers = [
   http.post('/auth/browser/v1/auth/signup', async ({ request }) => {
     const body = (await (request as Request).json()) as {
       email?: string;
+      accept_privacy_policy?: boolean;
       sensitive_data_consent?: boolean;
     };
+    if (!body.accept_privacy_policy)
+      return HttpResponse.json(
+        fieldError(400, 'required', 'This field is required.', 'accept_privacy_policy'),
+        { status: 400 },
+      );
     if (!body.sensitive_data_consent)
       return HttpResponse.json(
         fieldError(400, 'required', 'This field is required.', 'sensitive_data_consent'),

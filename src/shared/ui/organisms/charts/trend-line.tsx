@@ -36,6 +36,8 @@ export function TrendLine({ points }: { points: TrendPoint[] }) {
             strokeWidth={2.5}
             strokeLinejoin="round"
             fill="var(--k-primary-soft)"
+            // A single week has no line to draw: its point is shown instead.
+            dot={points.length === 1 ? { r: 4, fill: 'var(--k-primary)', strokeWidth: 0 } : false}
             isAnimationActive={!reduced}
             animationDuration={250}
           />

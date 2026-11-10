@@ -341,6 +341,7 @@ export function DashboardPage() {
                 summary.longest_current_streak
                   ? t(`kpi.streakUnit.${summary.longest_current_streak.frequency}`, {
                       habit: summary.longest_current_streak.title,
+                      count: summary.longest_current_streak.streak,
                     })
                   : t('kpi.noStreak')
               }

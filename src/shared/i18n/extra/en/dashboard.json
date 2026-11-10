@@ -22,9 +22,12 @@
     "noneAtRisk": "None",
     "noComparison": "No data for the previous period",
     "streakUnit": {
-      "daily": "days · {{habit}}",
-      "weekly": "weeks · {{habit}}",
-      "monthly": "months · {{habit}}"
+      "daily_one": "day · {{habit}}",
+      "daily_other": "days · {{habit}}",
+      "weekly_one": "week · {{habit}}",
+      "weekly_other": "weeks · {{habit}}",
+      "monthly_one": "month · {{habit}}",
+      "monthly_other": "months · {{habit}}"
     }
   },
   "charts": {
@@ -42,6 +45,8 @@
       "manual": "Manual",
       "date": "Date",
       "met": "Met"
-    }
+    },
+    "daysWithLogs_one": "{{count}} day with logs",
+    "daysWithLogs_other": "{{count}} days with logs"
   }
 }

@@ -13,10 +13,7 @@ import { GoogleButton, OrDivider } from './google-button';
 import { LanguageSwitch } from './language-switch';
 import { loginSchema, type LoginValues } from './schemas';
 import { useLogin, useResendVerification } from './use-auth';
-
-function safeNext(value: string | null): string {
-  return value?.startsWith('/') && !value.startsWith('//') ? value : '/today';
-}
+import { safeNext } from '@/shared/lib/safe-next';
 
 /** Sign in (artboards 3a to 3c, 3l): credentials error and the unverified account path. */
 export function LoginPage() {

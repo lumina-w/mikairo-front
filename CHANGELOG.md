@@ -9,6 +9,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 10-11-2026: contract synced to kairo-docs `dev` (provider signup, generic
+  HTTP error codes) and the completion of a first Google sign-in with both
+  consents (`/auth/google`).
 - 10-11-2026: MVP module 13, closing: security review, Lighthouse pass,
   frontend architecture, roadmap and checkpoint updated.
 - 10-11-2026: MVP module 11, weekly report (summary ring, coins and focus,
@@ -79,6 +82,12 @@ the Lúmina W release standard (`docs/release-standard.md` in
   154.3 KB gzip; Lighthouse mobile on the sign in screen 95 over HTTP/2.
 
 ### Fixed
+
+- 10-11-2026: found against a local kairo-back `dev`: passwords need 12
+  characters (SR-3); signup sends `accept_privacy_policy`; the allauth paths
+  of the backend emails (`/account/...`) open the right screens; the import
+  wizard returns to its first step after confirming; dashboard plurals and a
+  one-week trend.
 
 - 10-11-2026: the Today report banner opens the week of its notice and
   marks the notice read (it used to open the current week).

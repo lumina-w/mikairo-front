@@ -3,10 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { isApiError } from '@/shared/api/problem';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-
-function safeNext(path: string): string {
-  return path.startsWith('/') && !path.startsWith('//') ? path : '/today';
-}
+import { safeNext } from '@/shared/lib/safe-next';
 
 /**
  * Private routes: the cached `/me` opens the app offline; only an explicit

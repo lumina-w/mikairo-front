@@ -3,6 +3,7 @@ import { NotFoundPage } from '@/app/errors/not-found-page';
 import { RouteError } from '@/app/errors/route-error';
 import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from './account-links';
 import { RequireAuth, RequireGuest } from './guards';
 
 type PageModule = Record<string, React.ComponentType>;
@@ -61,6 +62,17 @@ export const routes: RouteObject[] = [
             ]),
           },
         ],
+      },
+      { path: '/account/verify-email/:key', element: <VerifyEmailLink /> },
+      { path: '/account/password/reset/key/:key', element: <ResetPasswordLink /> },
+      { path: '/account/password/reset', element: <Navigate to="/forgot-password" replace /> },
+      { path: '/account/signup', element: <ProviderLink next="/welcome/1" /> },
+      { path: '/account/provider/callback', element: <ProviderLink /> },
+      {
+        path: '/auth/google',
+        ...page(() => import('@/features/auth/google-callback-page'), 'GoogleCallbackPage', [
+          'auth',
+        ]),
       },
       {
         path: '/verify-email',

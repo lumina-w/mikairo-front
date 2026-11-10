@@ -209,7 +209,7 @@ export interface paths {
     put?: never;
     /**
      * Resend verification email
-     * @description Resends the verification of the pending signup or login flow. Rate limited (`confirm_email`). Path to confirm against the pinned allauth version in step 2.
+     * @description Resends the verification of the pending signup or login flow. Rate limited (`confirm_email`).
      *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
@@ -330,6 +330,28 @@ export interface paths {
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
     post: operations['authGoogleStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/browser/v1/auth/provider/signup': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Complete a Google signup
+     * @description First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`). Law 1581.
+     *
+     *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
+     */
+    post: operations['authProviderSignup'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2053,6 +2075,8 @@ export interface components {
       | 'import_too_many_rows'
       | 'insufficient_coins'
       | 'invalid_cursor'
+      | 'method_not_allowed'
+      | 'not_acceptable'
       | 'not_found'
       | 'payload_too_large'
       | 'period_already_protected'
@@ -3772,6 +3796,26 @@ export interface operations {
     };
   };
   authGoogleStart: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description allauth headless envelope */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AllauthEnvelope'];
+        };
+      };
+    };
+  };
+  authProviderSignup: {
     parameters: {
       query?: never;
       header?: never;

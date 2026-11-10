@@ -55,3 +55,14 @@ describe('helpers', () => {
     });
   });
 });
+
+describe('safeNext', () => {
+  it('keeps same-origin paths only', async () => {
+    const { safeNext } = await import('./safe-next');
+    expect(safeNext('/week')).toBe('/week');
+    expect(safeNext('//evil.example')).toBe('/today');
+    expect(safeNext('/\\evil.example')).toBe('/today');
+    expect(safeNext('https://evil.example')).toBe('/today');
+    expect(safeNext(null, '/welcome/1')).toBe('/welcome/1');
+  });
+});

@@ -39,12 +39,36 @@ test.describe('authentication and onboarding', () => {
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await page.getByLabel('Correo', { exact: true }).fill('ana@example.com');
     await page.getByLabel('Contraseña', { exact: true }).fill('habitos2026');
+    await expect(page.getByText('Al menos 12 caracteres')).not.toHaveClass(/text-success-text/);
+    await page.getByLabel('Contraseña', { exact: true }).fill('habitos-2026');
     await page.getByRole('checkbox').first().check();
     await page.getByRole('checkbox').nth(1).check();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Reenviar enlace en/ })).toBeDisabled();
+  });
+
+  test('completes a first Google sign-in with both consents', async ({ page, signedOut }) => {
+    expect(signedOut).toBeUndefined();
+    await page.addInitScript(() => localStorage.setItem('kairo.mock.googlePending', 'true'));
+    await page.goto('/auth/google?next=%2Ftoday');
+    await expect(page.getByRole('heading', { name: 'Completa tu cuenta' })).toBeVisible();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
+    await page.getByLabel('Nombre', { exact: true }).fill('Ana');
+    await page.getByRole('checkbox').first().check();
+    await page.getByRole('checkbox').nth(1).check();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page).toHaveURL(/\/welcome\/1$/);
+  });
+
+  test('says when Google sign-in fails', async ({ page, signedOut }) => {
+    expect(signedOut).toBeUndefined();
+    await page.goto('/auth/google?error=cancelled');
+    await expect(page.getByText('No pudimos iniciar sesión con Google.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Volver a iniciar sesión' })).toBeVisible();
   });
 
   test('walks the three onboarding steps', async ({ page }) => {

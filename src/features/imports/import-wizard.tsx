@@ -161,8 +161,11 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
                 .then((result) => {
                   const created = result.created_ids.length;
                   toast.success(t('import.done', { count: created }));
+                  // Back to the first step: a confirmed job cannot be confirmed again (409).
+                  setJob(null);
                   onDone?.(created);
                 })
+                .catch(() => toast.error(t('errors:general.title')))
             }
           >
             {t('import.confirm', { count: job.valid_rows })}

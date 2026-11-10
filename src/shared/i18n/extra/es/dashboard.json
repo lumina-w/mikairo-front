@@ -22,9 +22,12 @@
     "noneAtRisk": "Ninguno",
     "noComparison": "Sin datos del periodo anterior",
     "streakUnit": {
-      "daily": "días · {{habit}}",
-      "weekly": "semanas · {{habit}}",
-      "monthly": "meses · {{habit}}"
+      "daily_one": "día · {{habit}}",
+      "daily_other": "días · {{habit}}",
+      "weekly_one": "semana · {{habit}}",
+      "weekly_other": "semanas · {{habit}}",
+      "monthly_one": "mes · {{habit}}",
+      "monthly_other": "meses · {{habit}}"
     }
   },
   "charts": {
@@ -42,6 +45,8 @@
       "manual": "Manual",
       "date": "Fecha",
       "met": "Cumplidos"
-    }
+    },
+    "daysWithLogs_one": "{{count}} día con registro",
+    "daysWithLogs_other": "{{count}} días con registro"
   }
 }

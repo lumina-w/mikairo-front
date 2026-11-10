@@ -140,6 +140,11 @@
     "path": "/auth/browser/v1/auth/provider/redirect",
     "responses": {}
   },
+  "authProviderSignup": {
+    "method": "POST",
+    "path": "/auth/browser/v1/auth/provider/signup",
+    "responses": {}
+  },
   "authGoogleCallback": {
     "method": "GET",
     "path": "/auth/accounts/google/login/callback/",

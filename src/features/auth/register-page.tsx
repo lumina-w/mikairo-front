@@ -2,35 +2,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Circle } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { env } from '@/app/env/env';
 import { isApiError } from '@/shared/api/problem';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/atoms/button';
-import { Checkbox } from '@/shared/ui/atoms/checkbox';
-import { FieldMessage } from '@/shared/ui/atoms/label';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
+import { ConsentFields } from './consent-fields';
 import { GoogleButton, OrDivider } from './google-button';
-import { passwordRules, registerSchema, type RegisterValues } from './schemas';
+import { consentParams, passwordRules, registerSchema, type RegisterValues } from './schemas';
 import { useSignup } from './use-auth';
-
-function PolicyLink({ children }: { children?: React.ReactNode }) {
-  return env.privacyPolicyUrl ? (
-    <a
-      href={env.privacyPolicyUrl}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="font-semibold"
-    >
-      {children}
-    </a>
-  ) : (
-    <span className="font-semibold">{children}</span>
-  );
-}
 
 /**
  * Register (artboard 3d) with live password rules. Adds the separate consent
@@ -67,6 +50,8 @@ export function RegisterPage() {
         for (const [field, list] of Object.entries(error.fieldErrors)) {
           if (field === 'email' || field === 'password' || field === 'display_name')
             form.setError(field, { message: list[0]?.message });
+          const consent = consentParams[field];
+          if (consent) form.setError(consent, { message: list[0]?.message });
         }
       }
       setFailed(true);
@@ -148,45 +133,12 @@ export function RegisterPage() {
             ))}
           </ul>
         </div>
-        <div className="flex flex-col gap-1">
-          <label className="flex items-start gap-3 text-sm text-ink">
-            <Checkbox
-              className="mt-0.5"
-              aria-invalid={errors.terms ? true : undefined}
-              aria-describedby={errors.terms ? 'terms-error' : undefined}
-              {...form.register('terms')}
-            />
-            <span>
-              <Trans t={t} i18nKey="register.terms" components={{ link: <PolicyLink /> }} />
-            </span>
-          </label>
-          {errors.terms ? (
-            <FieldMessage id="terms-error" tone="error">
-              {t('errors.termsRequired')}
-            </FieldMessage>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="flex items-start gap-3 text-sm text-ink">
-            <Checkbox
-              className="mt-0.5"
-              aria-invalid={errors.sensitive_data_consent ? true : undefined}
-              aria-describedby="sensitive-help"
-              {...form.register('sensitive_data_consent')}
-            />
-            <span>
-              <Trans t={t} i18nKey="register.sensitive" components={{ link: <PolicyLink /> }} />
-            </span>
-          </label>
-          <FieldMessage
-            id="sensitive-help"
-            tone={errors.sensitive_data_consent ? 'error' : 'helper'}
-          >
-            {errors.sensitive_data_consent
-              ? t('errors.sensitiveRequired')
-              : t('register.sensitiveHelp')}
-          </FieldMessage>
-        </div>
+        <ConsentFields
+          terms={form.register('terms')}
+          sensitive={form.register('sensitive_data_consent')}
+          termsError={Boolean(errors.terms)}
+          sensitiveError={Boolean(errors.sensitive_data_consent)}
+        />
         <Button type="submit" size={48} fullWidth loading={signup.isPending}>
           {t('register.submit')}
         </Button>

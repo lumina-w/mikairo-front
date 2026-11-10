@@ -3,6 +3,7 @@
  * signed in or out. Never used outside the mocks.
  */
 const KEY = 'kairo.mock.signedIn';
+const GOOGLE_KEY = 'kairo.mock.googlePending';
 
 export const mockSession = {
   get signedIn(): boolean {
@@ -15,6 +16,21 @@ export const mockSession = {
   set signedIn(value: boolean) {
     try {
       localStorage.setItem(KEY, String(value));
+    } catch {
+      /* ignore */
+    }
+  },
+  /** A first Google sign-in waiting for its consents (`provider_signup`). */
+  get googlePending(): boolean {
+    try {
+      return localStorage.getItem(GOOGLE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  },
+  set googlePending(value: boolean) {
+    try {
+      localStorage.setItem(GOOGLE_KEY, String(value));
     } catch {
       /* ignore */
     }

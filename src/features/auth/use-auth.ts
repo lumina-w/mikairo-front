@@ -1,12 +1,23 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { env } from '@/app/env/env';
+import { meQueryOptions } from '@/features/account/use-me';
 import { getCsrfToken, resetCsrfToken } from '@/shared/api/csrf';
 import { queryKeys } from '@/shared/api/query-keys';
 import { i18n } from '@/shared/i18n/i18n';
 import { deviceTimeZone } from '@/shared/lib/dates';
 import { wipeLocalData } from '@/shared/offline/db';
 import { allauth, submitGoogleRedirect } from './allauth';
-import type { LoginValues, RegisterValues } from './schemas';
+import type { LoginValues, ProviderSignupValues, RegisterValues } from './schemas';
+
+/**
+ * After any sign-in, the session check runs again right away, whether or not
+ * a screen observes it: the bootstrap check failed (signed out) and the route
+ * guards do not repeat a failed check on mount.
+ */
+async function refreshSession(client: QueryClient): Promise<void> {
+  resetCsrfToken();
+  await client.query({ ...meQueryOptions(), staleTime: 0 }).catch(() => undefined);
+}
 
 /** Email and password sign-in. A pending `verify_email` flow means the account is not verified yet (3c). */
 export function useLogin() {
@@ -14,10 +25,7 @@ export function useLogin() {
   return useMutation({
     mutationFn: (values: LoginValues) => allauth('POST', '/auth/browser/v1/auth/login', values),
     onSuccess: async (result) => {
-      if (result.authenticated) {
-        resetCsrfToken();
-        await client.invalidateQueries({ queryKey: queryKeys.me.all });
-      }
+      if (result.authenticated) await refreshSession(client);
     },
   });
 }
@@ -33,8 +41,38 @@ export function useSignup() {
         locale: i18n.language === 'en' ? 'en' : 'es',
         timezone: deviceTimeZone(),
         privacy_policy_version: env.privacyPolicyVersion,
+        accept_privacy_policy: values.terms,
         sensitive_data_consent: values.sensitive_data_consent,
       }),
+  });
+}
+
+/** The allauth session: authenticated, or the pending flow (e.g. `provider_signup` after Google). */
+export function useAuthSession() {
+  return useQuery({
+    queryKey: queryKeys.auth.session(),
+    queryFn: () => allauth('GET', '/auth/browser/v1/auth/session'),
+    retry: false,
+    staleTime: 0,
+  });
+}
+
+/** Completes the first Google sign-in with the consents of the email signup (Law 1581). */
+export function useProviderSignup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (values: ProviderSignupValues) =>
+      allauth('POST', '/auth/browser/v1/auth/provider/signup', {
+        display_name: values.display_name,
+        locale: i18n.language === 'en' ? 'en' : 'es',
+        timezone: deviceTimeZone(),
+        privacy_policy_version: env.privacyPolicyVersion,
+        accept_privacy_policy: values.terms,
+        sensitive_data_consent: values.sensitive_data_consent,
+      }),
+    onSuccess: async (result) => {
+      if (result.authenticated) await refreshSession(client);
+    },
   });
 }
 
@@ -48,7 +86,9 @@ export function useVerifyEmail() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (key: string) => allauth('POST', '/auth/browser/v1/auth/email/verify', { key }),
-    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.me.all }),
+    onSuccess: async (result) => {
+      if (result.authenticated) await refreshSession(client);
+    },
   });
 }
 
@@ -85,7 +125,8 @@ export function useLogout() {
   });
 }
 
+/** Google returns to `/auth/google`, which signs in or completes a new account, then goes to `next`. */
 export async function startGoogleSignIn(next = '/today'): Promise<void> {
   const token = await getCsrfToken(env.apiBaseUrl);
-  submitGoogleRedirect(token, next);
+  submitGoogleRedirect(token, `/auth/google?next=${encodeURIComponent(next)}`);
 }
