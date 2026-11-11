@@ -1,0 +1,10 @@
+# Findings gitleaks reports in the history of dev, accepted as false positives.
+# Format: <commit>:<file>:<rule id>:<line>. Each entry names one past commit;
+# new code marks a test literal with "gitleaks:allow" instead.
+#
+# 1783847 (MVP squash, kairo-front PR 2): test passwords of the auth schema
+# tests, never real credentials. Moved to constants marked gitleaks:allow in
+# b333758 (kairo-front PR 3), but the old commit stays in the history every
+# dev -> stg promotion scans.
+17838474659bfb7078bd7891fe8e6816e44fb89d:src/features/auth/schemas.test.ts:generic-api-key:28
+17838474659bfb7078bd7891fe8e6816e44fb89d:src/features/auth/schemas.test.ts:generic-api-key:47

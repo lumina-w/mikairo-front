@@ -26,6 +26,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Fixed
 
+- 11-11-2026: `.gitleaksignore` accepts the three test password literals of
+  the MVP squash commit (`1783847`, `src/features/auth/schemas.test.ts`),
+  already replaced by constants marked `gitleaks:allow`. The secret scan of
+  the first `dev -> stg` promotion scans that commit and failed on them.
 - 10-11-2026: copy that contradicted the rules: the habit form says measure
   and frequency changes apply from the next period (R6, at once on the
   creation day), and the calendar disconnect help says linked habits lose
