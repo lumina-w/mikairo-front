@@ -1,13 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useToday } from '@/features/today/use-today';
 import { formatNumber, splitMinutes, unitSymbolKey } from '@/shared/lib/format';
 import { db } from '@/shared/offline/db';
-import { Button } from '@/shared/ui/atoms/button';
-import { ProgressBar } from '@/shared/ui/atoms/progress-bar';
-import { KpiCard } from '@/shared/ui/molecules/kpi-card';
+import { SessionSummary } from '@/shared/ui/templates/session-summary';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 
@@ -34,42 +31,35 @@ export function SessionSummaryPage() {
   const remainingLabel = hours ? `${hours} h ${rest} min` : `${rest} min`;
   return (
     <Page title={t('summary.title')}>
-      <div className="flex max-w-xl flex-col gap-5">
-        <p className="text-md text-ink">
-          {metMinimum
+      <SessionSummary
+        message={
+          metMinimum
             ? t('summary.minMet', { habit: title })
-            : t('summary.progress', { habit: title, time: remainingLabel })}
-        </p>
-        <div className="grid grid-cols-2 gap-3">
-          <KpiCard
-            label={t('summary.focusMinutes')}
-            icon={Timer}
-            value={formatNumber(minutes, i18n.language)}
-          />
-          <KpiCard
-            label={t('run.cycle', {
-              cycle: session.cycles_completed,
-              total: session.config.cycles,
-            })}
-            value={`${session.cycles_completed}/${session.config.cycles}`}
-          />
-        </div>
-        {item ? (
-          <ProgressBar
-            value={value}
-            min={minimum}
-            goal={item.period.target ?? minimum}
-            label={title}
-            valueText={`${formatNumber(value, i18n.language)} ${unit}`}
-          />
-        ) : null}
-        <div className="flex flex-wrap gap-3 [&>*]:flex-1">
-          <Button variant="secondary" onClick={() => void navigate('/today')}>
-            {t('summary.backToToday')}
-          </Button>
-          <Button onClick={() => void navigate('/sessions')}>{t('summary.another')}</Button>
-        </div>
-      </div>
+            : t('summary.progress', { habit: title, time: remainingLabel })
+        }
+        focusLabel={t('summary.focusMinutes')}
+        focusValue={formatNumber(minutes, i18n.language)}
+        cycleLabel={t('run.cycle', {
+          cycle: session.cycles_completed,
+          total: session.config.cycles,
+        })}
+        cycleValue={`${session.cycles_completed}/${session.config.cycles}`}
+        progress={
+          item
+            ? {
+                value,
+                min: minimum,
+                goal: item.period.target ?? minimum,
+                label: title,
+                valueText: `${formatNumber(value, i18n.language)} ${unit}`,
+              }
+            : undefined
+        }
+        todayLabel={t('summary.backToToday')}
+        anotherLabel={t('summary.another')}
+        onToday={() => void navigate('/today')}
+        onAnother={() => void navigate('/sessions')}
+      />
     </Page>
   );
 }

@@ -9,6 +9,7 @@ export function EmptyState({
   action,
   secondaryAction,
   headingLevel = 2,
+  compact = false,
   className,
 }: {
   illustration?: ReactNode;
@@ -17,11 +18,18 @@ export function EmptyState({
   action?: ReactNode;
   secondaryAction?: ReactNode;
   headingLevel?: 2 | 3;
+  compact?: boolean;
   className?: string;
 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center', className)}>
+    <div
+      className={cn(
+        'flex flex-col items-center gap-3 px-4 text-center',
+        compact ? 'py-6' : 'py-10',
+        className,
+      )}
+    >
       {illustration ? (
         <div className="mb-1 [&>svg]:size-24 md:[&>svg]:size-30">{illustration}</div>
       ) : null}

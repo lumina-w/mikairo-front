@@ -5,6 +5,7 @@ import { env } from '@/app/env/env';
 import { isApiError } from '@/shared/api/problem';
 import { errorReference } from '@/shared/lib/error-reference';
 import { Button } from '@/shared/ui/atoms/button';
+import { ActionLink } from '@/shared/ui/atoms/action-link';
 import { ErrorPage } from '@/shared/ui/templates/error-page';
 import { NotFoundPage } from './not-found-page';
 
@@ -38,12 +39,9 @@ export function RouteError() {
             {t('general.reload')}
           </Button>
           {mailto ? (
-            <a
-              href={mailto}
-              className="inline-flex min-h-12 items-center justify-center rounded-control border border-border bg-surface px-5 font-semibold text-ink hover:bg-sunken"
-            >
+            <ActionLink href={mailto} variant="secondary">
               {t('general.report')}
-            </a>
+            </ActionLink>
           ) : null}
         </>
       }

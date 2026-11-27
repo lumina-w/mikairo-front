@@ -32,3 +32,14 @@ export const Textarea = forwardRef<
     />
   );
 });
+
+/** Compact native time picker. */
+export function TimeInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  return (
+    <input
+      type="time"
+      className="min-h-tap rounded-control border border-border bg-surface px-3 text-md text-ink"
+      {...props}
+    />
+  );
+}

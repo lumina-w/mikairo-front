@@ -4,10 +4,10 @@ Last updated: 10-11-2026
 
 The UI kit follows atomic design in `src/shared/ui/`. Visual values come from
 the design handoff (`kairo-docs/docs/design/docs/components.md` and the
-tokens); every component has stories in Storybook (`pnpm storybook`), grouped
+tokens); component examples are available in Storybook (`pnpm storybook`), grouped
 by level. A level only imports from the levels below it. Pages are the
-`src/features/<module>/` screens, which compose organisms and templates and
-own the data access.
+`src/features/<module>/` screens, which compose kit components and own the
+data access.
 
 ## Atoms (`atoms/`)
 
@@ -21,21 +21,29 @@ own the data access.
 | `ProgressBar` | primary, success, achieve, muted, gold; minimum and goal markers |
 | `StreakFlame` | 0, 1 to 6, 7 to 29, 30 to 89, 90 and more days |
 | `Chip` | 36 or 44 px, selected, outlined with check |
+| `Stack`, `Inline`, `Center`, `OverflowRegion`, `ResponsiveVisibility`, `ListItem` | responsive layout and list structure |
+| `FieldLabel`, `EmphasisText`, `SupportingText`, `Note`, `InlineError`, `RequiredNote`, `IdentifiedText`, `VisuallyHidden` | labels, supporting text, messages and accessible descriptions |
+| `StatusText`, `UnreadIndicator`, `StreakPill`, `TransactionAmount`, `IconBadge` | compact status and value indicators |
+| `HiddenFileInput` | visually hidden file chooser |
+| `ActionLink` | primary and secondary link actions |
+| `GoogleMark` | Google sign-in brand mark |
+| `Pill` | non-interactive label |
+| `DayStatusMark` | status indicators for week and calendar |
 | `CategoryDot` | 12 palette colors; each contract `CategoryColor` code is the design token of the same name (an unknown code from an old cache renders as `slate`) |
 | `Card`, `Skeleton`, `SkipLink`, `Isotype`, `Logo` | isotype default, mono, on-primary |
 | `svg.gen` | custom icons and illustrations generated from the handoff SVGs (`pnpm svg:components`) |
 
 ## Molecules (`molecules/`)
 
-`TextField`, `PasswordField`, `TextAreaField`, `SelectField`,
+`ArchiveEmptyArt`, `DashboardEmptyArt`, `VerifyEmailArt`, `CategoryEmptyArt`, `AppLink`, `ProgressCaption`, `HabitMeta`, `AuthFooter`, `RadioGroup`, `PasswordRequirements`, `FeatureList`, `CycleIndicator`, `StackedForm`, `GridForm`, `FieldGroup`, `ControlGroup`, `PanelSection`, `ContentSection`, `CheckboxField`, `CheckboxListRow`, `RadioListRow`, `TimeField`, `TextField`, `PasswordField`, `TextAreaField`, `SelectField`,
 `NumberWithUnit`, `Stepper`, `SegmentedControl`, `DayPicker`, `ColorPicker`,
-`RadioCard`, `TimeChip`, `AddTimeChip`, `CategoryTag`, `PeriodCounter`,
+`RadioCard`, `PolicyLink`, `ExternalListRow`, `CategoryRow`, `CalendarDayRow`, `OrDivider`, `StepIndicator`, `FormSection`, `TimeChip`, `AddTimeChip`, `CategoryTag`, `PeriodCounter`,
 `KpiCard`, `Banner`, `ActionBanner`, `EmptyState`, `ListRow`, `ListSection`,
-`CoinCounter`, `SyncIndicator`, `StreakShieldSlots`, `HabitCardSkeleton`.
+`ListMessage`, `CoinCounter`, `SyncIndicator`, `StreakShieldSlots`, `HabitCardSkeleton`.
 
 `ListRow` takes an `iconTone` (`neutral`, `primary`, `success`, `gold`,
 `info`, `ember`, `danger`) for the tinted icon tiles of the shop activity and
-the notices, and an `onNavigate` callback for rows that are links.
+the notices, an `onNavigate` callback for rows that are links, and `onClick` for action rows.
 
 ## Organisms (`organisms/`)
 
@@ -45,11 +53,11 @@ sidebar), `Dialog` (sheet, alert, dialog on the native `<dialog>`),
 `ConfirmDialog`, `ToastRegion`, `UpdateBanner`, `FocusTimer`, `MiniTimer`
 (floating and header), `Heatmap`, `BarList`, `PlannedVsLogged`, `ChartCard`
 (table alternative), `DonutChart` and `TrendLine` (Recharts, loaded only by
-the dashboard and the habit detail), `StreakShieldCard`, `MilestoneDialog`.
+the dashboard and the habit detail), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `ImportPreviewTable`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`, `DashboardFilters`.
 
 ## Templates (`templates/`)
 
-`AppShellTemplate`, `Page` (document title, h1, focus after navigation),
+`CardGrid`, `SessionSummary`, `PreviewSection`, `SideColumn`, `SplitLayout`, `WeeklyReportContent`, `DashboardSkeleton`, `AppShellTemplate`, `Page` (document title, h1, focus after navigation),
 `PageSkeleton`, `AuthTemplate`, `OnboardingTemplate`, `SettingsTemplate`,
 `ErrorPage`.
 

@@ -10,6 +10,7 @@ export function KpiCard({
   delta,
   deltaTone = 'neutral',
   variant = 'default',
+  wideOnMobile = false,
   className,
 }: {
   label: string;
@@ -18,6 +19,7 @@ export function KpiCard({
   delta?: ReactNode;
   deltaTone?: 'improve' | 'risk' | 'neutral';
   variant?: 'default' | 'coins';
+  wideOnMobile?: boolean;
   className?: string;
 }) {
   return (
@@ -25,6 +27,7 @@ export function KpiCard({
       className={cn(
         'flex min-w-0 flex-col gap-1 rounded-card border px-4 py-3.5',
         variant === 'coins' ? 'border-gold-soft bg-gold-soft' : 'border-border bg-surface',
+        wideOnMobile && 'col-span-2 lg:col-span-1',
         className,
       )}
     >

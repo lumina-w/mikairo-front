@@ -9,13 +9,14 @@ export const NumberWithUnit = forwardRef<
     label: string;
     unit: string;
     error?: string | undefined;
+    compactWidth?: boolean;
   }
->(function NumberWithUnit({ label, unit, error, id, className, ...props }, ref) {
+>(function NumberWithUnit({ label, unit, error, id, className, compactWidth, ...props }, ref) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const messageId = `${inputId}-message`;
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('flex flex-col gap-1.5', compactWidth && 'w-40', className)}>
       <Label htmlFor={inputId}>{label}</Label>
       <div
         className={cn(

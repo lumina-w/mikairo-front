@@ -118,7 +118,7 @@ connection start with a server call that returns the authorization URL.
 ## Conventions
 
 - TypeScript strict; no `any` without a comment explaining why.
-- Components in `PascalCase`, hooks `useX`, files in kebab-case.
+- Components in `PascalCase`, hooks `useX`, files in kebab-case. Screens and containers compose UI components without native HTML elements or inline styling; lint enforces this boundary.
 - Data access through the feature data hooks (`use-*.ts`) on top of
   `src/shared/api/` and `src/shared/offline/`, or live queries of the local
   tables; `src/shared/ui/` (atoms to templates) never calls `fetch` or Dexie.
