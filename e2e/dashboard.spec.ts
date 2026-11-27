@@ -2,6 +2,7 @@ import { expect, expectAccessible, test } from './fixtures';
 
 test.describe('dashboard', () => {
   test('shows the KPIs and charts, filters and navigates periods', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-10T15:00:00Z'));
     await page.goto('/dashboard');
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
     await expect(page.getByText('Cumplimiento global')).toBeVisible();

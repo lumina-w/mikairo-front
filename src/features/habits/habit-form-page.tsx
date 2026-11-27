@@ -1,9 +1,21 @@
+import { AppLink } from '@/shared/ui/molecules/app-link';
+import { RadioGroup } from '@/shared/ui/molecules/radio-group';
+import { InlineError } from '@/shared/ui/atoms/inline-error';
+import { CardGrid } from '@/shared/ui/templates/card-grid';
+import { FieldLabel } from '@/shared/ui/atoms/field-label';
+import { Inline } from '@/shared/ui/atoms/inline';
+import { SplitLayout } from '@/shared/ui/templates/split-layout';
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { PreviewSection } from '@/shared/ui/templates/preview-section';
+import { FieldGroup } from '@/shared/ui/molecules/field-group';
+import { GridForm } from '@/shared/ui/molecules/grid-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { CategoryFormDialog } from '@/features/categories/category-form-dialog';
 import { useCategories } from '@/features/categories/use-categories';
@@ -14,7 +26,9 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { parseDecimal } from '@/shared/lib/decimal';
 import { formatNumber, unitSymbolKey } from '@/shared/lib/format';
 import { Button, IconButton } from '@/shared/ui/atoms/button';
+import { TimeField } from '@/shared/ui/molecules/time-field';
 import { Banner } from '@/shared/ui/molecules/banner';
+import { FormSection } from '@/shared/ui/molecules/form-section';
 import { DayPicker } from '@/shared/ui/molecules/day-picker';
 import { NumberWithUnit } from '@/shared/ui/molecules/number-with-unit';
 import { RadioCard } from '@/shared/ui/molecules/radio-card';
@@ -43,15 +57,6 @@ import { useCreateHabit, useHabit, useUpdateHabit } from './use-habits';
 import { useReminders, useSaveReminders } from './use-reminders';
 
 const UNITS = ['times', 'minutes', 'hours', 'liters', 'milliliters', 'grams', 'check'] as const;
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-4">
-      <legend className="float-left mb-1 w-full text-md font-semibold text-ink">{title}</legend>
-      {children}
-    </fieldset>
-  );
-}
 
 /**
  * Create and edit habit (artboards 6a to 6c). Validation on blur and on submit;
@@ -212,28 +217,23 @@ function HabitForm({
     <Page
       title={title}
       actions={
-        <div className="flex items-center gap-2">
+        <Inline variant="center">
           <IconButton label={t('common:actions.close')} onClick={() => void navigate(-1)}>
             <X size={20} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
           <Button type="submit" form="habit-form" loading={isSubmitting} disabled={!online}>
             {t('save')}
           </Button>
-        </div>
+        </Inline>
       }
     >
       {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
       {stale ? <Banner variant="warning">{t('stale')}</Banner> : null}
-      {id ? <p className="text-sm text-ink-2">{t('changesFrom')}</p> : null}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
-        <form
-          id="habit-form"
-          noValidate
-          onSubmit={(event) => void onSubmit(event)}
-          className="grid min-w-0 gap-4 xl:grid-cols-2"
-        >
-          <div className="flex min-w-0 flex-col gap-4">
-            <Section title={t('type.label')}>
+      {id ? <SupportingText size="sm">{t('changesFrom')}</SupportingText> : null}
+      <SplitLayout variant="default">
+        <GridForm id="habit-form" onSubmit={(event) => void onSubmit(event)}>
+          <Stack minWidth gap="4">
+            <FormSection title={t('type.label')}>
               <Controller
                 control={form.control}
                 name="kind"
@@ -264,9 +264,9 @@ function HabitForm({
                 maxLength={500}
                 {...form.register('description')}
               />
-              <div className="flex items-end gap-2">
+              <Inline variant="bottom">
                 <SelectField
-                  className="flex-1"
+                  grow
                   label={t('category.label')}
                   options={categoryOptions}
                   {...form.register('category')}
@@ -274,10 +274,10 @@ function HabitForm({
                 <Button variant="outline" onClick={() => setCategoryDialog(true)}>
                   {t('category.new')}
                 </Button>
-              </div>
-            </Section>
-            <Section title={t('link.section')}>
-              <div role="radiogroup" aria-label={t('link.section')} className="flex flex-col gap-2">
+              </Inline>
+            </FormSection>
+            <FormSection title={t('link.section')}>
+              <RadioGroup label={t('link.section')}>
                 <RadioCard
                   name="link_type"
                   value="free"
@@ -295,14 +295,14 @@ function HabitForm({
                   title={t('link.calendar')}
                   description={t('link.calendarHelp')}
                 />
-              </div>
+              </RadioGroup>
               {!connected ? (
-                <p className="text-sm text-ink-2">
+                <SupportingText size="sm">
                   {t('link.noCalendar')}{' '}
-                  <Link to="/settings/calendar" className="font-semibold">
+                  <AppLink to="/settings/calendar" variant="inline">
                     {t('link.connect')}
-                  </Link>
-                </p>
+                  </AppLink>
+                </SupportingText>
               ) : null}
               {values.link_type === 'calendar' ? (
                 <SelectField
@@ -318,12 +318,12 @@ function HabitForm({
                   {...form.register('calendar_series')}
                 />
               ) : null}
-            </Section>
-          </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <Section title={t('measure.section')}>
+            </FormSection>
+          </Stack>
+          <Stack minWidth gap="4">
+            <FormSection title={t('measure.section')}>
               {negative ? (
-                <p className="text-sm text-ink-2">{t('negativeHelp')}</p>
+                <SupportingText size="sm">{t('negativeHelp')}</SupportingText>
               ) : (
                 <>
                   <SelectField
@@ -331,7 +331,7 @@ function HabitForm({
                     options={UNITS.map((unit) => ({ value: unit, label: t(`units.${unit}`) }))}
                     {...form.register('unit')}
                   />
-                  <div className="grid grid-cols-2 gap-3">
+                  <Inline variant="grid">
                     <NumberWithUnit
                       label={t('measure.min')}
                       unit={unitLabel(values.unit)}
@@ -356,13 +356,13 @@ function HabitForm({
                         })
                       }
                     />
-                  </div>
-                  <p className="text-xs text-ink-2">{t('measure.help')}</p>
+                  </Inline>
+                  <SupportingText size="xs">{t('measure.help')}</SupportingText>
                   {usesQuickAdds(values) ? (
-                    <div className="flex flex-col gap-2">
-                      <span className="text-sm font-medium text-ink">{t('quickAdds.title')}</span>
+                    <Stack gap="2">
+                      <FieldLabel>{t('quickAdds.title')}</FieldLabel>
                       {values.quick_adds.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
+                        <Inline variant="wrap">
                           {values.quick_adds.map((amount) => (
                             <TimeChip
                               key={amount}
@@ -378,12 +378,12 @@ function HabitForm({
                               }
                             />
                           ))}
-                        </div>
+                        </Inline>
                       ) : null}
                       {values.quick_adds.length < quickAddsMax ? (
-                        <div className="flex flex-wrap items-end gap-2">
+                        <Inline variant="end">
                           <NumberWithUnit
-                            className="w-40"
+                            compactWidth
                             label={t('quickAdds.value')}
                             unit={unitLabel(values.unit)}
                             value={quickText}
@@ -396,22 +396,18 @@ function HabitForm({
                               }
                             }}
                           />
-                          <AddTimeChip
-                            className="mb-0.5"
-                            label={t('quickAdds.add')}
-                            onClick={addQuick}
-                          />
-                        </div>
+                          <AddTimeChip lifted label={t('quickAdds.add')} onClick={addQuick} />
+                        </Inline>
                       ) : null}
-                      <p className="text-xs text-ink-2">
+                      <SupportingText size="xs">
                         {t('quickAdds.help', { count: quickAddsMax })}
-                      </p>
-                    </div>
+                      </SupportingText>
+                    </Stack>
                   ) : null}
                 </>
               )}
-            </Section>
-            <Section title={t('frequency.section')}>
+            </FormSection>
+            <FormSection title={t('frequency.section')}>
               <Controller
                 control={form.control}
                 name="frequency"
@@ -429,10 +425,8 @@ function HabitForm({
                 )}
               />
               {values.frequency === 'daily' ? (
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-ink">
-                    {t('frequency.specificDays')}
-                  </span>
+                <Stack gap="1.5">
+                  <FieldLabel>{t('frequency.specificDays')}</FieldLabel>
                   <Controller
                     control={form.control}
                     name="schedule_days"
@@ -446,14 +440,12 @@ function HabitForm({
                     )}
                   />
                   {error('schedule_days') ? (
-                    <p className="text-xs font-medium text-danger-text">{error('schedule_days')}</p>
+                    <InlineError>{error('schedule_days')}</InlineError>
                   ) : null}
-                </div>
+                </Stack>
               ) : negative ? null : (
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-ink">
-                    {t('frequency.timesPerPeriod')}
-                  </span>
+                <Stack gap="1.5">
+                  <FieldLabel>{t('frequency.timesPerPeriod')}</FieldLabel>
                   <Controller
                     control={form.control}
                     name="times_per_period"
@@ -469,11 +461,11 @@ function HabitForm({
                       />
                     )}
                   />
-                </div>
+                </Stack>
               )}
               {!negative && values.unit === 'check' ? (
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-ink">{t('frequency.logsPerDay')}</span>
+                <Stack gap="1.5">
+                  <FieldLabel>{t('frequency.logsPerDay')}</FieldLabel>
                   <Controller
                     control={form.control}
                     name="checkins_per_day"
@@ -489,12 +481,11 @@ function HabitForm({
                       />
                     )}
                   />
-                </div>
+                </Stack>
               ) : null}
               {usesCheckinLabels(values) ? (
-                <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-1 text-sm font-medium text-ink">{t('labels.title')}</legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                <FieldGroup variant="compact" legend={t('labels.title')}>
+                  <CardGrid variant="form">
                     {Array.from({ length: values.checkins_per_day }, (_, index) => (
                       <TextField
                         key={index}
@@ -513,13 +504,13 @@ function HabitForm({
                         }}
                       />
                     ))}
-                  </div>
-                  <p className="text-xs text-ink-2">{t('labels.help')}</p>
-                </fieldset>
+                  </CardGrid>
+                  <SupportingText size="xs">{t('labels.help')}</SupportingText>
+                </FieldGroup>
               ) : null}
-            </Section>
-            <Section title={t('reminders.section')}>
-              <div className="flex flex-wrap gap-2">
+            </FormSection>
+            <FormSection title={t('reminders.section')}>
+              <Inline variant="wrap">
                 {values.reminders.map((time) => (
                   <TimeChip
                     key={time}
@@ -533,17 +524,9 @@ function HabitForm({
                     }
                   />
                 ))}
-              </div>
-              <div className="flex flex-wrap items-end gap-2">
-                <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
-                  {t('reminders.add')}
-                  <input
-                    type="time"
-                    value={newTime}
-                    onChange={(event) => setNewTime(event.target.value)}
-                    className="min-h-tap rounded-control border border-border bg-surface px-3 text-md text-ink"
-                  />
-                </label>
+              </Inline>
+              <Inline variant="end">
+                <TimeField label={t('reminders.add')} value={newTime} onChange={setNewTime} />
                 <AddTimeChip
                   label={t('reminders.add')}
                   onClick={() => {
@@ -556,17 +539,11 @@ function HabitForm({
                     setNewTime('');
                   }}
                 />
-              </div>
-            </Section>
-          </div>
-        </form>
-        <aside
-          aria-label={t('preview.label')}
-          className="flex flex-col gap-2 lg:sticky lg:top-24 lg:self-start"
-        >
-          <h2 className="text-xs font-semibold tracking-wide text-ink-2 uppercase">
-            {t('preview.label')}
-          </h2>
+              </Inline>
+            </FormSection>
+          </Stack>
+        </GridForm>
+        <PreviewSection side label={t('preview.label')}>
           <HabitCard
             habit={{
               id: 'preview',
@@ -599,8 +576,8 @@ function HabitForm({
             detailsHref="#"
             onLog={() => undefined}
           />
-        </aside>
-      </div>
+        </PreviewSection>
+      </SplitLayout>
       <CategoryFormDialog
         open={categoryDialog}
         onClose={() => setCategoryDialog(false)}

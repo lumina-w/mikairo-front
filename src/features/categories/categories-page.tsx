@@ -1,11 +1,14 @@
-import { Plus, Tag } from 'lucide-react';
+import { FieldGroup } from '@/shared/ui/molecules/field-group';
+import { Plus } from 'lucide-react';
+import { CategoryEmptyArt } from '@/shared/ui/molecules/app-illustrations';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useOnline } from '@/shared/hooks/use-online';
 import { Button } from '@/shared/ui/atoms/button';
 import { CategoryDot } from '@/shared/ui/atoms/category-dot';
-import { Radio } from '@/shared/ui/atoms/radio';
+import { CategoryList } from '@/shared/ui/organisms/category-list';
+import { RadioListRow } from '@/shared/ui/molecules/radio-list-row';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
@@ -47,9 +50,7 @@ export function CategoriesPage() {
       {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
       {categories.data.length === 0 ? (
         <EmptyState
-          illustration={
-            <Tag size={48} strokeWidth={1.5} aria-hidden="true" className="text-primary-text" />
-          }
+          illustration={<CategoryEmptyArt />}
           title={t('new')}
           action={
             <Button disabled={!online} onClick={() => setCreating(true)}>
@@ -58,26 +59,16 @@ export function CategoriesPage() {
           }
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
-          {categories.data.map((category) => (
-            <li key={category.id}>
-              <button
-                type="button"
-                disabled={!online}
-                onClick={() => void navigate(`/categories/${category.id}`)}
-                className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-              >
-                <CategoryDot color={category.color} size={10} />
-                <span className="min-w-0 flex-1 truncate text-md font-medium text-ink">
-                  {category.name}
-                </span>
-                <span className="flex-none text-sm text-ink-2">
-                  {t('habitCount', { count: category.habits_count })}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <CategoryList
+          categories={categories.data.map((category) => ({
+            id: category.id,
+            color: category.color,
+            name: category.name,
+            value: t('habitCount', { count: category.habits_count }),
+          }))}
+          disabled={!online}
+          onSelect={(id) => void navigate(`/categories/${id}`)}
+        />
       )}
       <CategoryFormDialog open={creating} onClose={() => setCreating(false)} />
       <CategoryFormDialog
@@ -112,25 +103,22 @@ export function CategoriesPage() {
         }}
       >
         {deleting && deleting.habits_count > 0 ? (
-          <fieldset className="flex flex-col gap-1">
-            <legend className="sr-only">
-              {t('deleteDialog.body', { count: deleting.habits_count })}
-            </legend>
+          <FieldGroup
+            variant="hidden"
+            legend={t('deleteDialog.body', { count: deleting.habits_count })}
+          >
             {[...categories.data.filter((c) => c.id !== deleting.id), null].map((target) => (
-              <label
+              <RadioListRow
                 key={target?.id ?? 'none'}
-                className="flex min-h-tap items-center gap-3 rounded-control px-2 text-sm text-ink hover:bg-sunken"
+                name="reassign"
+                checked={reassignTo === (target?.id ?? '')}
+                onChange={() => setReassignTo(target?.id ?? '')}
+                icon={target ? <CategoryDot color={target.color} /> : undefined}
               >
-                <Radio
-                  name="reassign"
-                  checked={reassignTo === (target?.id ?? '')}
-                  onChange={() => setReassignTo(target?.id ?? '')}
-                />
-                {target ? <CategoryDot color={target.color} /> : null}
                 {target?.name ?? t('deleteDialog.none')}
-              </label>
+              </RadioListRow>
             ))}
-          </fieldset>
+          </FieldGroup>
         ) : null}
       </ConfirmDialog>
     </Page>

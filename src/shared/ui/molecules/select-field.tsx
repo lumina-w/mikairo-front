@@ -20,13 +20,14 @@ export const SelectField = forwardRef<
     options: readonly SelectOption[];
     error?: string | undefined;
     helper?: string;
+    grow?: boolean;
   }
->(function SelectField({ label, options, error, helper, id, className, ...props }, ref) {
+>(function SelectField({ label, options, error, helper, id, className, grow, ...props }, ref) {
   const autoId = useId();
   const selectId = id ?? autoId;
   const messageId = `${selectId}-message`;
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('flex flex-col gap-1.5', grow && 'flex-1', className)}>
       <Label htmlFor={selectId}>{label}</Label>
       <div className="relative">
         <select

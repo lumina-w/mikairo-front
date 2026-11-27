@@ -1,3 +1,5 @@
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { Stack } from '@/shared/ui/atoms/stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MonitorSmartphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -57,7 +59,7 @@ export function SettingsSessions() {
         )
       : '';
   return (
-    <div className="flex flex-col gap-6">
+    <Stack gap="6">
       <ListSection title={t('sessions.title')} footer={t('sessions.help')}>
         {list.map((session) => (
           <ListRow
@@ -85,8 +87,8 @@ export function SettingsSessions() {
           {t('sessions.endOthers')}
         </Button>
       ) : (
-        <p className="text-sm text-ink-2">{t('sessions.empty')}</p>
+        <SupportingText size="sm">{t('sessions.empty')}</SupportingText>
       )}
-    </div>
+    </Stack>
   );
 }

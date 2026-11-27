@@ -1,4 +1,12 @@
-import { Archive, CalendarDays, Flame, Pencil, Trash2, Trophy } from 'lucide-react';
+import { HabitMeta } from '@/shared/ui/molecules/habit-meta';
+import { CardGrid } from '@/shared/ui/templates/card-grid';
+import { SplitLayout } from '@/shared/ui/templates/split-layout';
+import { Inline } from '@/shared/ui/atoms/inline';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { HistoryGroup } from '@/shared/ui/organisms/history-group';
+import { ContentSection } from '@/shared/ui/molecules/content-section';
+import { Archive, Flame, Pencil, Trash2, Trophy } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -19,7 +27,6 @@ import {
 import { formatNumber, formatPercent, splitMinutes, unitSymbolKey } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/atoms/button';
 import { KpiCard } from '@/shared/ui/molecules/kpi-card';
-import { CategoryTag } from '@/shared/ui/molecules/category-tag';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { heatLevel } from '@/shared/ui/organisms/heat-level';
 import { Heatmap, type HeatCell } from '@/shared/ui/organisms/heatmap';
@@ -145,15 +152,14 @@ export function HabitDetailPage() {
     <Page
       title={data.title}
       description={
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {category ? <CategoryTag name={category.name} color={category.color} /> : null}
-          <span className="inline-flex items-center gap-1 text-xs text-ink-2">
-            <CalendarDays size={13} strokeWidth={1.75} aria-hidden="true" />
-            {data.link_type === 'calendar'
+        <HabitMeta
+          category={category}
+          linkLabel={
+            data.link_type === 'calendar'
               ? (data.calendar_series_detail?.title ?? '')
-              : t('link.free')}
-          </span>
-        </span>
+              : t('link.free')
+          }
+        />
       }
       actions={
         <Button
@@ -169,9 +175,9 @@ export function HabitDetailPage() {
       {data.calendar_link_broken ? (
         <BrokenLinkNotice habitId={data.id} habitTitle={data.title} />
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <SplitLayout variant="detail">
+        <Stack minWidth gap="6">
+          <CardGrid variant="detail">
             <KpiCard
               label={t('kpi.current')}
               icon={Flame}
@@ -200,29 +206,21 @@ export function HabitDetailPage() {
               value={next ? t('common:units.days', { count: next }) : '—'}
               delta={next ? t('kpi.remaining', { count: next - data.current_streak }) : undefined}
             />
-          </div>
-          <section
-            aria-labelledby="heatmap-title"
-            className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
-          >
-            <h2 id="heatmap-title" className="text-md font-semibold text-ink">
-              {t('heatmap.title')}
-            </h2>
+          </CardGrid>
+          <ContentSection id="heatmap-title" variant="card" title={t('heatmap.title')}>
             <Heatmap
               label={t('heatmap.title')}
               weeks={weeks}
               size="md"
               legend={{ less: t('heatmap.less'), more: t('heatmap.more') }}
             />
-          </section>
+          </ContentSection>
           {data.link_type === 'calendar' && focus ? (
-            <section
-              aria-labelledby="planned-title"
-              className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
+            <ContentSection
+              id="planned-title"
+              variant="card"
+              title={t('planned.title', { number: weekInfo(today, weekStartDay).number })}
             >
-              <h2 id="planned-title" className="text-md font-semibold text-ink">
-                {t('planned.title', { number: weekInfo(today, weekStartDay).number })}
-              </h2>
               <PlannedVsLogged
                 legend={{
                   planned: t('dashboard:charts.plannedLabel'),
@@ -247,45 +245,31 @@ export function HabitDetailPage() {
                   },
                 ]}
               />
-            </section>
+            </ContentSection>
           ) : null}
-        </div>
-        <div className="flex min-w-0 flex-col gap-6">
-          <section aria-labelledby="history-title" className="flex flex-col gap-3">
-            <h2 id="history-title" className="text-md font-semibold text-ink">
-              {t('history.title')}
-            </h2>
-            {timeline.length === 0 ? <p className="text-sm text-ink-2">{t('noHistory')}</p> : null}
+        </Stack>
+        <Stack minWidth gap="6">
+          <ContentSection id="history-title" title={t('history.title')}>
+            {timeline.length === 0 ? (
+              <SupportingText size="sm">{t('noHistory')}</SupportingText>
+            ) : null}
             {[...grouped.entries()].map(([date, items]) => (
-              <div key={date} className="flex flex-col gap-1">
-                <h3 className="text-xs font-semibold text-ink-2 uppercase">
-                  {formatLocalDate(date, locale, {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'short',
-                  })}
-                </h3>
-                <ul className="divide-y divide-border rounded-card border border-border bg-surface">
-                  {items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
-                    >
-                      <span className="font-medium text-ink tabular-nums">{item.label}</span>
-                      <span className="text-xs text-ink-2">
-                        {item.source} ·{' '}
-                        {formatInstant(item.at, timezone, locale, {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <HistoryGroup
+                key={date}
+                title={formatLocalDate(date, locale, {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'short',
+                })}
+                items={items.map((item) => ({
+                  id: item.id,
+                  value: item.label,
+                  detail: `${item.source} · ${formatInstant(item.at, timezone, locale, { hour: '2-digit', minute: '2-digit' })}`,
+                }))}
+              />
             ))}
-          </section>
-          <div className="flex flex-wrap gap-3">
+          </ContentSection>
+          <Inline variant="spaced">
             <Button
               variant="secondary"
               icon={<Archive size={16} strokeWidth={1.75} aria-hidden="true" />}
@@ -309,9 +293,9 @@ export function HabitDetailPage() {
             >
               {t('actions.delete')}
             </Button>
-          </div>
-        </div>
-      </div>
+          </Inline>
+        </Stack>
+      </SplitLayout>
       <ConfirmDialog
         open={confirmDelete}
         destructive
