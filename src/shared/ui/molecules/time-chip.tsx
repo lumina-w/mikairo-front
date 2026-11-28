@@ -38,9 +38,11 @@ export function AddTimeChip({
   label,
   onClick,
   className,
+  lifted = false,
 }: {
   label: string;
   onClick: () => void;
+  lifted?: boolean;
   className?: string;
 }) {
   return (
@@ -49,6 +51,7 @@ export function AddTimeChip({
       onClick={onClick}
       className={cn(
         'inline-flex h-tap flex-none items-center gap-1.5 rounded-full border border-dashed border-border px-3.5 text-sm font-medium text-primary-text hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary',
+        lifted && 'mb-0.5',
         className,
       )}
     >

@@ -1,8 +1,9 @@
+import { Stack } from '@/shared/ui/atoms/stack';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/shared/ui/atoms/button';
-import { VerifyEmailIllustration } from '@/shared/ui/atoms/svg.gen';
+import { VerifyEmailArt } from '@/shared/ui/molecules/app-illustrations';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
@@ -45,7 +46,7 @@ export function VerifyEmailPage() {
         title={t('verify.title')}
         subtitle={verify.isPending ? t('verify.verifying') : undefined}
       >
-        <VerifyEmailIllustration className="size-24" />
+        <VerifyEmailArt />
         {ok ? <Banner variant="success">{t('verify.verified')}</Banner> : null}
         {verify.isError ? <Banner variant="error">{t('errors.verifyInvalid')}</Banner> : null}
         {ok ? (
@@ -63,8 +64,8 @@ export function VerifyEmailPage() {
 
   return (
     <AuthTemplate title={t('verify.title')} subtitle={t('verify.subtitle', { email })}>
-      <VerifyEmailIllustration className="size-24" />
-      <div className="flex flex-col gap-3">
+      <VerifyEmailArt />
+      <Stack gap="3">
         <Button size={48} fullWidth onClick={() => void navigate('/login')}>
           {t('verify.done')}
         </Button>
@@ -93,7 +94,7 @@ export function VerifyEmailPage() {
         >
           {t('verify.changeEmail')}
         </Button>
-      </div>
+      </Stack>
     </AuthTemplate>
   );
 }

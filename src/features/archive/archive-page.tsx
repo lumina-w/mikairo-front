@@ -1,3 +1,6 @@
+import { StreakPill } from '@/shared/ui/atoms/streak-pill';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { ContentSection } from '@/shared/ui/molecules/content-section';
 import { Archive, Sprout } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +29,7 @@ import {
 import { Button } from '@/shared/ui/atoms/button';
 import type { HabitStatus } from '@/shared/ui/atoms/status-pill';
 import { Switch } from '@/shared/ui/atoms/switch';
-import { EmptyArchiveIllustration } from '@/shared/ui/atoms/svg.gen';
+import { ArchiveEmptyArt } from '@/shared/ui/molecules/app-illustrations';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
@@ -212,7 +215,7 @@ export function ArchivePage() {
   // With the switch on, the Today card takes the place of the title row; the
   // rows keep their positions (null slots) so the switch keeps its focus.
   const card = (habit: Habit) => (
-    <div key={habit.id} className="flex flex-col gap-2">
+    <Stack key={habit.id} gap="2">
       {logsFromArchive(habit) ? logging(habit) : null}
       <ListSection>
         {logsFromArchive(habit) ? null : (
@@ -230,9 +233,7 @@ export function ArchivePage() {
             to={`/habits/${habit.id}`}
             trailing={
               habit.current_streak > 0 ? (
-                <span className="rounded-full bg-ember-soft px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-ember-text">
-                  {t('streakDays', { count: habit.current_streak })}
-                </span>
+                <StreakPill>{t('streakDays', { count: habit.current_streak })}</StreakPill>
               ) : undefined
             }
           />
@@ -265,7 +266,7 @@ export function ArchivePage() {
           }
         />
       </ListSection>
-    </div>
+    </Stack>
   );
 
   return (
@@ -273,26 +274,20 @@ export function ArchivePage() {
       {!online ? <Banner variant="offline">{t('offlineBanner')}</Banner> : null}
       {habits.data.length === 0 ? (
         <EmptyState
-          illustration={<EmptyArchiveIllustration className="size-40" />}
+          illustration={<ArchiveEmptyArt />}
           title={t('empty.title')}
           body={t('empty.body')}
           action={<Button onClick={() => void navigate('/today')}>{t('empty.cta')}</Button>}
         />
       ) : (
-        <div className="flex max-w-2xl flex-col gap-4">
+        <Stack gap="4" width="medium">
           {consolidated.map(card)}
           {manual.length ? (
-            <section className="flex flex-col gap-3" aria-labelledby="archive-manual">
-              <h2
-                id="archive-manual"
-                className="px-1 text-caption font-semibold tracking-wide text-ink-2 uppercase"
-              >
-                {t('manualTitle')}
-              </h2>
+            <ContentSection id="archive-manual" variant="caption" title={t('manualTitle')}>
               {manual.map(card)}
-            </section>
+            </ContentSection>
           ) : null}
-        </div>
+        </Stack>
       )}
       <ConfirmDialog
         open={Boolean(relapse)}

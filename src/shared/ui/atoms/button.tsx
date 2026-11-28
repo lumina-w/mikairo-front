@@ -36,6 +36,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
   loadingLabel?: string;
   fullWidth?: boolean;
+  alignEnd?: boolean;
 }
 
 /**
@@ -52,6 +53,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     loading = false,
     loadingLabel,
     fullWidth = false,
+    alignEnd = false,
     disabled,
     className,
     children,
@@ -80,6 +82,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         variants[variant],
         sizes[size],
         fullWidth && 'w-full',
+        alignEnd && 'self-end',
         inactive && 'cursor-not-allowed opacity-45',
         loading && 'opacity-80',
         focusRing,

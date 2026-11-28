@@ -54,6 +54,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Changed
 
+- 27-11-2026: compose screens from the shared Atomic Design UI kit and enforce
+  the component and styling boundary with lint.
+
 - 10-11-2026: category colors map each contract code to the design token of
   the same name (the red, yellow and pink remap is gone); signup and
   provider signup read `privacy_policy_version` from `/meta/enums`

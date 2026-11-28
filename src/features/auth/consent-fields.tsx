@@ -1,23 +1,10 @@
+import { Stack } from '@/shared/ui/atoms/stack';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { env } from '@/app/env/env';
-import { Checkbox } from '@/shared/ui/atoms/checkbox';
+import { CheckboxField } from '@/shared/ui/molecules/checkbox-field';
+import { PolicyLink } from '@/shared/ui/molecules/policy-link';
 import { FieldMessage } from '@/shared/ui/atoms/label';
-
-function PolicyLink({ children }: { children?: React.ReactNode }) {
-  return env.privacyPolicyUrl ? (
-    <a
-      href={env.privacyPolicyUrl}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="font-semibold"
-    >
-      {children}
-    </a>
-  ) : (
-    <span className="font-semibold">{children}</span>
-  );
-}
 
 /**
  * The two consents of every new account (Law 1581): the privacy policy and,
@@ -38,40 +25,36 @@ export function ConsentFields({
   const { t } = useTranslation('auth');
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <label className="flex items-start gap-3 text-sm text-ink">
-          <Checkbox
-            className="mt-0.5"
-            aria-invalid={termsError ? true : undefined}
-            aria-describedby={termsError ? 'terms-error' : undefined}
-            {...terms}
+      <Stack gap="1">
+        <CheckboxField
+          control={terms}
+          invalid={termsError}
+          describedBy={termsError ? 'terms-error' : undefined}
+        >
+          <Trans
+            t={t}
+            i18nKey="register.terms"
+            components={{ link: <PolicyLink href={env.privacyPolicyUrl} /> }}
           />
-          <span>
-            <Trans t={t} i18nKey="register.terms" components={{ link: <PolicyLink /> }} />
-          </span>
-        </label>
+        </CheckboxField>
         {termsError ? (
           <FieldMessage id="terms-error" tone="error">
             {t('errors.termsRequired')}
           </FieldMessage>
         ) : null}
-      </div>
-      <div className="flex flex-col gap-1">
-        <label className="flex items-start gap-3 text-sm text-ink">
-          <Checkbox
-            className="mt-0.5"
-            aria-invalid={sensitiveError ? true : undefined}
-            aria-describedby="sensitive-help"
-            {...sensitive}
+      </Stack>
+      <Stack gap="1">
+        <CheckboxField control={sensitive} invalid={sensitiveError} describedBy="sensitive-help">
+          <Trans
+            t={t}
+            i18nKey="register.sensitive"
+            components={{ link: <PolicyLink href={env.privacyPolicyUrl} /> }}
           />
-          <span>
-            <Trans t={t} i18nKey="register.sensitive" components={{ link: <PolicyLink /> }} />
-          </span>
-        </label>
+        </CheckboxField>
         <FieldMessage id="sensitive-help" tone={sensitiveError ? 'error' : 'helper'}>
           {sensitiveError ? t('errors.sensitiveRequired') : t('register.sensitiveHelp')}
         </FieldMessage>
-      </div>
+      </Stack>
     </>
   );
 }

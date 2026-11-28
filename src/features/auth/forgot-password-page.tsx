@@ -1,7 +1,8 @@
+import { AppLink } from '@/shared/ui/molecules/app-link';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { Button } from '@/shared/ui/atoms/button';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { TextField } from '@/shared/ui/molecules/text-field';
@@ -24,19 +25,17 @@ export function ForgotPasswordPage() {
       title={t('recover.title')}
       subtitle={t('recover.subtitle')}
       footer={
-        <Link to="/login" className="font-semibold">
+        <AppLink to="/login" variant="inline">
           {t('recover.backToLogin')}
-        </Link>
+        </AppLink>
       }
     >
       {request.isSuccess ? <Banner variant="info">{t('recover.sent')}</Banner> : null}
       {request.isError ? <Banner variant="error">{t('errors.generic')}</Banner> : null}
-      <form
-        noValidate
+      <StackedForm
         onSubmit={(event) =>
           void form.handleSubmit((values) => request.mutate(values.email))(event)
         }
-        className="flex flex-col gap-4"
       >
         <TextField
           label={t('login.email')}
@@ -48,7 +47,7 @@ export function ForgotPasswordPage() {
         <Button type="submit" size={48} fullWidth loading={request.isPending}>
           {t('recover.submit')}
         </Button>
-      </form>
+      </StackedForm>
     </AuthTemplate>
   );
 }

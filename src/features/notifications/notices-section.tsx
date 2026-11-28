@@ -1,3 +1,6 @@
+import { UnreadIndicator } from '@/shared/ui/atoms/unread-indicator';
+import { VisuallyHidden } from '@/shared/ui/atoms/visually-hidden';
+import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Bell, CalendarX, Medal, Sparkles, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +9,12 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant, formatLocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 import { Button } from '@/shared/ui/atoms/button';
-import { ListRow, ListSection, type ListRowIconTone } from '@/shared/ui/molecules/list-row';
+import {
+  ListMessage,
+  ListRow,
+  ListSection,
+  type ListRowIconTone,
+} from '@/shared/ui/molecules/list-row';
 import {
   type AppNotification,
   noticePayload,
@@ -63,13 +71,13 @@ export function NoticesSection() {
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <Stack gap="2">
       <ListSection title={t('notices.title')} footer={online ? undefined : t('common:onlineOnly')}>
         {online && notices.data === undefined ? (
-          <p className="px-3.5 py-4 text-sm text-ink-2">{t('common:a11y.loading')}</p>
+          <ListMessage>{t('common:a11y.loading')}</ListMessage>
         ) : null}
         {online && notices.data !== undefined && list.length === 0 ? (
-          <p className="px-3.5 py-4 text-sm text-ink-2">{t('notices.empty')}</p>
+          <ListMessage>{t('notices.empty')}</ListMessage>
         ) : null}
         {list.map((notice) => {
           const { icon: Icon, tone } = icons[notice.type];
@@ -86,15 +94,11 @@ export function NoticesSection() {
               title={
                 <>
                   {titleOf(notice)}
-                  {isUnread ? <span className="sr-only">, {t('notices.unread')}</span> : null}
+                  {isUnread ? <VisuallyHidden>, {t('notices.unread')}</VisuallyHidden> : null}
                 </>
               }
               subtitle={subtitleOf(notice)}
-              trailing={
-                isUnread ? (
-                  <span aria-hidden="true" className="size-2 flex-none rounded-full bg-primary" />
-                ) : undefined
-              }
+              trailing={isUnread ? <UnreadIndicator /> : undefined}
               to={target ?? undefined}
               onNavigate={markRead}
             />
@@ -105,13 +109,13 @@ export function NoticesSection() {
         <Button
           variant="ghost"
           size={40}
-          className="self-end"
+          alignEnd
           loading={readAll.isPending}
           onClick={() => readAll.mutate()}
         >
           {t('notices.readAll')}
         </Button>
       ) : null}
-    </div>
+    </Stack>
   );
 }

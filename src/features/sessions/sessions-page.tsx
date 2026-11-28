@@ -1,3 +1,15 @@
+import { RequiredNote } from '@/shared/ui/atoms/required-note';
+import { Card } from '@/shared/ui/atoms/card';
+import { Note } from '@/shared/ui/atoms/note';
+import { FieldLabel } from '@/shared/ui/atoms/field-label';
+import { Inline } from '@/shared/ui/atoms/inline';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { SplitLayout } from '@/shared/ui/templates/split-layout';
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { SideColumn } from '@/shared/ui/templates/side-column';
+import { SessionCalendarBlock } from '@/shared/ui/organisms/session-calendar-block';
+import { FieldGroup } from '@/shared/ui/molecules/field-group';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { useQuery } from '@tanstack/react-query';
 import { fromZonedTime } from 'date-fns-tz';
 import { Clock, Play, Timer } from 'lucide-react';
@@ -24,7 +36,6 @@ import { splitMinutes } from '@/shared/lib/format';
 import { writeLocal } from '@/shared/offline/outbox';
 import { Button } from '@/shared/ui/atoms/button';
 import { Chip } from '@/shared/ui/atoms/chip';
-import { Switch } from '@/shared/ui/atoms/switch';
 import {
   SessionsLockedCalendarIllustration,
   EmptySessionsIllustration,
@@ -146,7 +157,7 @@ export function SessionsPage() {
             </Button>
           }
         />
-        <p className="text-center text-sm text-ink-2">{t('locked.note')}</p>
+        <Note variant="centered">{t('locked.note')}</Note>
       </Page>
     );
   }
@@ -178,9 +189,9 @@ export function SessionsPage() {
 
   return (
     <Page title={t('title')} description={t('subtitle')}>
-      <p className="text-xs text-ink-2">{t('iosNote')}</p>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,40rem)_25rem]">
-        <div className="flex min-w-0 flex-col gap-5">
+      <SupportingText size="xs">{t('iosNote')}</SupportingText>
+      <SplitLayout variant="session">
+        <Stack minWidth gap="5">
           {active ? (
             <Banner
               variant="info"
@@ -193,40 +204,33 @@ export function SessionsPage() {
             </Banner>
           ) : null}
           {block ? (
-            <section className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
-              <p className="text-xs font-semibold text-info-text">
-                {t('start.liveBlock', {
-                  start: formatInstant(block.start_at, timezone, locale, {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  }),
-                  end: formatInstant(block.end_at, timezone, locale, {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  }),
-                })}
-              </p>
-              <p className="text-md font-semibold text-ink">{block.title}</p>
-              <div className="flex items-center justify-between gap-3">
-                <span id="link-block" className="text-sm text-ink">
-                  {t('start.linkToBlock')}
-                </span>
-                <Switch
-                  aria-labelledby="link-block"
-                  checked={linkBlock}
-                  onCheckedChange={setLinkBlock}
-                />
-              </div>
-            </section>
+            <SessionCalendarBlock
+              timeLabel={t('start.liveBlock', {
+                start: formatInstant(block.start_at, timezone, locale, {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                }),
+                end: formatInstant(block.end_at, timezone, locale, {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                }),
+              })}
+              title={block.title}
+              linkLabel={t('start.linkToBlock')}
+              linked={linkBlock}
+              onLinkedChange={setLinkBlock}
+            />
           ) : null}
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-md font-semibold text-ink">
-              {t('start.habit')}{' '}
-              <span className="text-xs font-normal text-ink-2">· {t('start.required')}</span>
-            </legend>
-            <p className="text-xs text-ink-2">{t('start.onlyCalendar')}</p>
+          <FieldGroup
+            legend={
+              <>
+                {t('start.habit')} <RequiredNote>· {t('start.required')}</RequiredNote>
+              </>
+            }
+          >
+            <SupportingText size="xs">{t('start.onlyCalendar')}</SupportingText>
             {(habits.data ?? []).length === 0 ? (
-              <p className="text-sm text-ink-2">{t('noHabits')}</p>
+              <SupportingText size="sm">{t('noHabits')}</SupportingText>
             ) : null}
             {(habits.data ?? []).map((habit) => {
               const reason = unavailableReason(habit);
@@ -247,10 +251,9 @@ export function SessionsPage() {
                 />
               );
             })}
-          </fieldset>
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-md font-semibold text-ink">{t('start.config')}</legend>
-            <div className="flex flex-wrap gap-2">
+          </FieldGroup>
+          <FieldGroup variant="title-spacious" legend={t('start.config')}>
+            <Inline variant="wrap">
               {presetList.map((preset) => (
                 <Chip
                   key={preset.id}
@@ -268,16 +271,16 @@ export function SessionsPage() {
               >
                 {t('start.custom')}
               </Chip>
-            </div>
+            </Inline>
             {presetId === 'custom' ? (
-              <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
+              <Card compact stacked>
                 {(['work_minutes', 'break_minutes', 'cycles'] as const).map((field) => (
-                  <div key={field} className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-ink">
+                  <Inline key={field} variant="between">
+                    <FieldLabel>
                       {t(
                         `custom.${field === 'work_minutes' ? 'work' : field === 'break_minutes' ? 'break' : 'cycles'}`,
                       )}
-                    </span>
+                    </FieldLabel>
                     <Stepper
                       size={44}
                       value={custom[field]}
@@ -288,19 +291,19 @@ export function SessionsPage() {
                       increaseLabel={`${field} +`}
                       onChange={(value) => setCustom((c) => ({ ...c, [field]: value }))}
                     />
-                  </div>
+                  </Inline>
                 ))}
-              </div>
+              </Card>
             ) : null}
-            <p className="text-sm text-ink-2">
+            <SupportingText size="sm">
               {t('start.configDetail', {
                 focus: config.work_minutes,
                 break: config.break_minutes,
                 cycles: config.cycles,
               })}{' '}
               {t('start.endsAt', { time: endsAt })}
-            </p>
-          </fieldset>
+            </SupportingText>
+          </FieldGroup>
           <Button
             size={52}
             icon={<Play size={20} strokeWidth={1.75} aria-hidden="true" />}
@@ -316,8 +319,8 @@ export function SessionsPage() {
           >
             {t('start.manual')}
           </Button>
-        </div>
-        <aside className="flex flex-col gap-4">
+        </Stack>
+        <SideColumn>
           <ListSection title={t('history.today')}>
             {todaySessions.length === 0 ? (
               <EmptyState
@@ -325,7 +328,7 @@ export function SessionsPage() {
                 illustration={<EmptySessionsIllustration />}
                 title={t('history.empty.title')}
                 body={t('history.empty.body')}
-                className="py-6"
+                compact
               />
             ) : (
               todaySessions.map((session) => (
@@ -347,8 +350,8 @@ export function SessionsPage() {
               })}
             />
           </ListSection>
-        </aside>
-      </div>
+        </SideColumn>
+      </SplitLayout>
       <ManualLogDialog
         open={manualOpen}
         habits={habits.data ?? []}
@@ -409,9 +412,7 @@ function ManualLogDialog({
 
   return (
     <Dialog open={open} onClose={onClose} title={t('manual.title')}>
-      <form
-        noValidate
-        className="flex flex-col gap-4"
+      <StackedForm
         onSubmit={(event) => {
           event.preventDefault();
           void save();
@@ -431,8 +432,8 @@ function ManualLogDialog({
           value={date}
           onChange={(event) => setDate(event.target.value)}
         />
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium text-ink">{t('durationMinutes')}</span>
+        <Inline variant="between">
+          <FieldLabel>{t('durationMinutes')}</FieldLabel>
           <Stepper
             value={minutes}
             step={5}
@@ -443,18 +444,18 @@ function ManualLogDialog({
             increaseLabel="+5 min"
             onChange={setMinutes}
           />
-        </div>
+        </Inline>
         <TextAreaField
           label={`${t('manual.note')} ${t('common:actions.optional')}`}
           maxLength={280}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
-        <p className="text-xs text-ink-2">{t('manual.notice')}</p>
+        <SupportingText size="xs">{t('manual.notice')}</SupportingText>
         <Button type="submit" disabled={usable.length === 0}>
           {t('manual.save')}
         </Button>
-      </form>
+      </StackedForm>
     </Dialog>
   );
 }
