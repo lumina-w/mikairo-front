@@ -231,6 +231,7 @@ function HabitForm({
   );
   const content = (
     <>
+      {/* eslint-disable-next-line no-restricted-syntax -- React hoists the modal page title. */}
       {modal ? <title>{t('common:pageTitle', { page: title })}</title> : null}
       {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
       {stale ? <Banner variant="warning">{t('stale')}</Banner> : null}
@@ -599,7 +600,7 @@ function HabitForm({
         title={title}
         onClose={() => void navigate('/today', { replace: true })}
         footer={saveButton}
-        className="h-[90dvh] md:h-[90dvh] md:max-h-[90dvh] md:w-[min(70rem,calc(100vw-2rem))]"
+        size="wide"
       >
         {content}
       </Dialog>
