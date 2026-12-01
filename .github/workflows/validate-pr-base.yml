@@ -11,6 +11,10 @@ permissions:
 
 jobs:
   validate-base:
-    uses: lumina-w/agents/.github/workflows/shared-validate-pr-base.yml@v4
+    uses: lumina-w/agents/.github/workflows/shared-validate-pr-base.yml@chore/align-branch-standards
     with:
       runner-label: ubuntu-latest
+      enforce-branch-name: true
+      dev-standards-ref: v0.6.1
+    secrets:
+      DEV_STANDARDS_DEPLOY_KEY: ${{ secrets.DEV_STANDARDS_DEPLOY_KEY }}
