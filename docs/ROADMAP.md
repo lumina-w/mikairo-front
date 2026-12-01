@@ -12,7 +12,7 @@ its own.
 
 ## MVP (frontend deliverables)
 
-- [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` with lint, types, tests, build, budget, audit, gitleaks and e2e is in place; Lighthouse in CI and the GitHub settings are pending
+- [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` calls `kairo-frontend-ci.yml` for lint, types, tests, build, budget, audit and e2e with a `ci / gate`; gitleaks remains a separate shared check; Lighthouse in CI and the GitHub settings are pending
 - [x] Vite + React + TypeScript skeleton, Tailwind, router and guards
 - [x] API client with CSRF and problem details
 - [x] Dexie schema, outbox, push and pull client, sync report (item 4)
@@ -34,3 +34,7 @@ its own.
 ## Phase 2 and later
 
 Not planned here. See the main roadmap.
+
+## Future proposal: shared product catalog
+
+- When this future work is approved, consume published product data at runtime without a redeploy. Handle stale or unavailable data and offline behavior, respect environment and language, and align any future paid-plan display with backend enforcement. No paid-plan UI is added to the MVP by this proposal. See `kairo-docs/docs/ROADMAP.md`.
