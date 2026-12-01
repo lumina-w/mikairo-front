@@ -105,6 +105,10 @@
     ]
   },
   "pnpm": {
+    "overrides": {
+      "cross-spawn": ">=7.1.0",
+      "ws": ">=8.23.0"
+    },
     "peerDependencyRules": {
       "allowedVersions": {
         "eslint-plugin-jsx-a11y>eslint": "10"
