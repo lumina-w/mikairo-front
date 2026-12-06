@@ -1,4 +1,4 @@
-# Roadmap (kairo-front)
+# Roadmap (mikairo-front)
 
 Last updated: 10-11-2026
 
@@ -6,17 +6,17 @@ Last updated: 10-11-2026
 
 Frontend part of the roadmap. The full roadmap, with Phase 2, Phase 3+ and the
 backlog of ideas, is
-[`kairo-docs/docs/ROADMAP.md`](https://github.com/lumina-w/kairo-docs/blob/main/docs/ROADMAP.md);
+[`mikairo-docs/docs/ROADMAP.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/ROADMAP.md);
 this file only lists what changes in this repository and never adds items of
 its own.
 
 ## MVP (frontend deliverables)
 
-- [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` with lint, types, tests, build, budget, audit, gitleaks and e2e is in place; Lighthouse in CI and the GitHub settings are pending
+- [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` calls `kairo-frontend-ci.yml` for lint, types, tests, build, budget, audit and e2e with a `ci / gate`; gitleaks remains a separate shared check; Lighthouse in CI and the GitHub settings are pending
 - [x] Vite + React + TypeScript skeleton, Tailwind, router and guards
 - [x] API client with CSRF and problem details
 - [x] Dexie schema, outbox, push and pull client, sync report (item 4)
-- [ ] Rule mirror module with shared fixtures (items 5, 9): module and tests done; the shared fixtures (`kairo-docs/docs/quality/fixtures/`) do not exist yet
+- [ ] Rule mirror module with shared fixtures (items 5, 9): module and tests done; the shared fixtures (`mikairo-docs/docs/quality/fixtures/`) do not exist yet
 - [x] Auth screens and Google sign-in (item 1)
 - [x] Categories and habit form, reminders (items 2, 3)
 - [x] Today, Week, Monthly calendar views (items 5 to 9, 12)
@@ -34,3 +34,7 @@ its own.
 ## Phase 2 and later
 
 Not planned here. See the main roadmap.
+
+## Future proposal: shared product catalog
+
+- When this future work is approved, consume published product data at runtime without a redeploy. Handle stale or unavailable data and offline behavior, respect environment and language, and align any future paid-plan display with backend enforcement. No paid-plan UI is added to the MVP by this proposal. See `mikairo-docs/docs/ROADMAP.md`.

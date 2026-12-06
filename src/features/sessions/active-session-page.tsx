@@ -1,7 +1,13 @@
+import { ProgressCaption } from '@/shared/ui/molecules/progress-caption';
+import { Note } from '@/shared/ui/atoms/note';
+import { Center } from '@/shared/ui/atoms/center';
+import { CycleIndicator } from '@/shared/ui/molecules/cycle-indicator';
+import { SplitLayout } from '@/shared/ui/templates/split-layout';
+import { SideColumn } from '@/shared/ui/templates/side-column';
+import { ContentSection } from '@/shared/ui/molecules/content-section';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { useToday } from '@/features/today/use-today';
-import { cn } from '@/shared/lib/cn';
 import { formatNumber, unitSymbolKey } from '@/shared/lib/format';
 import { ProgressBar } from '@/shared/ui/atoms/progress-bar';
 import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
@@ -42,8 +48,8 @@ export function ActiveSessionPage() {
 
   return (
     <Page title={t('title')} heading={active.habitTitle} hideHeading={false}>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
-        <div className="flex justify-center">
+      <SplitLayout variant="timer">
+        <Center>
           <FocusTimer
             phase={state.phase === 'done' ? 'focus' : state.phase}
             paused={state.paused}
@@ -57,21 +63,15 @@ export function ActiveSessionPage() {
             onSkipBreak={() => void skipBreak()}
             onEnd={() => void onEnd()}
           />
-        </div>
-        <aside className="flex flex-col gap-4">
-          {state.phase === 'break' ? (
-            <p className="rounded-card bg-primary-soft p-4 text-sm text-ink">
-              {t('run.breakHint')}
-            </p>
-          ) : null}
+        </Center>
+        <SideColumn>
+          {state.phase === 'break' ? <Note variant="break">{t('run.breakHint')}</Note> : null}
           {item ? (
-            <section
-              aria-labelledby="today-progress"
-              className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
+            <ContentSection
+              id="today-progress"
+              variant="card"
+              title={t('run.todayIn', { habit: active.habitTitle })}
             >
-              <h2 id="today-progress" className="text-md font-semibold text-ink">
-                {t('run.todayIn', { habit: active.habitTitle })}
-              </h2>
               <ProgressBar
                 value={value}
                 min={item.period.minimum}
@@ -79,38 +79,23 @@ export function ActiveSessionPage() {
                 label={active.habitTitle}
                 valueText={`${formatNumber(value, i18n.language)} ${unit}`}
               />
-              <p className="text-xs text-ink-2 tabular-nums">
-                <span className="font-bold text-ink">
-                  {formatNumber(value, i18n.language)} {unit}
-                </span>{' '}
-                ·{' '}
-                {t('common:target.minGoal', {
+              <ProgressCaption
+                value={`${formatNumber(value, i18n.language)} ${unit}`}
+                detail={t('common:target.minGoal', {
                   min: formatNumber(item.period.minimum ?? 0, i18n.language),
                   goal: formatNumber(item.period.target ?? item.period.minimum ?? 0, i18n.language),
                 })}
-              </p>
-            </section>
-          ) : null}
-          <ol
-            aria-label={t('run.cycle', { cycle: state.cycle, total: state.cycles })}
-            className="hidden gap-1.5 lg:flex"
-          >
-            {Array.from({ length: state.cycles }, (_, i) => (
-              <li
-                key={i}
-                className={cn(
-                  'h-2 flex-1 rounded-full',
-                  i < state.cyclesCompleted
-                    ? 'bg-ember'
-                    : i === state.cycle - 1
-                      ? 'bg-ember-soft'
-                      : 'bg-track',
-                )}
               />
-            ))}
-          </ol>
-        </aside>
-      </div>
+            </ContentSection>
+          ) : null}
+          <CycleIndicator
+            label={t('run.cycle', { cycle: state.cycle, total: state.cycles })}
+            cycles={state.cycles}
+            completed={state.cyclesCompleted}
+            current={state.cycle}
+          />
+        </SideColumn>
+      </SplitLayout>
     </Page>
   );
 }

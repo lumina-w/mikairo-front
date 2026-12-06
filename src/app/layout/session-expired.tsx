@@ -1,3 +1,4 @@
+import { IconBadge } from '@/shared/ui/atoms/icon-badge';
 import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -36,9 +37,9 @@ export function SessionExpired() {
       title={t('sessionExpired.title')}
       description={t('sessionExpired.body')}
       icon={
-        <span className="flex size-11 items-center justify-center rounded-full bg-primary-soft text-primary-soft-text">
+        <IconBadge>
           <Lock size={20} strokeWidth={1.75} aria-hidden="true" />
-        </span>
+        </IconBadge>
       }
       footer={
         <Button

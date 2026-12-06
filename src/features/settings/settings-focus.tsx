@@ -1,3 +1,8 @@
+import { FieldLabel } from '@/shared/ui/atoms/field-label';
+import { Inline } from '@/shared/ui/atoms/inline';
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,8 +51,8 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
     max: number,
     step = 1,
   ) => (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-sm font-medium text-ink">{label}</span>
+    <Inline variant="between">
+      <FieldLabel>{label}</FieldLabel>
       <Stepper
         value={value}
         step={step}
@@ -59,12 +64,10 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
         onChange={set}
         size={44}
       />
-    </div>
+    </Inline>
   );
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
+    <StackedForm
       onSubmit={(event) => {
         event.preventDefault();
         if (!name.trim()) {
@@ -97,8 +100,8 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
       {stepper(t('focus.breakLen'), rest, setRest, 0, 60)}
       {stepper(t('focus.cycles'), cycles, setCycles, 1, 12)}
       {stepper(t('focus.longBreak'), longBreak, setLongBreak, 0, 60, 5)}
-      <p className="text-xs text-ink-2">{t('focus.longBreakHelp')}</p>
-      <div className="flex flex-wrap gap-3 [&>*]:flex-1">
+      <SupportingText size="xs">{t('focus.longBreakHelp')}</SupportingText>
+      <Inline variant="equal">
         {preset ? (
           <Button
             variant="dangerGhost"
@@ -116,8 +119,8 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
         <Button type="submit" loading={save.isPending}>
           {t('focus.save')}
         </Button>
-      </div>
-    </form>
+      </Inline>
+    </StackedForm>
   );
 }
 
@@ -130,7 +133,7 @@ export function SettingsFocus() {
   const defaults = (presets.data ?? []).filter((p) => p.is_default);
   const custom = (presets.data ?? []).filter((p) => !p.is_default);
   return (
-    <div className="flex flex-col gap-6">
+    <Stack gap="6">
       {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
       <ListSection title={t('focus.defaults')}>
         {defaults.map((preset) => (
@@ -139,15 +142,13 @@ export function SettingsFocus() {
       </ListSection>
       <ListSection title={t('focus.custom')}>
         {custom.map((preset) => (
-          <button
+          <ListRow
             key={preset.id}
-            type="button"
+            title={preset.name}
+            subtitle={summary(preset, t)}
             disabled={!online}
             onClick={() => setEditing(preset)}
-            className="block w-full text-left hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-          >
-            <ListRow title={preset.name} subtitle={summary(preset, t)} />
-          </button>
+          />
         ))}
       </ListSection>
       <Button
@@ -173,6 +174,6 @@ export function SettingsFocus() {
           />
         ) : null}
       </Dialog>
-    </div>
+    </Stack>
   );
 }

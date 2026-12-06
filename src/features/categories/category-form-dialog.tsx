@@ -1,3 +1,5 @@
+import { Inline } from '@/shared/ui/atoms/inline';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api/problem';
@@ -46,9 +48,7 @@ function CategoryForm({ category, onClose, onSaved, extraAction }: Omit<Props, '
   }
 
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
+    <StackedForm
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -62,13 +62,13 @@ function CategoryForm({ category, onClose, onSaved, extraAction }: Omit<Props, '
         onChange={(event) => setName(event.target.value)}
       />
       <ColorPicker label={t('color')} value={color} onChange={setColor} />
-      <div className="mt-2 flex flex-wrap gap-3 [&>*]:flex-1">
+      <Inline variant="equalMargin">
         {extraAction}
         <Button type="submit" loading={create.isPending || update.isPending}>
           {t('common:actions.save')}
         </Button>
-      </div>
-    </form>
+      </Inline>
+    </StackedForm>
   );
 }
 

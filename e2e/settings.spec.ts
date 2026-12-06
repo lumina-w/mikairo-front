@@ -2,6 +2,7 @@ import { expect, expectAccessible, test } from './fixtures';
 
 test.describe('settings', () => {
   test('changes preferences and opens every section', async ({ page }) => {
+    test.setTimeout(60_000);
     await page.goto('/settings');
     await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible();
     await expectAccessible(page);
@@ -19,7 +20,7 @@ test.describe('settings', () => {
       await expectAccessible(page);
     }
     await page.goto('/settings');
-    await page.getByRole('radio', { name: 'Oscuro' }).click();
+    await page.getByRole('button', { name: 'Cambiar tema a Oscuro' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 

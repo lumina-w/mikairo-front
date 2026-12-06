@@ -1,6 +1,6 @@
-# kairo-front
+# mikairo-front
 
-Offline-first progressive web app of **Kairo**, the habit
+Offline-first progressive web app of **Mikairo**, the habit
 tracking product by Lúmina W, for mobile and desktop.
 
 Last updated: 10-11-2026
@@ -8,8 +8,8 @@ Last updated: 10-11-2026
 **Status: Build phase, MVP only.** Every MVP screen is built (auth and
 onboarding, Today, Week, Calendar, habits and categories, Sessions, Dashboard,
 weekly report, Archive, Shop, Settings), tested against MSW mocks built
-from the contract and checked against a local `kairo-back` `dev`. The visual design
-handoff lives in `kairo-docs/docs/design/`; the API contract is copied in
+from the contract and checked against a local `mikairo-back` `dev`. The visual design
+handoff lives in `mikairo-docs/docs/design/`; the API contract is copied in
 `contract/openapi.yaml`.
 
 ## Getting started
@@ -20,14 +20,25 @@ cp .env.example .env.development.local
 pnpm dev
 ```
 
+Or with Docker:
+
+```bash
+cp .env.example .env.development.local
+docker compose up --build
+```
+
+Use `docker compose --profile preview up --build` to serve the production Nginx
+bundle locally on `http://mikairo-front.localhost:8080`. The Vite app is at `http://mikairo-front.localhost:5174`.
+
 `VITE_MOCKS=all` serves every API module from the contract examples; list
 modules (`me,wallet,...`) to mock only some, or leave it empty and set
-`VITE_DEV_API_PROXY` to use a local `kairo-back`. Every command is listed in
+`VITE_DEV_API_PROXY` to use a local `mikairo-back`. Every command is listed in
 [`CLAUDE.md`](CLAUDE.md#commands).
 
-## Role within Kairo
+## Role within Mikairo
 
-- The only client of the `kairo-back` API (`/api/v1/`, same origin).
+- The authenticated client of the `mikairo-back` API (`/api/v1/`, same origin)
+  and consumer of the public product catalog (`/api/v1/public/*`).
 - Works offline: reads from IndexedDB, writes through an outbox, syncs when
   the connection returns.
 - Renders the Today, Week, Monthly calendar, Sessions, Dashboard, Archive and
@@ -48,14 +59,14 @@ modules (`me,wallet,...`) to mock only some, or leave it empty and set
 | Local data | Dexie.js (IndexedDB) with an outbox of pending changes | ADR 0003 |
 | Charts | Recharts; GitHub-style heatmap as an own component | ADR 0002 |
 | i18n | react-i18next, `es` and `en` | ADR 0008 |
-| Hosting | Static build served by the reverse proxy on the Hostinger VPS | ADR 0007 |
+| Hosting | Nginx Docker image published to GHCR and served behind the reverse proxy on the Hostinger VPS | ADR 0007 |
 
-ADRs live in `kairo-docs/docs/adr/`.
+ADRs live in `mikairo-docs/docs/adr/`.
 
 ## Documentation
 
 Frontend-specific documents only. Everything product-wide is in
-[`kairo-docs`](https://github.com/lumina-w/kairo-docs).
+[`mikairo-docs`](https://github.com/lumina-w/mikairo-docs).
 
 | Document | Content |
 |---|---|
@@ -68,7 +79,7 @@ Frontend-specific documents only. Everything product-wide is in
 | [`docs/checkpoints/`](docs/checkpoints/) | Frontend part of each dated checkpoint |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this repository |
 
-Product-wide values: `kairo-docs/docs/VARIABLES.md`.
+Product-wide values: `mikairo-docs/docs/VARIABLES.md`.
 
 ## Working here
 

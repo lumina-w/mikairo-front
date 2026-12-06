@@ -66,6 +66,32 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/features/**/*.tsx', 'src/app/**/*.tsx'],
+    ignores: ['**/*.test.tsx', '**/*.stories.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'No HTML injection: every user text is rendered escaped.',
+        },
+        {
+          selector:
+            "CallExpression[callee.object.name='localStorage'][callee.property.name='setItem'] > Literal[value=/token|session|csrf/i]",
+          message: 'Never store tokens or session data in localStorage.',
+        },
+        {
+          selector: 'JSXOpeningElement[name.name=/^[a-z]/]',
+          message: 'Use UI components instead of native elements in screens and containers.',
+        },
+        {
+          selector: 'JSXAttribute[name.name=/^(className|style)$/]',
+          message: 'Keep presentation styles in shared UI components.',
+        },
+      ],
+    },
+  },
+  {
     files: ['scripts/**/*.mjs', '*.config.{js,ts}', 'e2e/**/*.ts'],
     languageOptions: { globals: { ...globals.node } },
     rules: { 'no-console': 'off' },

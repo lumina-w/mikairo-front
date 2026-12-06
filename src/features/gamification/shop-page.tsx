@@ -1,3 +1,6 @@
+import { TransactionAmount } from '@/shared/ui/atoms/transaction-amount';
+import { SplitLayout } from '@/shared/ui/templates/split-layout';
+import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus, Shield } from 'lucide-react';
 import { useState } from 'react';
@@ -9,9 +12,9 @@ import { formatInstant, formatLocalDate } from '@/shared/lib/dates';
 import { formatNumber } from '@/shared/lib/format';
 import { db } from '@/shared/offline/db';
 import { Button } from '@/shared/ui/atoms/button';
-import { CoinIcon } from '@/shared/ui/atoms/svg.gen';
+import { WalletBalanceCard } from '@/shared/ui/organisms/wallet-balance-card';
 import { Banner } from '@/shared/ui/molecules/banner';
-import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
+import { ListMessage, ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { StreakShieldCard } from '@/shared/ui/organisms/streak-shield-card';
 import { toast } from '@/shared/ui/organisms/toast-store';
@@ -44,14 +47,6 @@ function errorKey(error: unknown): string {
     if (SHOP_ERRORS.has(error.code)) return `errors.${error.code}`;
   }
   return 'errors.generic';
-}
-
-function Pill({ children }: { children: string }) {
-  return (
-    <span className="inline-flex items-center rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-ink-2">
-      {children}
-    </span>
-  );
 }
 
 /** Coin shop (14a, 14b): balance, ways to earn, periods to protect (R19), the freeze card and the activity. */
@@ -134,32 +129,18 @@ export function ShopPage() {
 
   return (
     <Page title={t('title')}>
-      <div className="grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex flex-col gap-4">
+      <SplitLayout variant="shop">
+        <Stack gap="4">
           {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
-          <section
-            aria-labelledby="shop-balance"
-            className="flex flex-col gap-3 rounded-sheet bg-gold-soft p-5"
-          >
-            <h2 id="shop-balance" className="text-sm font-medium text-gold-text">
-              {t('balance')}
-            </h2>
-            <p className="flex items-center gap-3 text-4xl font-semibold tracking-tight text-ink tabular-nums">
-              <CoinIcon width={36} height={36} aria-hidden="true" />
-              {formatNumber(balance, locale, 0)}
-            </p>
-            <div>
-              <h3 className="sr-only">{t('earnTitle')}</h3>
-              <ul className="flex flex-wrap gap-1.5">
-                <li>
-                  <Pill>{t('earn.min', { coins: wallet.data.coins_per_minimum })}</Pill>
-                </li>
-                <li>
-                  <Pill>{t('earn.goal', { coins: wallet.data.coins_per_target })}</Pill>
-                </li>
-              </ul>
-            </div>
-          </section>
+          <WalletBalanceCard
+            title={t('balance')}
+            balance={formatNumber(balance, locale, 0)}
+            earnTitle={t('earnTitle')}
+            rewards={[
+              t('earn.min', { coins: wallet.data.coins_per_minimum }),
+              t('earn.goal', { coins: wallet.data.coins_per_target }),
+            ]}
+          />
           <StreakShieldCard
             owned={available_freezes}
             max={streak_freeze_max_available}
@@ -200,14 +181,12 @@ export function ShopPage() {
               ))}
             </ListSection>
           ) : null}
-        </div>
+        </Stack>
         <ListSection title={t('history.title')}>
           {transactions.data === undefined ? (
-            <p className="px-3.5 py-4 text-sm text-ink-2">
-              {online ? t('common:a11y.loading') : t('common:onlineOnly')}
-            </p>
+            <ListMessage>{online ? t('common:a11y.loading') : t('common:onlineOnly')}</ListMessage>
           ) : transactions.data.length === 0 ? (
-            <p className="px-3.5 py-4 text-sm text-ink-2">{t('history.empty')}</p>
+            <ListMessage>{t('history.empty')}</ListMessage>
           ) : (
             transactions.data.map((tx) => {
               const plus = tx.amount > 0;
@@ -233,23 +212,17 @@ export function ShopPage() {
                         })
                   }
                   value={
-                    <span
-                      className={
-                        plus
-                          ? 'font-semibold text-success-text tabular-nums'
-                          : 'font-semibold text-ink tabular-nums'
-                      }
-                    >
-                      {plus ? '+' : '−'}
-                      {formatNumber(Math.abs(tx.amount), locale, 0)}
-                    </span>
+                    <TransactionAmount
+                      positive={plus}
+                      value={formatNumber(Math.abs(tx.amount), locale, 0)}
+                    />
                   }
                 />
               );
             })
           )}
         </ListSection>
-      </div>
+      </SplitLayout>
       <ConfirmDialog
         open={pending !== null}
         title={t('shield.applyTitle', { habit: pending?.habitTitle ?? '' })}

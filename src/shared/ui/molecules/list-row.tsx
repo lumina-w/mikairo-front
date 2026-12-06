@@ -29,6 +29,8 @@ interface ListRowProps {
   to?: string;
   /** Runs before navigating (rows with `to`), e.g. to mark a notice as read. */
   onNavigate?: () => void;
+  onClick?: () => void;
+  disabled?: boolean;
   danger?: boolean;
 }
 
@@ -42,6 +44,8 @@ export function ListRow({
   trailing,
   to,
   onNavigate,
+  onClick,
+  disabled = false,
   danger = false,
 }: ListRowProps) {
   const content = (
@@ -86,6 +90,18 @@ export function ListRow({
     >
       {content}
     </Link>
+  ) : onClick ? (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        base,
+        'text-left hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:opacity-60',
+      )}
+    >
+      {content}
+    </button>
   ) : (
     <div className={base}>{content}</div>
   );
@@ -114,4 +130,9 @@ export function ListSection({
       {footer ? <p className="px-1 text-xs text-ink-2">{footer}</p> : null}
     </section>
   );
+}
+
+/** Empty and loading messages inside a list section. */
+export function ListMessage({ children }: { children: ReactNode }) {
+  return <p className="px-3.5 py-4 text-sm text-ink-2">{children}</p>;
 }

@@ -1,3 +1,5 @@
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,9 +15,8 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { NoticesSection } from '@/features/notifications/notices-section';
 import { api, unwrap } from '@/shared/api/client';
 import { db } from '@/shared/offline/db';
-import { Button } from '@/shared/ui/atoms/button';
 import { Switch } from '@/shared/ui/atoms/switch';
-import { NotificationsBlockedIllustration } from '@/shared/ui/atoms/svg.gen';
+import { NotificationsBlockedCard } from '@/shared/ui/organisms/notifications-blocked-card';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 
@@ -53,7 +54,7 @@ export function SettingsNotifications() {
   const steps = t('notifications.blockedSteps', { returnObjects: true }) as string[];
 
   return (
-    <div className="flex flex-col gap-6">
+    <Stack gap="6">
       <NoticesSection />
       {permission === 'default' ? (
         <Banner
@@ -68,21 +69,15 @@ export function SettingsNotifications() {
         </Banner>
       ) : null}
       {permission === 'denied' ? (
-        <section className="flex flex-col items-start gap-3 rounded-card bg-warning-soft p-4">
-          <NotificationsBlockedIllustration className="size-16" />
-          <h2 className="text-md font-semibold text-ink">{t('notifications.blockedTitle')}</h2>
-          <p className="text-sm text-ink">{t('notifications.blockedBody')}</p>
-          <ol className="flex flex-col gap-1 text-sm text-ink">
-            {steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-          <Button variant="secondary" size={40} onClick={() => window.location.reload()}>
-            {t('common:actions.reload')}
-          </Button>
-        </section>
+        <NotificationsBlockedCard
+          title={t('notifications.blockedTitle')}
+          body={t('notifications.blockedBody')}
+          steps={steps}
+          reloadLabel={t('common:actions.reload')}
+          onReload={() => window.location.reload()}
+        />
       ) : null}
-      <p className="text-xs text-ink-2">{t('notifications.iosNote')}</p>
+      <SupportingText size="xs">{t('notifications.iosNote')}</SupportingText>
       <ListSection
         title={t('notifications.reminders')}
         footer={permission === 'denied' ? t('notifications.remindersKept') : undefined}
@@ -123,6 +118,6 @@ export function SettingsNotifications() {
           />
         ))}
       </ListSection>
-    </div>
+    </Stack>
   );
 }

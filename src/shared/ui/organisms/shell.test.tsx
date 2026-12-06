@@ -23,6 +23,11 @@ describe('HeaderBar', () => {
     const onSync = vi.fn();
     const { container, user } = renderUi(
       <HeaderBar
+        locale="es"
+        theme="system"
+        preferencesPending={false}
+        onLocaleChange={() => undefined}
+        onThemeChange={() => undefined}
         weekTitle="Semana 46"
         weekRange="9 al 15 nov"
         coins={145}
@@ -49,9 +54,13 @@ describe('navigation', () => {
   });
 
   it('lists primary and secondary sidebar items', async () => {
-    const { container } = renderUi(<SideNav />, { route: '/week' });
+    const { container } = renderUi(
+      <SideNav profile={{ displayName: 'Ana', email: 'ana@example.com' }} />,
+      { route: '/week' },
+    );
     expect(screen.getByRole('link', { name: 'Semana' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getAllByRole('list')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Ana/ })).toHaveAttribute('href', '/settings');
     await expectNoAxeViolations(container);
   });
 });

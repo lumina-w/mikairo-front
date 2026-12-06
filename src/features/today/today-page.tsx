@@ -1,8 +1,14 @@
+import { AppLink } from '@/shared/ui/molecules/app-link';
+import { ResponsiveVisibility } from '@/shared/ui/atoms/responsive-visibility';
+import { ListItem } from '@/shared/ui/atoms/list-item';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { SplitLayout } from '@/shared/ui/templates/split-layout';
+import { SideColumn } from '@/shared/ui/templates/side-column';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Play, Plus, Timer, Upload } from 'lucide-react';
+import { BarChart3, Plus, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useCategories } from '@/features/categories/use-categories';
 import { useFreezeOffers } from '@/features/gamification/use-gamification';
@@ -15,17 +21,20 @@ import {
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
-import { formatInstant, hourIn, isoWeekday, weekInfo, type WeekStartDay } from '@/shared/lib/dates';
+import { formatInstant, hourIn, weekInfo, type WeekStartDay } from '@/shared/lib/dates';
 import { formatPercent, unitSymbolKey } from '@/shared/lib/format';
 import { r3DayStatus, r4DayStatus, r9NextMilestone, stepFor } from '@/shared/lib/rules';
 import { Button } from '@/shared/ui/atoms/button';
-import { ProgressRing } from '@/shared/ui/atoms/progress-ring';
+import { TodaySummary } from '@/shared/ui/organisms/today-summary';
+import { CalendarBlockList } from '@/shared/ui/organisms/calendar-block-list';
+import { HabitSection } from '@/shared/ui/organisms/habit-section';
 import type { HabitStatus } from '@/shared/ui/atoms/status-pill';
 import { EmptyTodayIllustration } from '@/shared/ui/atoms/svg.gen';
 import { ActionBanner, Banner } from '@/shared/ui/molecules/banner';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { HabitCard, type HabitCardData } from '@/shared/ui/organisms/habit-card';
+import { WeekStrip } from '@/shared/ui/organisms/week-strip';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
@@ -35,7 +44,6 @@ import {
   useLogActions,
   usePendingHabits,
   useToday,
-  type Today,
   type TodayHabit,
 } from './use-today';
 
@@ -197,7 +205,7 @@ export function TodayPage() {
     const card = toCard(item);
     const status = statusOf(item);
     return (
-      <li key={item.habit.id}>
+      <ListItem key={item.habit.id}>
         <HabitCard
           habit={card}
           status={status}
@@ -213,82 +221,28 @@ export function TodayPage() {
           onStartSession={() => void navigate(`/sessions?habit=${item.habit.id}`)}
           onOpenSession={() => void navigate('/sessions/active')}
         />
-      </li>
+      </ListItem>
     );
   }
 
   const blocks = data.calendar_blocks;
   const summary = (
-    <section
-      aria-labelledby="summary-title"
-      className="flex items-center gap-4 rounded-card border border-border bg-surface p-4"
-    >
-      <ProgressRing ratio={ratio} />
-      <div className="min-w-0">
-        <h2 id="summary-title" className="text-md font-semibold text-ink">
-          {t('summary.title', { done: data.summary.met, total: due })}
-        </h2>
-        <p className="text-sm text-ink-2">
-          {data.summary.pending > 0
-            ? t('summary.pending', { count: data.summary.pending })
-            : due > 0
-              ? t('summary.allDone')
-              : t('summary.none')}
-          {due > 0 ? ` · ${formatPercent(ratio, locale)}` : ''}
-        </p>
-      </div>
-    </section>
+    <TodaySummary
+      ratio={ratio}
+      title={t('summary.title', { done: data.summary.met, total: due })}
+      description={`${data.summary.pending > 0 ? t('summary.pending', { count: data.summary.pending }) : due > 0 ? t('summary.allDone') : t('summary.none')}${due > 0 ? ` · ${formatPercent(ratio, locale)}` : ''}`}
+    />
   );
   const blockList =
     blocks.length > 0 ? (
-      <section aria-labelledby="blocks-title" className="flex flex-col gap-2">
-        <h2 id="blocks-title" className="text-md font-semibold text-ink">
-          {t('blocks.title')}
-        </h2>
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
-          {blocks.map((block) => (
-            <li key={block.instance} className="flex items-center gap-3 px-4 py-3">
-              <span
-                className={
-                  block.in_progress
-                    ? 'h-10 w-1 rounded-full bg-primary'
-                    : 'h-10 w-1 rounded-full bg-border'
-                }
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-info-text tabular-nums">
-                  {formatInstant(block.start_at, timezone, locale, {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                  –
-                  {formatInstant(block.end_at, timezone, locale, {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                </p>
-                <p className="truncate text-md font-medium text-ink">{block.title}</p>
-              </div>
-              {block.habits[0] ? (
-                <Button
-                  size={40}
-                  variant={block.in_progress ? 'primary' : 'outline'}
-                  icon={<Play size={16} strokeWidth={1.75} aria-hidden="true" />}
-                  aria-label={`${t('card.startSession')}: ${block.title}`}
-                  onClick={() =>
-                    void navigate(
-                      `/sessions?habit=${block.habits[0] ?? ''}&block=${block.instance}`,
-                    )
-                  }
-                >
-                  {t('card.startSession')}
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <CalendarBlockList
+        blocks={blocks}
+        title={t('blocks.title')}
+        actionLabel={t('card.startSession')}
+        timezone={timezone}
+        locale={locale}
+        onStart={(habit, instance) => void navigate(`/sessions?habit=${habit}&block=${instance}`)}
+      />
     ) : null;
 
   return (
@@ -359,64 +313,47 @@ export function TodayPage() {
             </Button>
           }
           secondaryAction={
-            <Link
-              to="/settings/import"
-              className="inline-flex min-h-tap items-center gap-2 font-semibold"
-            >
+            <AppLink to="/settings/import" variant="actionIcon">
               <Upload size={16} strokeWidth={1.75} aria-hidden="true" />
               {t('empty.import')}
-            </Link>
+            </AppLink>
           }
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
-          <div className="flex min-w-0 flex-col gap-6">
-            <div className="flex flex-col gap-4 lg:hidden">
+        <SplitLayout variant="default">
+          <Stack minWidth gap="6">
+            <ResponsiveVisibility show="mobile" stacked>
               {summary}
               {blockList}
-            </div>
+            </ResponsiveVisibility>
             {sections.pending.length + sections.done.length > 0 ? (
-              <section aria-labelledby="build-title" className="flex flex-col gap-3">
-                <h2
-                  id="build-title"
-                  className="flex items-baseline justify-between gap-2 text-md font-semibold text-ink"
-                >
-                  {t('sections.build')}
-                  {sections.pending.length > 0 ? (
-                    <span className="text-xs font-medium text-ink-2">
-                      {t('sections.pendingCount', { count: sections.pending.length })}
-                    </span>
-                  ) : null}
-                </h2>
-                <ul className="grid gap-3 md:grid-cols-2">{sections.pending.map(renderCard)}</ul>
-                {sections.done.length > 0 ? (
-                  <>
-                    <h3 className="mt-2 text-sm font-semibold text-ink-2">
-                      {t('sections.doneToday')}
-                    </h3>
-                    <ul className="grid gap-3 md:grid-cols-2">{sections.done.map(renderCard)}</ul>
-                  </>
-                ) : null}
-              </section>
+              <HabitSection
+                id="build-title"
+                title={t('sections.build')}
+                note={
+                  sections.pending.length > 0
+                    ? t('sections.pendingCount', { count: sections.pending.length })
+                    : undefined
+                }
+                items={sections.pending.map(renderCard)}
+                secondaryTitle={t('sections.doneToday')}
+                secondaryItems={sections.done.map(renderCard)}
+              />
             ) : null}
             {sections.quit.length > 0 ? (
-              <section aria-labelledby="quit-title" className="flex flex-col gap-3">
-                <h2 id="quit-title" className="text-md font-semibold text-ink">
-                  {t('sections.quit')}
-                </h2>
-                <ul className="grid gap-3 md:grid-cols-2">{sections.quit.map(renderCard)}</ul>
-              </section>
+              <HabitSection
+                id="quit-title"
+                title={t('sections.quit')}
+                items={sections.quit.map(renderCard)}
+              />
             ) : null}
-          </div>
-          <aside
-            aria-label={t('summary.title', { done: data.summary.met, total: due })}
-            className="hidden flex-col gap-4 lg:sticky lg:top-24 lg:flex lg:self-start"
-          >
+          </Stack>
+          <SideColumn sticky label={t('summary.title', { done: data.summary.met, total: due })}>
             {summary}
             {blockList}
             <WeekStrip days={data.week_days} today={data.date} locale={locale} />
-          </aside>
-        </div>
+          </SideColumn>
+        </SplitLayout>
       )}
       <ConfirmDialog
         open={Boolean(relapse)}
@@ -431,61 +368,5 @@ export function TodayPage() {
         }}
       />
     </Page>
-  );
-}
-
-/**
- * Desktop week strip (the "Esta semana" aside) from `Today.week_days`: one
- * request for the whole screen. Days after today show no percentage, since
- * nothing of them is evaluated yet.
- */
-function WeekStrip({
-  days,
-  today,
-  locale,
-}: {
-  days: Today['week_days'];
-  today: string;
-  locale: string;
-}) {
-  const { t } = useTranslation('common');
-  const short = t('weekdays.short', { returnObjects: true }) as string[];
-  const long = t('weekdays.long', { returnObjects: true }) as string[];
-  return (
-    <section
-      aria-label={t('nav.week')}
-      className="rounded-card border border-border bg-surface p-4"
-    >
-      <ul className="grid grid-cols-7 gap-1">
-        {days.map((day) => {
-          const isToday = day.date === today;
-          const completion = day.date <= today ? day.completion_rate : null;
-          const pct = completion == null ? '' : formatPercent(completion, locale);
-          return (
-            <li
-              key={day.date}
-              aria-label={`${long[isoWeekday(day.date) - 1] ?? ''}${pct ? `: ${pct}` : ''}`}
-              className={
-                isToday
-                  ? 'border-1.5 flex flex-col items-center gap-1 rounded-control border-primary bg-primary-soft py-2'
-                  : 'flex flex-col items-center gap-1 rounded-control border border-dashed border-border py-2'
-              }
-            >
-              <span className="text-xs font-semibold text-ink-2">
-                {short[isoWeekday(day.date) - 1]}
-              </span>
-              <span className="min-h-4 text-2xs text-primary-soft-text tabular-nums">{pct}</span>
-            </li>
-          );
-        })}
-      </ul>
-      <Link
-        to="/week"
-        className="mt-3 inline-flex min-h-tap items-center gap-1 text-sm font-semibold"
-      >
-        <Timer size={16} strokeWidth={1.75} aria-hidden="true" />
-        {t('nav.week')}
-      </Link>
-    </section>
   );
 }

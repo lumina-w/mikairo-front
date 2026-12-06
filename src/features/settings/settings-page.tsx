@@ -1,9 +1,16 @@
+import { Note } from '@/shared/ui/atoms/note';
+import { StatusText } from '@/shared/ui/atoms/status-text';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { PanelSection } from '@/shared/ui/molecules/panel-section';
+import { ControlGroup } from '@/shared/ui/molecules/control-group';
 import {
   Bell,
+  BookOpen,
   CalendarDays,
   Download,
   Lock,
   LogOut,
+  Mail,
   MonitorSmartphone,
   RefreshCw,
   Smartphone,
@@ -16,17 +23,18 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Route, Routes, useNavigate } from 'react-router';
 import { env } from '@/app/env/env';
-import { applyTheme } from '@/app/theme';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useLogout } from '@/features/auth/use-auth';
 import { ImportWizard } from '@/features/imports/import-wizard';
 import { useCalendarIntegration } from '@/features/integrations/use-calendar';
+import { usePublicProduct } from '@/shared/api/catalog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { deviceTimeZone } from '@/shared/lib/dates';
 import { useSyncStore } from '@/shared/offline/sync-store';
 import { Button } from '@/shared/ui/atoms/button';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
+import { ExternalListRow } from '@/shared/ui/molecules/external-list-row';
 import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
 import { SelectField } from '@/shared/ui/molecules/select-field';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
@@ -58,13 +66,14 @@ function iconOf(Icon: typeof User) {
 
 /** Settings index (15a, 15h): profile, preferences, calendar, notifications and focus, data and privacy, app. */
 function SettingsIndex() {
-  const { t, i18n } = useTranslation(['settings', 'common', 'onboarding', 'auth']);
+  const { t } = useTranslation(['settings', 'common', 'onboarding', 'auth']);
   const navigate = useNavigate();
   const online = useOnline();
   const me = useMe();
   const update = useUpdateMe();
   const logout = useLogout();
   const calendar = useCalendarIntegration({ enabled: online });
+  const product = usePublicProduct();
   const pending = useSyncStore((state) => state.pendingCount);
   const install = useInstallPrompt();
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -86,33 +95,12 @@ function SettingsIndex() {
   const save = (patch: Parameters<typeof update.mutate>[0]) => update.mutate(patch);
 
   return (
-    <div className="flex flex-col gap-6">
+    <Stack gap="6">
       <ListSection title={t('sections.profile')}>
         <ListRow icon={iconOf(User)} title={user.display_name} subtitle={user.email} />
       </ListSection>
-      <section
-        aria-labelledby="prefs"
-        className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4"
-      >
-        <h2 id="prefs" className="text-caption font-semibold tracking-wide text-ink-2 uppercase">
-          {t('sections.preferences')}
-        </h2>
+      <PanelSection id="prefs" title={t('sections.preferences')}>
         {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink">{t('preferences.language')}</span>
-          <SegmentedControl
-            label={t('preferences.language')}
-            value={user.locale}
-            onChange={(locale) => {
-              void i18n.changeLanguage(locale);
-              save({ locale });
-            }}
-            options={[
-              { value: 'es', label: t('preferences.spanish') },
-              { value: 'en', label: t('preferences.english') },
-            ]}
-          />
-        </div>
         <SelectField
           label={t('preferences.timezone')}
           value={user.timezone}
@@ -120,8 +108,7 @@ function SettingsIndex() {
           options={zones}
           onChange={(event) => save({ timezone: event.target.value })}
         />
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink">{t('preferences.weekStart')}</span>
+        <ControlGroup label={t('preferences.weekStart')}>
           <SegmentedControl
             label={t('preferences.weekStart')}
             value={String(user.week_start_day)}
@@ -132,24 +119,8 @@ function SettingsIndex() {
               { value: '5', label: t('onboarding:step1.saturday') },
             ]}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink">{t('preferences.theme')}</span>
-          <SegmentedControl
-            label={t('preferences.theme')}
-            value={user.theme}
-            onChange={(theme) => {
-              applyTheme(theme);
-              save({ theme });
-            }}
-            options={[
-              { value: 'light', label: t('preferences.light') },
-              { value: 'dark', label: t('preferences.dark') },
-              { value: 'system', label: t('preferences.system') },
-            ]}
-          />
-        </div>
-      </section>
+        </ControlGroup>
+      </PanelSection>
       <ListSection title={t('sections.calendar')}>
         <ListRow
           icon={iconOf(CalendarDays)}
@@ -176,18 +147,12 @@ function SettingsIndex() {
           to="/settings/sessions"
         />
         {env.privacyPolicyUrl ? (
-          <a
+          <ExternalListRow
             href={env.privacyPolicyUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="flex min-h-14 items-center gap-3 px-3.5 py-2.5 text-md font-medium text-ink hover:bg-sunken"
-          >
-            <span className="flex size-9 items-center justify-center rounded-control bg-sunken text-ink-2">
-              {iconOf(Lock)}
-            </span>
-            {t('privacy.policy')}
-            <span className="sr-only">{t('common:a11y.newWindow')}</span>
-          </a>
+            icon={iconOf(Lock)}
+            title={t('privacy.policy')}
+            newWindowLabel={t('common:a11y.newWindow')}
+          />
         ) : null}
         <ListRow
           icon={iconOf(Trash2)}
@@ -203,7 +168,7 @@ function SettingsIndex() {
           subtitle={t('app.installHelp')}
           trailing={
             install.installed ? (
-              <span className="text-xs font-medium text-success-text">{t('app.installed')}</span>
+              <StatusText>{t('app.installed')}</StatusText>
             ) : (
               <Button size={40} disabled={!install.canPrompt} onClick={() => void install.prompt()}>
                 {t('app.installBtn')}
@@ -212,7 +177,23 @@ function SettingsIndex() {
           }
         />
         {install.ios && !install.installed ? (
-          <p className="px-3.5 pb-3 text-xs text-ink-2">{t('app.iosHelp')}</p>
+          <Note variant="footnote">{t('app.iosHelp')}</Note>
+        ) : null}
+        {product.data?.docs_url ? (
+          <ExternalListRow
+            href={product.data.docs_url}
+            icon={iconOf(BookOpen)}
+            title={t('app.docs')}
+            newWindowLabel={t('common:a11y.newWindow')}
+          />
+        ) : null}
+        {product.data?.support_email || env.supportEmail ? (
+          <ExternalListRow
+            href={`mailto:${product.data?.support_email || env.supportEmail}`}
+            icon={iconOf(Mail)}
+            title={t('app.support')}
+            newWindowLabel={t('common:a11y.newWindow')}
+          />
         ) : null}
         <ListRow title={t('app.version')} value={`${__APP_VERSION__} · MVP`} />
       </ListSection>
@@ -233,7 +214,7 @@ function SettingsIndex() {
           void logout.mutateAsync().finally(() => void navigate('/login', { replace: true }))
         }
       />
-    </div>
+    </Stack>
   );
 }
 
