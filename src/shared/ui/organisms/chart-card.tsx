@@ -19,6 +19,7 @@ export function ChartCard({
   table,
   children,
   interactive = false,
+  wide = false,
   className,
 }: {
   title: string;
@@ -30,6 +31,7 @@ export function ChartCard({
    * per cell): it is not hidden and its table renders only on demand.
    */
   interactive?: boolean;
+  wide?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation('common');
@@ -37,7 +39,7 @@ export function ChartCard({
   const tableId = useId();
   return (
     <section
-      className={`flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 ${className ?? ''}`}
+      className={`flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 ${wide ? 'lg:col-span-2' : ''} ${className ?? ''}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">

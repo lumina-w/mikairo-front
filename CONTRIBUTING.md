@@ -1,4 +1,4 @@
-# Contributing to kairo-front
+# Contributing to mikairo-front
 
 This repository follows the Lúmina W standard shared by the TerraCore
 repositories: the git flow, commit format and PR rules come from
@@ -46,9 +46,9 @@ single line the TerraCore repositories carry.
 
 ## Review checklist
 
-- Scope: the change stays inside the MVP (`kairo-docs/docs/product/mvp-scope.md`).
-- Contract: every API call matches `kairo-docs/docs/api/openapi.yaml`; rule
-  computations match `kairo-docs/docs/product/business-rules.md`.
+- Scope: the change stays inside the MVP (`mikairo-docs/docs/product/mvp-scope.md`).
+- Contract: every API call matches `mikairo-docs/docs/api/openapi.yaml`; rule
+  computations match `mikairo-docs/docs/product/business-rules.md`.
 - Offline: reads from Dexie, writes through the outbox, works with the network
   off or says why it cannot.
 - Language: English in code and docs; user-facing strings in `es` and `en`.
@@ -59,7 +59,7 @@ single line the TerraCore repositories carry.
 ## Definition of done
 
 Documentation phase: every item of the review checklist holds and internal
-links resolve. Build phase: `kairo-docs/docs/quality/definition-of-done.md`,
+links resolve. Build phase: `mikairo-docs/docs/quality/definition-of-done.md`,
 plus the frontend commands (format check, lint, typecheck, tests, build,
 audit) passing locally and in CI. The commands are
 placeholders in `CLAUDE.md` until the project exists.
@@ -95,8 +95,14 @@ Pending, in GitHub settings (needs admin rights):
 4. Secrets: `PROMOTE_TOKEN` (organization), `DEV_STANDARDS_DEPLOY_KEY` (a
    read-only deploy key of `dev-standards`, in the Actions and Dependabot
    stores), `GITLEAKS_LICENSE` (Actions and Dependabot stores).
-5. Give this repository access to the organization's self-hosted runner group
-   (`["self-hosted", "build", "lumina-w"]`).
+5. Give this repository access to the runner group `mikairo-build`, which
+   holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
+   image runners (`["self-hosted", "image", "mikairo"]`). While the repo is
+   private, no job uses GitHub-hosted runners: the quality job uses the
+   image runner for memory, and the e2e job and image publish use it for
+   `apt-get` or Docker. Other jobs run on the build runner. Since 2026-12-06
+   the repo is public for a while (owner decision) and every job runs on
+   `ubuntu-latest`.
 
 When the application code arrives:
 

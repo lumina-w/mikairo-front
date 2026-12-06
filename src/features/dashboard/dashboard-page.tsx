@@ -1,4 +1,8 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Flame, Target, Timer } from 'lucide-react';
+import { OverflowRegion } from '@/shared/ui/atoms/overflow-region';
+import { CardGrid } from '@/shared/ui/templates/card-grid';
+import { DashboardFilters } from '@/shared/ui/organisms/dashboard-filters';
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { AlertTriangle, Flame, Target, Timer } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -18,11 +22,8 @@ import {
   type WeekStartDay,
 } from '@/shared/lib/dates';
 import { capitalizeFirst, formatNumber, formatPercent, splitMinutes } from '@/shared/lib/format';
-import { Button, IconButton } from '@/shared/ui/atoms/button';
-import { CategoryDot } from '@/shared/ui/atoms/category-dot';
-import { Chip } from '@/shared/ui/atoms/chip';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
-import { EmptyDashboardIllustration } from '@/shared/ui/atoms/svg.gen';
+import { Button } from '@/shared/ui/atoms/button';
+import { DashboardEmptyArt } from '@/shared/ui/molecules/app-illustrations';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
 import { KpiCard } from '@/shared/ui/molecules/kpi-card';
@@ -34,6 +35,7 @@ import { TrendLine } from '@/shared/ui/organisms/charts/trend-line';
 import { Heatmap, type HeatCell, type HeatLevel } from '@/shared/ui/organisms/heatmap';
 import { PlannedVsLogged } from '@/shared/ui/organisms/planned-vs-logged';
 import { Page } from '@/shared/ui/templates/page';
+import { DashboardSkeleton } from '@/shared/ui/templates/dashboard-skeleton';
 import {
   anchorFor,
   quarterOf,
@@ -48,32 +50,6 @@ const KINDS = { all: undefined, build: 'positive', quit: 'negative' } as const s
   HabitKind | undefined
 >;
 type KindFilter = keyof typeof KINDS;
-
-function DashboardSkeleton({ label }: { label: string }) {
-  return (
-    <div role="status" aria-label={label} className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div
-            key={index}
-            className="flex h-24 flex-col gap-2.5 rounded-card border border-border bg-surface p-3.5"
-          >
-            <Skeleton className="h-2.5 w-3/5" />
-            <Skeleton className="h-6 w-2/5" />
-            <Skeleton className="h-2.5 w-1/2" />
-          </div>
-        ))}
-      </div>
-      <div className="flex h-50 flex-col gap-3.5 rounded-card border border-border bg-surface p-4">
-        <Skeleton className="h-3 w-[45%]" />
-        {['w-full', 'w-4/5', 'w-3/5', 'w-2/3'].map((width) => (
-          <Skeleton key={width} className={`h-2.5 ${width}`} />
-        ))}
-      </div>
-      <div className="h-40 rounded-card border border-border bg-surface" />
-    </div>
-  );
-}
 
 /** Year grid, one column per week from the user's week start; days after today or outside the year are padding. */
 function yearWeeks(
@@ -173,69 +149,25 @@ export function DashboardPage() {
   }, [heatmap, weekStartDay, today, locale, t]);
 
   const filters = (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
-          <IconButton
-            label={t('period.previous')}
-            onClick={() => update({ offset: String(offset - 1) })}
-          >
-            <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-          </IconButton>
-          <p className="flex min-w-33 flex-col text-center" aria-live="polite">
-            <span className="text-sm font-semibold text-ink">
-              {summary ? periodName(summary.range_start, summary.range_end) : ' '}
-            </span>
-            <span className="text-xs font-medium text-ink-2">
-              {summary
-                ? t(
-                    'common:header.weekRange',
-                    weekRangeParts(summary.range_start, summary.range_end, locale),
-                  )
-                : ' '}
-            </span>
-          </p>
-          <IconButton
-            label={t('period.next')}
-            disabled={offset >= 0}
-            onClick={() => update({ offset: offset + 1 >= 0 ? null : String(offset + 1) })}
-          >
-            <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
-          </IconButton>
-        </div>
-        <div role="group" aria-label={t('filters.kindLabel')} className="flex flex-wrap gap-1.5">
-          {(['all', 'build', 'quit'] as const).map((value) => (
-            <Chip
-              key={value}
-              selected={kind === value}
-              onClick={() => update({ type: value === 'all' ? null : value })}
-            >
-              {t(`filters.${value}`)}
-            </Chip>
-          ))}
-        </div>
-      </div>
-      <div
-        role="group"
-        aria-label={t('filters.categoryLabel')}
-        className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
-      >
-        <Chip outlined selected={!category} onClick={() => update({ cat: null })}>
-          {t('filters.allCategories')}
-        </Chip>
-        {(categories.data ?? []).map((item) => (
-          <Chip
-            key={item.id}
-            outlined
-            selected={category === item.id}
-            icon={<CategoryDot color={item.color} />}
-            onClick={() => update({ cat: category === item.id ? null : item.id })}
-          >
-            {item.name}
-          </Chip>
-        ))}
-      </div>
-    </div>
+    <DashboardFilters
+      periodTitle={summary ? periodName(summary.range_start, summary.range_end) : ' '}
+      rangeLabel={
+        summary
+          ? t(
+              'common:header.weekRange',
+              weekRangeParts(summary.range_start, summary.range_end, locale),
+            )
+          : ' '
+      }
+      canGoNext={offset < 0}
+      onPrevious={() => update({ offset: String(offset - 1) })}
+      onNext={() => update({ offset: offset + 1 >= 0 ? null : String(offset + 1) })}
+      kind={kind}
+      onKindChange={(value) => update({ type: value === 'all' ? null : value })}
+      categories={categories.data ?? []}
+      category={category ?? null}
+      onCategoryChange={(value) => update({ cat: category === value ? null : value })}
+    />
   );
 
   const header = (
@@ -267,7 +199,7 @@ export function DashboardPage() {
       <Page title={t('title')} actions={header} wrapActions>
         {filters}
         <EmptyState
-          illustration={<EmptyDashboardIllustration className="size-40" />}
+          illustration={<DashboardEmptyArt />}
           title={t('empty.title')}
           body={t('empty.body')}
           action={<Button onClick={() => void navigate('/today')}>{t('empty.cta')}</Button>}
@@ -312,7 +244,7 @@ export function DashboardPage() {
         <DashboardSkeleton label={t('loading')} />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
+          <CardGrid variant="dashboard">
             <KpiCard
               label={t('kpi.completion')}
               icon={Target}
@@ -371,12 +303,12 @@ export function DashboardPage() {
             <KpiCard
               label={t('kpi.coins')}
               variant="coins"
-              className="col-span-2 lg:col-span-1"
+              wideOnMobile
               value={`+${formatNumber(summary.coins_earned, locale, 0)}`}
               delta={t('kpi.balance', { count: summary.coins_balance })}
             />
-          </div>
-          <div className="grid gap-3 lg:grid-cols-3">
+          </CardGrid>
+          <CardGrid variant="charts">
             <ChartCard
               title={t('charts.byHabit')}
               table={{
@@ -400,7 +332,7 @@ export function DashboardPage() {
                   }))}
                 />
               ) : (
-                <p className="text-sm text-ink-2">{t('charts.noData')}</p>
+                <SupportingText size="sm">{t('charts.noData')}</SupportingText>
               )}
             </ChartCard>
             <ChartCard
@@ -498,7 +430,7 @@ export function DashboardPage() {
             {heatmap ? (
               <ChartCard
                 interactive
-                className="lg:col-span-2"
+                wide
                 title={t('charts.year', { year: heatmap.year })}
                 subtitle={t('charts.daysWithLogs', {
                   count: heatmap.days.filter((day) => day.met > 0).length,
@@ -514,17 +446,17 @@ export function DashboardPage() {
                     ]),
                 }}
               >
-                <div className="relative overflow-x-auto">
+                <OverflowRegion>
                   <Heatmap
                     label={t('charts.year', { year: heatmap.year })}
                     weeks={weeks}
                     size={desktop ? 'lg' : 'sm'}
                     legend={{ less: t('charts.less'), more: t('charts.more') }}
                   />
-                </div>
+                </OverflowRegion>
               </ChartCard>
             ) : null}
-          </div>
+          </CardGrid>
         </>
       )}
     </Page>

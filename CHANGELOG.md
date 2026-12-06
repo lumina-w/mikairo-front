@@ -26,6 +26,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Fixed
 
+- 01-12-2026: sidebar profile link no longer overrides its visible text with a
+  mismatched `aria-label` when expanded (`label-content-name-mismatch` in axe);
+  E2E tests updated for the new login error copy, header theme toggle and modal
+  new-habit route; `.gitleaksignore` added for the three historical false
+  positives in commit `1783847`.
 - 10-11-2026: copy that contradicted the rules: the habit form says measure
   and frequency changes apply from the next period (R6, at once on the
   creation day), and the calendar disconnect help says linked habits lose
@@ -53,6 +58,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
   `habit_logging_off` rejections are explained in the sync report.
 
 ### Changed
+
+- 27-11-2026: compose screens from the shared Atomic Design UI kit and enforce
+  the component and styling boundary with lint.
 
 - 10-11-2026: category colors map each contract code to the design token of
   the same name (the red, yellow and pink remap is gone); signup and

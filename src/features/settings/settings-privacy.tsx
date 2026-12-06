@@ -1,3 +1,8 @@
+import { Note } from '@/shared/ui/atoms/note';
+import { IdentifiedText } from '@/shared/ui/atoms/identified-text';
+import { Inline } from '@/shared/ui/atoms/inline';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { useMutation } from '@tanstack/react-query';
 import { Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -11,6 +16,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
 import { wipeLocalData } from '@/shared/offline/db';
 import { Button } from '@/shared/ui/atoms/button';
+import { ActionLink } from '@/shared/ui/atoms/action-link';
 import { Switch } from '@/shared/ui/atoms/switch';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
@@ -79,8 +85,16 @@ function SensitiveConsent({ granted }: { granted: boolean }) {
         <ListRow
           icon={<ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />}
           iconTone="primary"
-          title={<span id="sensitive-consent-label">{t('privacy.sensitiveTitle')}</span>}
-          subtitle={<span id="sensitive-consent-help">{t('privacy.sensitiveHelp')}</span>}
+          title={
+            <IdentifiedText id="sensitive-consent-label">
+              {t('privacy.sensitiveTitle')}
+            </IdentifiedText>
+          }
+          subtitle={
+            <IdentifiedText id="sensitive-consent-help">
+              {t('privacy.sensitiveHelp')}
+            </IdentifiedText>
+          }
           trailing={
             <Switch
               checked={granted}
@@ -132,7 +146,7 @@ export function SettingsPrivacy() {
   const user = me.data;
 
   return (
-    <div className="flex flex-col gap-6">
+    <Stack gap="6">
       <ListSection title={t('privacy.export')}>
         <ListRow
           icon={<Download size={18} strokeWidth={1.75} aria-hidden="true" />}
@@ -146,13 +160,9 @@ export function SettingsPrivacy() {
           }
           trailing={
             exporter.state === 'ready' && exporter.file ? (
-              <a
-                href={exporter.file}
-                download="kairo-export.zip"
-                className="inline-flex min-h-10 items-center rounded-control bg-primary px-3.5 text-caption font-semibold text-primary-on"
-              >
+              <ActionLink href={exporter.file} download="kairo-export.zip">
                 {t('privacy.download')}
-              </a>
+              </ActionLink>
             ) : (
               <Button
                 size={40}
@@ -199,9 +209,7 @@ export function SettingsPrivacy() {
         }
       >
         {user?.has_password === false ? null : (
-          <form
-            noValidate
-            className="flex flex-col gap-4"
+          <StackedForm
             onSubmit={(event) => {
               event.preventDefault();
               if (email.trim().toLowerCase() !== user?.email.toLowerCase()) {
@@ -224,9 +232,7 @@ export function SettingsPrivacy() {
                 .catch(() => setError(t('auth:errors.generic')));
             }}
           >
-            <p className="text-xs font-medium text-ink-2">
-              {t('privacy.step', { current: 2, total: 2 })}
-            </p>
+            <Note variant="step">{t('privacy.step', { current: 2, total: 2 })}</Note>
             <TextField
               label={t('privacy.emailLabel')}
               type="email"
@@ -241,17 +247,17 @@ export function SettingsPrivacy() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <div className="flex flex-wrap gap-3 [&>*]:flex-1">
+            <Inline variant="equal">
               <Button variant="secondary" onClick={() => setStep(0)}>
                 {t('common:actions.cancel')}
               </Button>
               <Button type="submit" variant="danger" loading={remove.isPending}>
                 {t('privacy.delete2Confirm')}
               </Button>
-            </div>
-          </form>
+            </Inline>
+          </StackedForm>
         )}
       </Dialog>
-    </div>
+    </Stack>
   );
 }

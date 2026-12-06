@@ -1,6 +1,6 @@
 /**
  * Public build configuration. Every value is visible in the bundle: never put
- * a secret here (security requirement, kairo-front/docs/architecture.md).
+ * a secret here (security requirement, mikairo-front/docs/architecture.md).
  */
 const raw = import.meta.env;
 
@@ -21,7 +21,8 @@ export type MockModule =
   | 'notifications'
   | 'milestones'
   | 'reports'
-  | 'imports';
+  | 'imports'
+  | 'catalog';
 
 function parseMocks(value: string | undefined): ReadonlySet<string> {
   if (!value) return new Set();
@@ -36,7 +37,7 @@ function parseMocks(value: string | undefined): ReadonlySet<string> {
 const mocks = parseMocks(raw.VITE_MOCKS);
 
 export const env = {
-  appName: raw.VITE_APP_NAME || 'Kairo',
+  appName: raw.VITE_APP_NAME || 'Mikairo',
   apiBaseUrl: raw.VITE_API_BASE_URL || '/api/v1',
   defaultLanguage: raw.VITE_DEFAULT_LANGUAGE === 'en' ? 'en' : 'es',
   supportEmail: raw.VITE_SUPPORT_EMAIL || '',

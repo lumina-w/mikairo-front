@@ -1,5 +1,5 @@
 {
-  "name": "kairo-front",
+  "name": "mikairo-front",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -105,6 +105,10 @@
     ]
   },
   "pnpm": {
+    "overrides": {
+      "cross-spawn": ">=7.1.0",
+      "ws": ">=8.23.0"
+    },
     "peerDependencyRules": {
       "allowedVersions": {
         "eslint-plugin-jsx-a11y>eslint": "10"

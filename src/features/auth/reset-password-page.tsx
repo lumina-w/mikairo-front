@@ -1,8 +1,10 @@
+import { AppLink } from '@/shared/ui/molecules/app-link';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/shared/ui/atoms/button';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { PasswordField } from '@/shared/ui/molecules/text-field';
@@ -37,13 +39,12 @@ export function ResetPasswordPage() {
       {expired ? (
         <Banner variant="error">
           {t('errors.resetExpired')}{' '}
-          <Link to="/forgot-password" className="font-semibold">
+          <AppLink to="/forgot-password" variant="inline">
             {t('reset.requestNew')}
-          </Link>
+          </AppLink>
         </Banner>
       ) : null}
-      <form
-        noValidate
+      <StackedForm
         onSubmit={(event) =>
           void form.handleSubmit(async (values) => {
             try {
@@ -55,7 +56,6 @@ export function ResetPasswordPage() {
             }
           })(event)
         }
-        className="flex flex-col gap-4"
       >
         <PasswordField
           label={t('reset.newPassword')}
@@ -78,7 +78,7 @@ export function ResetPasswordPage() {
         >
           {t('reset.submit')}
         </Button>
-      </form>
+      </StackedForm>
     </AuthTemplate>
   );
 }

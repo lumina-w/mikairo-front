@@ -1,15 +1,19 @@
+import { AppLink } from '@/shared/ui/molecules/app-link';
+import { AuthFooter } from '@/shared/ui/molecules/auth-footer';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { isApiError } from '@/shared/api/problem';
 import { Button } from '@/shared/ui/atoms/button';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
 import { toast } from '@/shared/ui/organisms/toast-store';
-import { GoogleButton, OrDivider } from './google-button';
+import { GoogleButton } from './google-button';
+import { OrDivider } from '@/shared/ui/molecules/or-divider';
 import { LanguageSwitch } from './language-switch';
 import { PendingDeletionDialog } from './pending-deletion-dialog';
 import { loginSchema, type LoginValues } from './schemas';
@@ -29,7 +33,7 @@ export function LoginPage() {
   const login = useLogin();
   const resend = useResendVerification();
   const [problem, setProblem] = useState<
-    'invalid' | 'unverified' | 'generic' | 'restoreExpired' | 'deletionKept' | null
+    'invalid' | 'unverified' | 'generic' | 'rateLimited' | 'restoreExpired' | 'deletionKept' | null
   >(null);
   const [purgeAfter, setPurgeAfter] = useState<string | null>(null);
   const form = useForm<LoginValues>({
@@ -45,13 +49,21 @@ export function LoginPage() {
       const result = await login.mutateAsync(values);
       if (result.authenticated) void navigate(next, { replace: true });
       else if (result.pendingFlow === 'verify_email') setProblem('unverified');
-      else setProblem('invalid');
+      else setProblem('generic');
     } catch (error) {
       if (isPendingDeletion(error) && isApiError(error) && error.purgeAfter) {
         setPurgeAfter(error.purgeAfter);
         return;
       }
-      setProblem(isApiError(error) && error.status === 400 ? 'invalid' : 'generic');
+      if (!isApiError(error)) {
+        setProblem('generic');
+      } else if (error.code === 'email_password_mismatch') {
+        setProblem('invalid');
+      } else if (error.code === 'too_many_login_attempts' || error.code === 'rate_limited') {
+        setProblem('rateLimited');
+      } else {
+        setProblem('generic');
+      }
     }
   });
 
@@ -60,21 +72,21 @@ export function LoginPage() {
       title={t('login.title')}
       subtitle={t('login.subtitle')}
       footer={
-        <div className="flex flex-col items-center gap-3">
-          <p>
-            {t('login.noAccount')}{' '}
-            <Link to="/register" className="font-semibold">
-              {t('login.createAccount')}
-            </Link>
-          </p>
-          <LanguageSwitch />
-        </div>
+        <AuthFooter extra={<LanguageSwitch />}>
+          {t('login.noAccount')}{' '}
+          <AppLink to="/register" variant="inline">
+            {t('login.createAccount')}
+          </AppLink>
+        </AuthFooter>
       }
     >
       {problem === 'invalid' ? (
         <Banner variant="error">{t('errors.invalidCredentials')}</Banner>
       ) : null}
       {problem === 'generic' ? <Banner variant="error">{t('errors.generic')}</Banner> : null}
+      {problem === 'rateLimited' ? (
+        <Banner variant="error">{t('errors.tooManyLoginAttempts')}</Banner>
+      ) : null}
       {problem === 'restoreExpired' ? (
         <Banner variant="warning">{t('restore.expired')}</Banner>
       ) : null}
@@ -91,8 +103,8 @@ export function LoginPage() {
         </Banner>
       ) : null}
       <GoogleButton next={next} />
-      <OrDivider />
-      <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
+      <OrDivider label={t('login.divider')} />
+      <StackedForm onSubmit={(event) => void onSubmit(event)}>
         <TextField
           label={t('login.email')}
           type="email"
@@ -107,13 +119,13 @@ export function LoginPage() {
           error={errors.password?.message ? t(`errors.${errors.password.message}`) : undefined}
           {...form.register('password')}
         />
-        <Link to="/forgot-password" className="self-end text-sm font-semibold">
+        <AppLink to="/forgot-password" variant="end">
           {t('login.forgot')}
-        </Link>
+        </AppLink>
         <Button type="submit" size={48} fullWidth loading={login.isPending}>
           {t('login.submit')}
         </Button>
-      </form>
+      </StackedForm>
       <PendingDeletionDialog
         purgeAfter={purgeAfter}
         onRestored={() => void navigate(next, { replace: true })}

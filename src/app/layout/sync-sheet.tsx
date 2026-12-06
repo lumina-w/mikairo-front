@@ -1,7 +1,9 @@
+import { AppLink } from '@/shared/ui/molecules/app-link';
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CloudOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
@@ -26,7 +28,7 @@ export function SyncSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
   return (
     <Dialog open={open} onClose={onClose} title={t('sync.sheetTitle')}>
-      <div className="flex flex-col gap-4">
+      <Stack gap="4">
         {!online ? <Banner variant="offline">{t('sync.offlineBanner')}</Banner> : null}
         {sync.state === 'error' ? (
           <Banner
@@ -36,7 +38,7 @@ export function SyncSheet({ open, onClose }: { open: boolean; onClose: () => voi
             {t('sync.errorBanner', { count: sync.pendingCount })}
           </Banner>
         ) : null}
-        <p className="text-sm text-ink-2">
+        <SupportingText size="sm">
           {sync.lastSyncedAt
             ? t('sync.lastSynced', {
                 time: formatInstant(sync.lastSyncedAt, timezone, i18n.language, {
@@ -45,7 +47,7 @@ export function SyncSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 }),
               })
             : t('sync.neverSynced')}
-        </p>
+        </SupportingText>
         <ListSection title={t('sync.pendingTitle')}>
           {entries.length === 0 ? (
             <ListRow title={t('sync.nothingPending')} />
@@ -64,13 +66,9 @@ export function SyncSheet({ open, onClose }: { open: boolean; onClose: () => voi
           )}
         </ListSection>
         {sync.rejectedCount > 0 ? (
-          <Link
-            to="/settings/sync"
-            onClick={onClose}
-            className="inline-flex min-h-tap items-center font-semibold"
-          >
+          <AppLink to="/settings/sync" onClick={onClose} variant="action">
             {t('sync.openReport')}
-          </Link>
+          </AppLink>
         ) : null}
         <Button
           disabled={!online}
@@ -79,7 +77,7 @@ export function SyncSheet({ open, onClose }: { open: boolean; onClose: () => voi
         >
           {t('sync.retry')}
         </Button>
-      </div>
+      </Stack>
     </Dialog>
   );
 }

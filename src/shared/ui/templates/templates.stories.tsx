@@ -28,6 +28,11 @@ export const Shell: Story = {
       sideNav={<SideNav />}
       header={
         <HeaderBar
+          locale="es"
+          theme="system"
+          preferencesPending={false}
+          onLocaleChange={() => undefined}
+          onThemeChange={() => undefined}
           weekTitle="Semana 46"
           weekRange="9 al 15 nov"
           coins={145}
@@ -71,7 +76,7 @@ export const Onboarding: Story = {
   render: () => (
     <OnboardingTemplate
       step={1}
-      title="Hagamos Kairo tuyo"
+      title="Hagamos Mikairo tuyo"
       subtitle="Tres datos para que tus días y semanas cuadren con tu vida."
       skipTo="/today"
     >

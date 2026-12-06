@@ -1,3 +1,10 @@
+import { FeatureList } from '@/shared/ui/molecules/feature-list';
+import { FieldLabel } from '@/shared/ui/atoms/field-label';
+import { SupportingText } from '@/shared/ui/atoms/supporting-text';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { PreviewSection } from '@/shared/ui/templates/preview-section';
+import { FieldGroup } from '@/shared/ui/molecules/field-group';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { CalendarDays, LineChart, Timer } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,8 +60,9 @@ function StepPreferences() {
       subtitle={t('step1.subtitle')}
       skipTo="/welcome/2"
     >
-      <form
-        className="flex flex-col gap-5"
+      <StackedForm
+        spacing={5}
+        noValidate={false}
         onSubmit={(event) => {
           event.preventDefault();
           void update
@@ -62,10 +70,8 @@ function StepPreferences() {
             .then(() => navigate('/welcome/2'));
         }}
       >
-        <div className="flex flex-col gap-1.5">
-          <span id="lang-label" className="text-sm font-medium text-ink">
-            {t('step1.language')}
-          </span>
+        <Stack gap="1.5">
+          <FieldLabel id="lang-label">{t('step1.language')}</FieldLabel>
           <SegmentedControl
             label={t('step1.language')}
             value={locale}
@@ -78,7 +84,7 @@ function StepPreferences() {
               { value: 'en', label: 'English' },
             ]}
           />
-        </div>
+        </Stack>
         <SelectField
           label={t('step1.timezone')}
           helper={timezone === detected ? t('step1.detected') : undefined}
@@ -86,8 +92,8 @@ function StepPreferences() {
           onChange={(event) => setTimezone(event.target.value)}
           options={zones}
         />
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink">{t('step1.weekStart')}</span>
+        <Stack gap="1.5">
+          <FieldLabel>{t('step1.weekStart')}</FieldLabel>
           <SegmentedControl
             label={t('step1.weekStart')}
             value={String(weekStart)}
@@ -98,13 +104,13 @@ function StepPreferences() {
               { value: '5', label: t('step1.saturday') },
             ]}
           />
-          <p className="text-xs text-ink-2">{t('step1.weekStartHelp')}</p>
-        </div>
+          <SupportingText size="xs">{t('step1.weekStartHelp')}</SupportingText>
+        </Stack>
         {update.isError ? <Banner variant="error">{t('auth:errors.generic')}</Banner> : null}
         <Button type="submit" size={48} fullWidth loading={update.isPending}>
           {t('step1.submit')}
         </Button>
-      </form>
+      </StackedForm>
     </OnboardingTemplate>
   );
 }
@@ -162,16 +168,14 @@ function StepFirstHabit() {
       subtitle={t('step2.subtitle')}
       skipTo="/welcome/3"
     >
-      <form
-        noValidate
-        className="flex flex-col gap-5"
+      <StackedForm
+        spacing={5}
         onSubmit={(event) => {
           event.preventDefault();
           void submit().catch(() => undefined);
         }}
       >
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 text-sm font-semibold text-ink">{t('step2.category')}</legend>
+        <FieldGroup variant="spacious" legend={t('step2.category')}>
           <TextField
             label={t('step2.categoryName')}
             value={categoryName}
@@ -179,9 +183,8 @@ function StepFirstHabit() {
             onChange={(event) => setCategoryName(event.target.value)}
           />
           <ColorPicker label={t('categories:color')} value={color} onChange={setColor} />
-        </fieldset>
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 text-sm font-semibold text-ink">{t('step2.habit')}</legend>
+        </FieldGroup>
+        <FieldGroup variant="spacious" legend={t('step2.habit')}>
           <SegmentedControl
             label={t('habitForm:type.label')}
             value={kind}
@@ -201,8 +204,8 @@ function StepFirstHabit() {
             onChange={(event) => setTitle(event.target.value)}
           />
           {kind === 'positive' ? (
-            <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-ink">{t('habitForm:measure.min')}</span>
+            <Stack gap="1.5">
+              <FieldLabel>{t('habitForm:measure.min')}</FieldLabel>
               <Stepper
                 value={minimum}
                 step={1}
@@ -212,14 +215,11 @@ function StepFirstHabit() {
                 increaseLabel={`+ 1`}
                 onChange={setMinimum}
               />
-            </div>
+            </Stack>
           ) : null}
-          <p className="text-xs text-ink-2">{t('step2.help')}</p>
-        </fieldset>
-        <section aria-label={t('step2.preview')} className="flex flex-col gap-2">
-          <h2 className="text-xs font-semibold tracking-wide text-ink-2 uppercase">
-            {t('step2.preview')}
-          </h2>
+          <SupportingText size="xs">{t('step2.help')}</SupportingText>
+        </FieldGroup>
+        <PreviewSection label={t('step2.preview')}>
           <HabitCard
             habit={{
               id: 'preview',
@@ -237,7 +237,7 @@ function StepFirstHabit() {
             detailsHref="#"
             onLog={() => undefined}
           />
-        </section>
+        </PreviewSection>
         {createHabit.isError || createCategory.isError ? (
           <Banner variant="error">{t('auth:errors.generic')}</Banner>
         ) : null}
@@ -247,7 +247,7 @@ function StepFirstHabit() {
         <Button variant="ghost" onClick={() => void navigate('/welcome/2/import')}>
           {t('step2.importCsv')}
         </Button>
-      </form>
+      </StackedForm>
     </OnboardingTemplate>
   );
 }
@@ -277,23 +277,11 @@ function StepCalendar() {
   ];
   return (
     <OnboardingTemplate step={3} title={t('step3.title')} subtitle={t('step3.subtitle')}>
-      <ul className="flex flex-col gap-4">
-        {points.map(({ icon: Icon, title, body }) => (
-          <li key={title} className="flex items-start gap-3">
-            <span className="flex size-10 flex-none items-center justify-center rounded-control bg-primary-soft text-primary-soft-text">
-              <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block text-md font-semibold text-ink">{title}</span>
-              <span className="block text-sm text-ink-2">{body}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <FeatureList items={points} />
       <Banner variant="info">{t('step3.note')}</Banner>
       {connect.isError ? <Banner variant="error">{t('step3.connectError')}</Banner> : null}
       {update.isError ? <Banner variant="error">{t('auth:errors.generic')}</Banner> : null}
-      <div className="flex flex-col gap-3">
+      <Stack gap="3">
         <Button
           size={48}
           fullWidth
@@ -311,7 +299,7 @@ function StepCalendar() {
         >
           {t('step3.later')}
         </Button>
-      </div>
+      </Stack>
     </OnboardingTemplate>
   );
 }

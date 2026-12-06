@@ -1,8 +1,10 @@
+import { AppLink } from '@/shared/ui/molecules/app-link';
+import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { env } from '@/app/env/env';
 import { isApiError } from '@/shared/api/problem';
 import { safeNext } from '@/shared/lib/safe-next';
@@ -33,9 +35,9 @@ function GooglePendingDeletion({ next }: { next: string }) {
         <Banner variant="warning">{t('restore.expired')}</Banner>
       ) : null}
       {closed ? <Banner variant="info">{t('restore.kept')}</Banner> : null}
-      <Link to="/login" className="self-center text-sm font-semibold">
+      <AppLink to="/login" variant="center">
         {t('google.backToLogin')}
-      </Link>
+      </AppLink>
       <PendingDeletionDialog
         purgeAfter={closed || expired ? null : purgeAfter}
         onRestored={() => void navigate(next, { replace: true })}
@@ -100,9 +102,9 @@ export function GoogleCallbackPage() {
     return (
       <AuthTemplate title={t('login.title')}>
         <Banner variant="error">{t('google.failed')}</Banner>
-        <Link to="/login" className="self-center text-sm font-semibold">
+        <AppLink to="/login" variant="center">
           {t('google.backToLogin')}
-        </Link>
+        </AppLink>
       </AuthTemplate>
     );
   }
@@ -115,7 +117,7 @@ export function GoogleCallbackPage() {
       {failed && !Object.keys(errors).length ? (
         <Banner variant="error">{t('google.failed')}</Banner>
       ) : null}
-      <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
+      <StackedForm onSubmit={(event) => void onSubmit(event)}>
         <TextField
           label={t('register.name')}
           autoComplete="name"
@@ -135,7 +137,7 @@ export function GoogleCallbackPage() {
         <Button type="submit" size={48} fullWidth loading={signup.isPending}>
           {t('google.submit')}
         </Button>
-      </form>
+      </StackedForm>
     </AuthTemplate>
   );
 }

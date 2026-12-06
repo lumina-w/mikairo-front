@@ -1,10 +1,14 @@
+import { Stack } from '@/shared/ui/atoms/stack';
+import { Inline } from '@/shared/ui/atoms/inline';
+import { ContentSection } from '@/shared/ui/molecules/content-section';
 import { Download, FileUp } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOnline } from '@/shared/hooks/use-online';
-import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/atoms/button';
-import { StatusPill } from '@/shared/ui/atoms/status-pill';
+import { HiddenFileInput } from '@/shared/ui/atoms/hidden-file-input';
+import { StepIndicator } from '@/shared/ui/molecules/step-indicator';
+import { ImportPreviewTable } from '@/shared/ui/organisms/import-preview-table';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import {
@@ -28,7 +32,6 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
   const [job, setJob] = useState<ImportJob | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
-  const errorsByRow = new Map(job?.errors.map((error) => [error.row, error]) ?? []);
   const step = job ? 3 : 2;
 
   async function onFile(file: File | undefined) {
@@ -46,22 +49,13 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
   if (!online) return <Banner variant="offline">{t('import.online')}</Banner>;
 
   return (
-    <div className="flex flex-col gap-5">
-      <ol className="flex flex-wrap gap-2 text-xs font-medium" aria-label={t('import.title')}>
-        {[t('import.step1'), t('import.step2'), t('import.step3')].map((label, i) => (
-          <li
-            key={label}
-            aria-current={i + 1 === step ? 'step' : undefined}
-            className={cn(
-              'rounded-full px-3 py-1',
-              i + 1 <= step ? 'bg-primary-soft text-primary-soft-text' : 'bg-sunken text-ink-2',
-            )}
-          >
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
-      <div className="flex flex-wrap gap-3">
+    <Stack gap="5">
+      <StepIndicator
+        labels={[t('import.step1'), t('import.step2'), t('import.step3')]}
+        step={step}
+        label={t('import.title')}
+      />
+      <Inline variant="spaced">
         <Button
           variant="secondary"
           icon={<Download size={18} strokeWidth={1.75} aria-hidden="true" />}
@@ -69,14 +63,12 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
         >
           {t('import.download')}
         </Button>
-        <input
+        <HiddenFileInput
           ref={inputRef}
           id={inputId}
-          type="file"
           accept=".csv,text/csv"
           aria-label={t('import.choose')}
           tabIndex={-1}
-          className="sr-only"
           onChange={(event) => void onFile(event.target.files?.[0])}
         />
         <Button
@@ -86,68 +78,21 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
         >
           {t('import.choose')}
         </Button>
-      </div>
+      </Inline>
       {fileError ? <Banner variant="error">{fileError}</Banner> : null}
       {upload.isError ? (
         <Banner variant="error">{upload.error.message || t('common:networkError')}</Banner>
       ) : null}
       {job ? (
-        <section className="flex flex-col gap-3" aria-labelledby="import-preview">
-          <h2 id="import-preview" className="text-md font-semibold text-ink">
-            {t('import.fileMeta', {
-              rows: job.total_rows,
-              ok: job.valid_rows,
-              errors: job.total_rows - job.valid_rows,
-            })}
-          </h2>
-          <div className="relative overflow-x-auto rounded-card border border-border">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-sunken text-xs text-ink-2">
-                <tr>
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    {t('import.colRow')}
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    {t('import.colHabit')}
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    {t('import.colType')}
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    {t('import.colStatus')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {job.preview.map((row) => {
-                  const error = errorsByRow.get(row.row);
-                  return (
-                    <tr key={row.row} className="border-t border-border align-top">
-                      <td className="px-3 py-2 text-ink-2 tabular-nums">{row.row}</td>
-                      <th scope="row" className="px-3 py-2 font-medium text-ink">
-                        {row.title ?? '—'}
-                        {error ? (
-                          <p className="mt-1 text-xs font-normal text-danger-text">
-                            {error.message}
-                          </p>
-                        ) : null}
-                      </th>
-                      <td className="px-3 py-2 text-ink-2">
-                        {row.kind === 'negative' ? t('import.negative') : t('import.positive')}
-                      </td>
-                      <td className="px-3 py-2">
-                        {row.valid ? (
-                          <StatusPill kind="min-met" label={t('import.ready')} />
-                        ) : (
-                          <StatusPill kind="missed" label={t('import.error')} />
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+        <ContentSection
+          id="import-preview"
+          title={t('import.fileMeta', {
+            rows: job.total_rows,
+            ok: job.valid_rows,
+            errors: job.total_rows - job.valid_rows,
+          })}
+        >
+          <ImportPreviewTable job={job} />
           <Button
             size={48}
             disabled={job.valid_rows === 0}
@@ -170,8 +115,8 @@ export function ImportWizard({ onDone }: { onDone?: (created: number) => void })
           >
             {t('import.confirm', { count: job.valid_rows })}
           </Button>
-        </section>
+        </ContentSection>
       ) : null}
-    </div>
+    </Stack>
   );
 }
