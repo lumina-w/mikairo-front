@@ -59,6 +59,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Changed
 
+- 07-12-2026: `CONTRIBUTING.md` carries the "Branches and commits" section of
+  the engineering-standards v1.7.0 template, unchanged, and a table of
+  contents; the repo-specific flow notes move to "Branch flow".
 - 27-11-2026: compose screens from the shared Atomic Design UI kit and enforce
   the component and styling boundary with lint.
 
