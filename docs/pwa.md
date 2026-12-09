@@ -26,7 +26,7 @@ and `mikairo-docs/docs/architecture/sessions-module.md`.
   offline opens the app.
 - No runtime caching of authenticated API responses: offline data comes from
   IndexedDB (`docs/offline.md`). `/api/v1/sync/*` is network only.
-- No `push` handler in the MVP; Web Push is Phase 2 (`mikairo-docs/docs/ROADMAP.md`).
+- No `push` handler in the MVP; Web Push is Phase 2 (`mikairo-docs/docs/roadmap.md`).
 
 ## Storage
 
@@ -81,6 +81,6 @@ Implementation notes:
 
 ## Installability checks
 
-Lighthouse CI (shared workflow of `lumina-w/agents`) verifies installability,
+Lighthouse CI (shared workflow of `lumina-w/engineering-standards`) verifies installability,
 a registered service worker and an offline-capable shell on every PR once the
 project exists.

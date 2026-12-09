@@ -65,7 +65,9 @@ truth. The MVP is built module by module on one branch.
 
 | What | Command |
 |---|---|
-| Dev server (mocks per `VITE_MOCKS`) | `pnpm dev` |
+| Dev server (mocks per `VITE_MOCKS`) | `pnpm dev` (`http://mikairo-front.localhost:5174`) |
+| Dev server in Docker (HMR at `http://mikairo-front.localhost:5174`) | `docker compose up --build -V` |
+| Production Nginx preview in Docker (`http://mikairo-front.localhost:8080`) | `docker compose --profile preview up --build` |
 | Build | `pnpm build` (typecheck plus `vite build`) |
 | Lint | `pnpm lint` |
 | Format check | `pnpm format:check` |
@@ -73,8 +75,8 @@ truth. The MVP is built module by module on one branch.
 | Unit and component tests | `pnpm test` (`pnpm test:coverage` for the thresholds) |
 | E2E with axe | `pnpm test:e2e` |
 | API types from the contract | `pnpm api:types`; `pnpm api:check` fails when they are stale |
-| Sync the contract from mikairo-docs | `KAIRO_DOCS_DIR=../mikairo-docs pnpm api:sync` |
-| Sync the handoff strings | `KAIRO_DOCS_DIR=../mikairo-docs pnpm i18n:sync` |
+| Sync the contract from mikairo-docs | `KAIRO_DOCS_DIR=../mikairo-docs pnpm api:sync` | <!-- allow-parent-path: sibling mikairo-docs checkout -->
+| Sync the handoff strings | `KAIRO_DOCS_DIR=../mikairo-docs pnpm i18n:sync` | <!-- allow-parent-path: sibling mikairo-docs checkout -->
 | SVG assets to components | `pnpm svg:components` |
 | Bundle budget (200 KB gzip) | `pnpm size` after a build |
 | Storybook | `pnpm storybook` |
@@ -108,7 +110,7 @@ Documentation phase: `mikairo-docs/docs/quality/definition-of-done.md`
 <!-- shared-git-flow:end -->
 
 `.commitlintrc.json` extends `@lumina-w/dev-standards/commitlint` and the
-shared flow callers of `lumina-w/agents` live in `.github/workflows/`,
+shared flow callers of `lumina-w/engineering-standards` live in `.github/workflows/`,
 byte-identical to the other Lúmina W repos. Local hooks: run
 `bash <path to dev-standards>/setup.sh` once per clone. GitHub settings that
 are still pending: `CONTRIBUTING.md`.

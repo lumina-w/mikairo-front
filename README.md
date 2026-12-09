@@ -1,6 +1,8 @@
-# mikairo-front
+# Mi Kairo Frontend
 
-Offline-first progressive web app of **Mikairo**, the habit
+Mi Kairo Frontend: offline-first habit tracking PWA for mobile and desktop.
+
+Repository `mikairo-front`. Offline-first progressive web app of **Mikairo**, the habit
 tracking product by Lúmina W, for mobile and desktop.
 
 Last updated: 10-11-2026
@@ -20,6 +22,16 @@ cp .env.example .env.development.local
 pnpm dev
 ```
 
+Or with Docker:
+
+```bash
+cp .env.example .env.development.local
+docker compose up --build -V
+```
+
+Use `docker compose --profile preview up --build` to serve the production Nginx
+bundle locally on `http://mikairo-front.localhost:8080`. The Vite app is at `http://mikairo-front.localhost:5174`.
+
 `VITE_MOCKS=all` serves every API module from the contract examples; list
 modules (`me,wallet,...`) to mock only some, or leave it empty and set
 `VITE_DEV_API_PROXY` to use a local `mikairo-back`. Every command is listed in
@@ -27,7 +39,8 @@ modules (`me,wallet,...`) to mock only some, or leave it empty and set
 
 ## Role within Mikairo
 
-- The only client of the `mikairo-back` API (`/api/v1/`, same origin).
+- The authenticated client of the `mikairo-back` API (`/api/v1/`, same origin)
+  and consumer of the public product catalog (`/api/v1/public/*`).
 - Works offline: reads from IndexedDB, writes through an outbox, syncs when
   the connection returns.
 - Renders the Today, Week, Monthly calendar, Sessions, Dashboard, Archive and
@@ -64,7 +77,7 @@ Frontend-specific documents only. Everything product-wide is in
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | Functional component inventory per view (name and responsibility only) |
 | [`docs/i18n.md`](docs/i18n.md) | Namespaces, keys, formatting |
 | [`docs/pwa.md`](docs/pwa.md) | Manifest, service worker, caching, notifications, iOS limitations |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Frontend part of the roadmap |
+| [`docs/roadmap.md`](docs/roadmap.md) | Frontend part of the roadmap |
 | [`docs/checkpoints/`](docs/checkpoints/) | Frontend part of each dated checkpoint |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this repository |
 

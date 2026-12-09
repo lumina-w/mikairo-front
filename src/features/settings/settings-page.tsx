@@ -5,10 +5,12 @@ import { PanelSection } from '@/shared/ui/molecules/panel-section';
 import { ControlGroup } from '@/shared/ui/molecules/control-group';
 import {
   Bell,
+  BookOpen,
   CalendarDays,
   Download,
   Lock,
   LogOut,
+  Mail,
   MonitorSmartphone,
   RefreshCw,
   Smartphone,
@@ -25,6 +27,7 @@ import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useLogout } from '@/features/auth/use-auth';
 import { ImportWizard } from '@/features/imports/import-wizard';
 import { useCalendarIntegration } from '@/features/integrations/use-calendar';
+import { usePublicProduct } from '@/shared/api/catalog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { deviceTimeZone } from '@/shared/lib/dates';
 import { useSyncStore } from '@/shared/offline/sync-store';
@@ -38,23 +41,25 @@ import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
-import { SettingsCalendar } from './settings-calendar';
-import { useInstallPrompt } from './use-install-prompt';
+import { SettingsCalendar } from '@/features/settings/settings-calendar';
+import { useInstallPrompt } from '@/features/settings/use-install-prompt';
 
 const SettingsNotifications = lazy(() =>
-  import('./settings-notifications').then((m) => ({ default: m.SettingsNotifications })),
+  import('@/features/settings/settings-notifications').then((m) => ({
+    default: m.SettingsNotifications,
+  })),
 );
 const SettingsFocus = lazy(() =>
-  import('./settings-focus').then((m) => ({ default: m.SettingsFocus })),
+  import('@/features/settings/settings-focus').then((m) => ({ default: m.SettingsFocus })),
 );
 const SettingsPrivacy = lazy(() =>
-  import('./settings-privacy').then((m) => ({ default: m.SettingsPrivacy })),
+  import('@/features/settings/settings-privacy').then((m) => ({ default: m.SettingsPrivacy })),
 );
 const SettingsSessions = lazy(() =>
-  import('./settings-sessions').then((m) => ({ default: m.SettingsSessions })),
+  import('@/features/settings/settings-sessions').then((m) => ({ default: m.SettingsSessions })),
 );
 const SettingsSync = lazy(() =>
-  import('./settings-sync').then((m) => ({ default: m.SettingsSync })),
+  import('@/features/settings/settings-sync').then((m) => ({ default: m.SettingsSync })),
 );
 
 function iconOf(Icon: typeof User) {
@@ -70,6 +75,7 @@ function SettingsIndex() {
   const update = useUpdateMe();
   const logout = useLogout();
   const calendar = useCalendarIntegration({ enabled: online });
+  const product = usePublicProduct();
   const pending = useSyncStore((state) => state.pendingCount);
   const install = useInstallPrompt();
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -174,6 +180,22 @@ function SettingsIndex() {
         />
         {install.ios && !install.installed ? (
           <Note variant="footnote">{t('app.iosHelp')}</Note>
+        ) : null}
+        {product.data?.docs_url ? (
+          <ExternalListRow
+            href={product.data.docs_url}
+            icon={iconOf(BookOpen)}
+            title={t('app.docs')}
+            newWindowLabel={t('common:a11y.newWindow')}
+          />
+        ) : null}
+        {product.data?.support_email || env.supportEmail ? (
+          <ExternalListRow
+            href={`mailto:${product.data?.support_email || env.supportEmail}`}
+            icon={iconOf(Mail)}
+            title={t('app.support')}
+            newWindowLabel={t('common:a11y.newWindow')}
+          />
         ) : null}
         <ListRow title={t('app.version')} value={`${__APP_VERSION__} · MVP`} />
       </ListSection>

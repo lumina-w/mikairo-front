@@ -3,7 +3,7 @@
 This repository follows the Lúmina W standard shared by the TerraCore
 repositories: the git flow, commit format and PR rules come from
 `@lumina-w/dev-standards`, and CI checks run through the reusable workflows of
-`lumina-w/agents`. Full text of the flow: `.claude/shared-git-flow.md`.
+`lumina-w/engineering-standards`. Full text of the flow: `.claude/shared-git-flow.md`.
 
 ## Branches
 
@@ -72,8 +72,9 @@ Done on 09-11-2026:
 - The six shared flow callers (`automerge-dev.yml`, `commit-lint.yml`,
   `pr-title.yml`, `validate-pr-base.yml`, `delete-merged-branches.yml`,
   `promote-dev-to-stg.yml`) copied byte-identical from the other Lúmina W
-  repos, pinned to `lumina-w/agents@v4` and to `dev-standards-ref: v0.6.0`.
-- `ci.yml` with the gitleaks job, and `dependabot.yml` for GitHub Actions.
+  repos, pinned to `lumina-w/engineering-standards@v1.5.0` (bumped by its release
+  propagation) and to `dev-standards-ref: v0.6.0`.
+- `ci.yml` with the gitleaks job.
 - `.commitlintrc.json` extending `@lumina-w/dev-standards/commitlint` and
   `.claude/shared-git-flow.md` copied from `@lumina-w/dev-standards`.
 
@@ -86,20 +87,23 @@ bash <path to a dev-standards checkout>/setup.sh --manager=none
 
 Pending, in GitHub settings (needs admin rights):
 
-1. Make `dev` the default branch, so Dependabot PRs and the scheduled
+1. Make `dev` the default branch, so the scheduled
    workflows (`promote-dev-to-stg.yml`, `delete-merged-branches.yml`) run from
    it.
 2. Turn on "Allow auto-merge" and "Automatically delete head branches".
 3. Apply branch protection from `rules/flow.json` of `@lumina-w/dev-standards`
-   (by the `repo-sync` workflow of `lumina-w/agents`, or by hand).
-4. Secrets: `PROMOTE_TOKEN` (organization), `DEV_STANDARDS_DEPLOY_KEY` (a
-   read-only deploy key of `dev-standards`, in the Actions and Dependabot
-   stores), `GITLEAKS_LICENSE` (Actions and Dependabot stores).
-5. Give this repository access to the organization's self-hosted runner group
-   (`["self-hosted", "build", "lumina-w"]`).
+   (by the `repo-sync` workflow of `lumina-w/engineering-standards`, or by hand).
+4. Secrets: `AUTOMERGE_APP_PRIVATE_KEY` (organization), `GITLEAKS_LICENSE` (Actions store).
+5. Give this repository access to the runner group `mikairo-build`, which
+   holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
+   image runners (`["self-hosted", "image", "mikairo"]`). While the repo is
+   private, no job uses GitHub-hosted runners: the quality job uses the
+   image runner for memory, and the e2e job and image publish use it for
+   `apt-get` or Docker. Other jobs run on the build runner. Since 2026-12-06
+   the repo is public for a while (owner decision) and every job runs on
+   `ubuntu-latest`.
 
 When the application code arrives:
 
 6. Add the CI caller of `shared-ci-vite-react.yml` (job `ci`), the pnpm audit
-   (`audit`) and Lighthouse with the Vite project, plus `npm` (pnpm) in
-   `dependabot.yml`.
+   (`audit`) and Lighthouse with the Vite project.
